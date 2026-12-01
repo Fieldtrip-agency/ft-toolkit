@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.1](https://github.com/Genoux/ft-toolkit/compare/ui-v0.20.0...ui-v0.20.1) (2026-12-01)
+
+
+### Miscellaneous Chores
+
+* **ui:** Synchronize fieldtrip versions
+
 ## [0.20.0](https://github.com/Genoux/ft-toolkit/compare/ui-v0.19.1...ui-v0.20.0) (2026-12-01)
 
 
