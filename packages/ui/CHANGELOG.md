@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.20.0](https://github.com/Genoux/ft-toolkit/compare/ui-v0.19.1...ui-v0.20.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ui:** make the kit light only and generic
+
+### Features
+
+* **standards:** document the type roles and control heights ([b3f08de](https://github.com/Genoux/ft-toolkit/commit/b3f08deac5dcdd8b1d90e100dfc466d3714b2c1c))
+* **standards:** enforce the interface copy voice ([b3f08de](https://github.com/Genoux/ft-toolkit/commit/b3f08deac5dcdd8b1d90e100dfc466d3714b2c1c))
+* **ui:** add type roles and control height tokens ([b3f08de](https://github.com/Genoux/ft-toolkit/commit/b3f08deac5dcdd8b1d90e100dfc466d3714b2c1c))
+* **ui:** components own spacing, ib check fails hand-picked spacing ([#95](https://github.com/Genoux/ft-toolkit/issues/95)) ([e265f49](https://github.com/Genoux/ft-toolkit/commit/e265f490ad6229eb2a4a4ab7ec7ae547fdb0992c))
+* **ui:** make the kit light only and generic ([b3f08de](https://github.com/Genoux/ft-toolkit/commit/b3f08deac5dcdd8b1d90e100dfc466d3714b2c1c))
+
+
+### Bug Fixes
+
+* **standards:** rewrite skill links ignore left by ib sync ([b3f08de](https://github.com/Genoux/ft-toolkit/commit/b3f08deac5dcdd8b1d90e100dfc466d3714b2c1c))
+* **ui:** size card action to the title line height ([b3f08de](https://github.com/Genoux/ft-toolkit/commit/b3f08deac5dcdd8b1d90e100dfc466d3714b2c1c))
+
 ## [0.19.1](https://github.com/Genoux/ft-toolkit/compare/ui-v0.19.0...ui-v0.19.1) (2026-11-20)
 
 
