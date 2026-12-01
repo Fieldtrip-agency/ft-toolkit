@@ -93,6 +93,8 @@ Then:
 
 ## Develop
 
+Browse the components at [ft-toolkit-storybook.vercel.app](https://ft-toolkit-storybook.vercel.app). It redeploys from `main` whenever `packages/ui` changes.
+
 ```sh
 bun install
 bun run storybook   # components at localhost:6006
