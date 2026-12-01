@@ -44,10 +44,15 @@ for (const pkg of toolkitPackages()) {
     versionOf,
   );
   const output = stderr.toString();
+  const label = `${pkg.name}@${versionOf(pkg)}`;
   if (exitCode !== 0 && !output.includes("previously published")) {
     console.error(output);
     process.exit(exitCode);
   }
   if (options["dry-run"]) console.info(output);
-  console.info(`published ${pkg.name}@${versionOf(pkg)} under ${tag}`);
+  if (exitCode !== 0) {
+    console.warn(`skipped ${label}, npm refused it as already published:\n${output}`);
+    continue;
+  }
+  console.info(`published ${label} under ${tag}`);
 }
