@@ -4,7 +4,7 @@ name: Release packages
 on:
   push:
     # main runs release-please; any other branch listed here publishes an experimental build.
-    branches: [main, refactor/ui-system]
+    branches: [main]
   # Manual runs publish whatever isn't on npm yet: recovers a dropped push event (#21) or a
   # failed publish (0.7.0); publish.ts skips versions that already exist.
   # `channel: experimental` publishes the checked-out branch instead (see the experimental job).
