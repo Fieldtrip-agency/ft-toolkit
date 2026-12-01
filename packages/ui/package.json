@@ -1,6 +1,6 @@
 {
   "name": "@fieldtripagency/ui",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "description": "Fieldtrip design tokens and primitives (Radix + Tailwind v4), shipped as source",
   "type": "module",
   "sideEffects": [

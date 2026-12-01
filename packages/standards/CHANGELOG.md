@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.1](https://github.com/Genoux/ft-toolkit/compare/standards-v0.20.0...standards-v0.20.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **standards:** pin toolkit workflows to the standards release tag ([#103](https://github.com/Genoux/ft-toolkit/issues/103)) ([a296c06](https://github.com/Genoux/ft-toolkit/commit/a296c06acbd95494604bb9a005f5dd940e604ed4))
+
 ## [0.20.0](https://github.com/Genoux/ft-toolkit/compare/standards-v0.19.1...standards-v0.20.0) (2026-12-01)
 
 
