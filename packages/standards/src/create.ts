@@ -153,6 +153,18 @@ export type CreateOptions = {
   run?: Runner;
 };
 
+// The template's workflow refs carry release-please's version marker so each toolkit release bumps
+// them; in an app the marker means nothing, and `ft sync` keeps the ref current instead.
+const RELEASE_MARKER = / # x-release-please-version$/gm;
+
+function stripReleaseMarkers(workflowsDir: string): void {
+  if (!existsSync(workflowsDir)) return;
+  for (const name of readdirSync(workflowsDir)) {
+    const path = join(workflowsDir, name);
+    writeFileSync(path, readFileSync(path, "utf8").replace(RELEASE_MARKER, ""));
+  }
+}
+
 function populate(targetDir: string, templateDir: string, manifest: Manifest, run: Runner): void {
   for (const entry of templateEntries(templateDir)) {
     cpSync(join(templateDir, entry), join(targetDir, restoreDotfileName(entry)), {
@@ -162,6 +174,7 @@ function populate(targetDir: string, templateDir: string, manifest: Manifest, ru
   }
   const manifestPath = join(targetDir, "package.json");
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  stripReleaseMarkers(join(targetDir, ".github", "workflows"));
 
   const envLocalPath = join(targetDir, ".env.local");
   if (!existsSync(envLocalPath)) cpSync(join(targetDir, ".env.example"), envLocalPath);

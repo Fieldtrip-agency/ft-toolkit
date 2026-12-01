@@ -16,6 +16,7 @@ import {
   claudeFilesIgnoringAgents,
   PACKAGE_ROOT,
   staleFiles,
+  WORKFLOW_REF,
   write,
 } from "./sync";
 
@@ -192,5 +193,52 @@ describe("standard guide pointers", () => {
     for (const name of referenced) {
       expect(existsSync(join(PACKAGE_ROOT, "skills", name, "SKILL.md"))).toBe(true);
     }
+  });
+});
+
+describe("toolkit workflow pins", () => {
+  const ciPath = join(".github", "workflows", "ci.yml");
+  const appWithCi = (ref: string, repo = "ft-toolkit") => {
+    const dir = mkdtempSync(join(tmpdir(), "ft-std-"));
+    write(dir);
+    mkdirSync(join(dir, ".github", "workflows"), { recursive: true });
+    writeFileSync(
+      join(dir, ciPath),
+      `jobs:\n  verify:\n    uses: Genoux/${repo}/.github/workflows/verify.yml@${ref}\n  lint:\n    uses: actions/checkout@v6\n`,
+    );
+    return dir;
+  };
+  const ciContents = (dir: string) => readFileSync(join(dir, ciPath), "utf8");
+
+  it("fails check on a branch ref and sync pins it to this release's tag", () => {
+    const dir = appWithCi("main");
+    expect(staleFiles(dir)).toEqual([ciPath]);
+    expect(write(dir)).toEqual([ciPath]);
+    expect(ciContents(dir)).toContain(`verify.yml@${WORKFLOW_REF}`);
+    expect(ciContents(dir)).toContain("actions/checkout@v6");
+    expect(staleFiles(dir)).toEqual([]);
+  });
+
+  it("passes check on an older tag, so a Renovate bump without scripts stays green", () => {
+    const dir = appWithCi("standards-v0.1.0");
+    expect(staleFiles(dir)).toEqual([]);
+    expect(write(dir)).toEqual([ciPath]);
+    expect(ciContents(dir)).toContain(`verify.yml@${WORKFLOW_REF}`);
+  });
+
+  it("moves refs from the pre-rename repo to ft-toolkit", () => {
+    const dir = appWithCi("main", "ib-toolkit");
+    write(dir);
+    expect(ciContents(dir)).toContain(
+      `Genoux/ft-toolkit/.github/workflows/verify.yml@${WORKFLOW_REF}`,
+    );
+  });
+
+  it("ships the template pinned, so a new app passes check", () => {
+    const template = readFileSync(
+      join(PACKAGE_ROOT, "template", ".github", "workflows", "ci.yml"),
+      "utf8",
+    );
+    expect(template).toContain(`verify.yml@${WORKFLOW_REF} # x-release-please-version`);
   });
 });

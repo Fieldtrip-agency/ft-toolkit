@@ -25,7 +25,17 @@
     },
     "packages/standards": {
       "component": "standards",
-      "package-name": "@fieldtripagency/standards"
+      "package-name": "@fieldtripagency/standards",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "template/.github/workflows/ci.yml"
+        },
+        {
+          "type": "generic",
+          "path": "/.github/workflows/release-gate.yml"
+        }
+      ]
     }
   },
   "plugins": [
