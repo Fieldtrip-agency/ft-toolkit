@@ -18,6 +18,7 @@ import {
   rewriteManifest,
   validateProjectName,
 } from "./create";
+import { WORKFLOW_REF } from "./sync";
 import { restoreDotfileName } from "./template";
 
 const manifest = {
@@ -200,6 +201,20 @@ describe("create", () => {
     expect(written).not.toContain("node_modules");
     expect(written).not.toContain("src/app.tsbuildinfo");
     expect(readFileSync(join(target, ".env.local"), "utf8")).toBe("KEY=");
+  });
+
+  it("drops the template's release marker and pins toolkit workflows to this release", async () => {
+    const template = fixtureTemplate();
+    mkdirSync(join(template, ".github", "workflows"), { recursive: true });
+    writeFileSync(
+      join(template, ".github", "workflows", "ci.yml"),
+      "    uses: Genoux/ft-toolkit/.github/workflows/verify.yml@standards-v0.0.1 # x-release-please-version\n",
+    );
+    const target = join(mkdtempSync(join(tmpdir(), "ft-create-")), "app");
+    await create(target, { local: false, templateDir: template, run: succeed });
+    expect(readFileSync(join(target, ".github", "workflows", "ci.yml"), "utf8")).toBe(
+      `    uses: Genoux/ft-toolkit/.github/workflows/verify.yml@${WORKFLOW_REF}\n`,
+    );
   });
 
   it("writes no toolkit bookkeeping into the manifest", async () => {

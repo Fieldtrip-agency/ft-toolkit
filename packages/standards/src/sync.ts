@@ -28,7 +28,11 @@ const BLOCK_MARKERS = [
 ];
 const RENAMED_FILES = [{ from: `.${LEGACY_PREFIX}-spacing-baseline`, to: SPACING_BASELINE }];
 
-export type PlannedFile = { path: string; contents: string; mode: "replace" | "managed-block" };
+export type PlannedFile = {
+  path: string;
+  contents: string;
+  mode: "replace" | "managed-block" | "workflow-pin";
+};
 
 function readAsset(...segments: string[]): string {
   return readFileSync(join(PACKAGE_ROOT, ...segments), "utf8");
@@ -101,29 +105,69 @@ function removeLegacyFiles(appDir: string): string[] {
   return removed;
 }
 
+// Pinned to the tag release-please cuts for this standards version, not @main: a bad toolkit
+// push must not break every app's CI. Sync moves the pin to the installed version; check fails
+// only an unpinned ref, because Renovate bumps install without scripts and never run sync.
+export const WORKFLOW_REF = `standards-v${VERSION}`;
+const TOOLKIT_WORKFLOW = /Genoux\/(?:ft|ib)-toolkit(\/\.github\/workflows\/[\w.-]+)@([^\s#]+)/g;
+
+export function pinToolkitWorkflows(contents: string): string {
+  return contents.replace(TOOLKIT_WORKFLOW, `Genoux/ft-toolkit$1@${WORKFLOW_REF}`);
+}
+
+export function hasUnpinnedToolkitWorkflow(contents: string): boolean {
+  return [...contents.matchAll(TOOLKIT_WORKFLOW)].some(
+    ([match, , ref]) => !match.startsWith("Genoux/ft-toolkit") || !/^standards-v\d/.test(ref),
+  );
+}
+
+function workflowFiles(appDir: string): PlannedFile[] {
+  const workflowsDir = join(".github", "workflows");
+  if (!existsSync(join(appDir, workflowsDir))) return [];
+  return readdirSync(join(appDir, workflowsDir))
+    .filter((name) => /\.ya?ml$/.test(name))
+    .map((name) => join(workflowsDir, name))
+    .map((path) => ({ path, existing: readFileSync(join(appDir, path), "utf8") }))
+    .filter(({ existing }) => new RegExp(TOOLKIT_WORKFLOW.source).test(existing))
+    .map(({ path, existing }) => ({
+      path,
+      contents: pinToolkitWorkflows(existing),
+      mode: "workflow-pin" as const,
+    }));
+}
+
 export function plan(appDir: string): PlannedFile[] {
   const agentsPath = join(appDir, "AGENTS.md");
   const existing = existsSync(agentsPath) ? readFileSync(agentsPath, "utf8") : null;
   return [
     { path: "AGENTS.md", contents: applyManagedBlock(existing), mode: "managed-block" },
     ...skillFiles(),
+    ...workflowFiles(appDir),
   ];
+}
+
+function readExisting(appDir: string, { path }: PlannedFile): string | null {
+  const target = join(appDir, path);
+  return existsSync(target) ? readFileSync(target, "utf8") : null;
+}
+
+function isStale(appDir: string, file: PlannedFile): boolean {
+  const existing = readExisting(appDir, file);
+  if (existing === null) return true;
+  if (file.mode === "workflow-pin") return hasUnpinnedToolkitWorkflow(existing);
+  return existing !== file.contents;
 }
 
 export function staleFiles(appDir: string): string[] {
   return plan(appDir)
-    .filter(({ path, contents }) => {
-      const target = join(appDir, path);
-      return !existsSync(target) || readFileSync(target, "utf8") !== contents;
-    })
+    .filter((file) => isStale(appDir, file))
     .map(({ path }) => path)
     .concat(legacyPaths().filter((path) => existsSync(join(appDir, path))))
     .concat(pendingRenames(appDir).map(({ from }) => from));
 }
 
 export function write(appDir: string): string[] {
-  const stale = new Set(staleFiles(appDir));
-  const written = plan(appDir).filter(({ path }) => stale.has(path));
+  const written = plan(appDir).filter((file) => readExisting(appDir, file) !== file.contents);
   const renamed = pendingRenames(appDir);
   for (const { from, to } of renamed) renameSync(join(appDir, from), join(appDir, to));
   for (const file of written) {
