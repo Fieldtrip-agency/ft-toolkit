@@ -40,7 +40,7 @@ function isPublished(root: string, path: string): boolean {
 // differ; only third-party ranges signal that the app needs a real reinstall.
 function externalDependencies(manifest: { dependencies?: Record<string, string> }): string {
   const entries = Object.entries(manifest.dependencies ?? {}).filter(
-    ([name]) => !name.startsWith("@inbeat/"),
+    ([name]) => !name.startsWith("@fieldtripagency/"),
   );
   return JSON.stringify(Object.fromEntries(entries));
 }
@@ -143,5 +143,5 @@ if (watchMode) {
       timer = setTimeout(rebuildAndSync, 100);
     });
   }
-  console.info("watching ib-toolkit/packages …");
+  console.info("watching ft-toolkit/packages …");
 }

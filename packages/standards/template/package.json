@@ -1,5 +1,5 @@
 {
-  "name": "@inbeat/template",
+  "name": "@fieldtripagency/template",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,14 +13,14 @@
     "lint:fix": "biome check . --write",
     "format": "biome format --write .",
     "lint:arch": "depcruise src --config .dependency-cruiser.cjs",
-    "ib:sync": "ib sync",
-    "ib:check": "ib check"
+    "ft:sync": "ft sync",
+    "ft:check": "ft check"
   },
   "dependencies": {
     "@base-ui/react": "^1.2.0",
-    "@inbeat/core": "workspace:^",
-    "@inbeat/next": "workspace:^",
-    "@inbeat/ui": "workspace:^",
+    "@fieldtripagency/core": "workspace:^",
+    "@fieldtripagency/next": "workspace:^",
+    "@fieldtripagency/ui": "workspace:^",
     "@sentry/nextjs": "^10",
     "@t3-oss/env-nextjs": "^0.13.8",
     "@tanstack/react-table": "^8.21.3",
@@ -30,7 +30,6 @@
     "lucide-react": "^1.14.0",
     "motion": "^12.34.0",
     "next": "16.3.8",
-    "next-themes": "^0.4.6",
     "radix-ui": "^1.4.3",
     "react": "19.2.3",
     "react-day-picker": "^9.14.0",
@@ -42,8 +41,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",
-    "@inbeat/config": "workspace:^",
-    "@inbeat/standards": "workspace:^",
+    "@fieldtripagency/config": "workspace:^",
+    "@fieldtripagency/standards": "workspace:^",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^22",
     "@types/react": "^19",

@@ -1,13 +1,13 @@
-import { fontVariables } from "@inbeat/next/fonts";
-import { Toaster } from "@inbeat/ui/components/sonner";
-import { TooltipProvider } from "@inbeat/ui/components/tooltip";
+import { fontVariables } from "@fieldtripagency/next/fonts";
+import { Toaster } from "@fieldtripagency/ui/components/sonner";
+import { TooltipProvider } from "@fieldtripagency/ui/components/tooltip";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "inBeat app",
-  description: "Built on the inBeat toolkit",
+  title: "Fieldtrip app",
+  description: "Built on the Fieldtrip toolkit",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

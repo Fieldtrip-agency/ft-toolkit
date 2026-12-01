@@ -12,7 +12,7 @@ import {
 const appDirs: string[] = [];
 
 function appWith(files: Record<string, string>): string {
-  const appDir = mkdtempSync(join(tmpdir(), "ib-ui-rules-"));
+  const appDir = mkdtempSync(join(tmpdir(), "ft-ui-rules-"));
   appDirs.push(appDir);
   for (const [path, contents] of Object.entries(files)) {
     mkdirSync(join(appDir, path, ".."), { recursive: true });
@@ -26,13 +26,86 @@ afterEach(() => {
 });
 
 describe("uiRuleProblems", () => {
-  it("accepts the roles of the scale, display sizes included", () => {
+  it("reports em dashes, exclamation marks and jargon in copy", () => {
     const appDir = appWith({
-      "src/page.tsx":
-        '<h1 className="text-xl font-semibold">Title</h1>\n<p className="text-sm text-[var(--brand)]">Body</p>\n<p className="text-3xl font-medium">Hero</p>\n<code className="text-[0.85em]">x</code>',
+      "src/empty.tsx": [
+        '<EmptyState title="Nothing here — yet" description="Our seamless solution!" />',
+        "<p>You're all set!</p>",
+        "const toast = 'Leverage the data';",
+      ].join("\n"),
+    });
+
+    expect(uiRuleProblems(appDir).sort()).toEqual([
+      'src/empty.tsx:1 "Nothing here — yet" — (em dash in copy, use a comma, full stop or colon)',
+      'src/empty.tsx:1 "Our seamless solution!" ! (exclamation mark in copy, let the words carry it)',
+      'src/empty.tsx:1 "Our seamless solution!" seamless (jargon in copy, say the specific thing)',
+      'src/empty.tsx:1 "Our seamless solution!" solution (jargon in copy, say the specific thing)',
+      'src/empty.tsx:2 "You\'re all set!" ! (exclamation mark in copy, let the words carry it)',
+      'src/empty.tsx:3 "Leverage the data" Leverage (jargon in copy, say the specific thing)',
+    ]);
+  });
+
+  it("leaves comments, class names, code, tests, prompts and an empty-cell dash alone", () => {
+    const appDir = appWith({
+      "src/cell.tsx": [
+        "// Shown when the value is missing — a dash, not a blank.",
+        '<td className="hidden! md:flex">{value ?? "—"}</td>',
+        "if (!ready) return null;",
+        "<p>Request sent.</p>",
+      ].join("\n"),
+      "src/cell.test.tsx": 'expect(toast).toBe("Saved!");',
+      "src/prompt.ts":
+        '// not-interface-copy: the review prompt\nconst rule = "Quote the rule — never its id.";',
     });
 
     expect(uiRuleProblems(appDir)).toEqual([]);
+  });
+
+  it("reports hand-set radius, shadows, style colours and transition-all", () => {
+    const appDir = appWith({
+      "src/tile.tsx":
+        '<div className="rounded-[10px] rounded-t-3xl shadow-[0_2px_4px_#000] transition-all" style={{ color: "#ff0000" }} />\n<div className="rounded-xl rounded-full shadow-elevated transition-colors" style={{ color: "var(--brand)" }} />',
+    });
+
+    expect(uiRuleProblems(appDir).sort()).toEqual([
+      'src/tile.tsx:1 color: "# (hand-set colour in a style, use a token)',
+      "src/tile.tsx:1 rounded-[10px] (radius outside the roles (sm, md, lg, xl, 2xl, full))",
+      "src/tile.tsx:1 rounded-t-3xl (radius outside the roles (sm, md, lg, xl, 2xl, full))",
+      "src/tile.tsx:1 shadow-[0_2px_4px_#000] (hand-set shadow, use a shadow token)",
+      "src/tile.tsx:1 transition-all (transition-all, animate only what changes)",
+    ]);
+  });
+
+  it("reports dark variants, since apps are light only", () => {
+    const appDir = appWith({
+      "src/panel.tsx": '<div className="bg-card dark:bg-input/30 hover:bg-muted" />',
+    });
+
+    expect(uiRuleProblems(appDir)).toEqual([
+      "src/panel.tsx:1 dark:bg-input/30 (dark variant, Fieldtrip apps are light only)",
+    ]);
+  });
+
+  it("accepts the roles of the scale", () => {
+    const appDir = appWith({
+      "src/page.tsx":
+        '<h1 className="text-title">Title</h1>\n<p className="text-sm text-[var(--brand)]">Body</p>\n<p className="text-display font-serif">Hero</p>\n<h2 className="text-heading">Card</h2>\n<code className="text-[0.85em]">x</code>\n<p className="text-lead text-left">Lead</p>',
+    });
+
+    expect(uiRuleProblems(appDir)).toEqual([]);
+  });
+
+  it("reports Tailwind's sizes between the roles, behind a variant too", () => {
+    const appDir = appWith({
+      "src/hero.tsx":
+        '<h1 className="text-xl md:text-3xl">Hero</h1>\n<p className="text-lg">Lead</p>',
+    });
+
+    expect(uiRuleProblems(appDir).sort()).toEqual([
+      "src/hero.tsx:1 text-3xl (size outside the type roles (heading, lead, stat-sm, title-sm, title, stat, display))",
+      "src/hero.tsx:1 text-xl (size outside the type roles (heading, lead, stat-sm, title-sm, title, stat, display))",
+      "src/hero.tsx:2 text-lg (size outside the type roles (heading, lead, stat-sm, title-sm, title, stat, display))",
+    ]);
   });
 
   it("reports each hand-set size and weight with its file and line", () => {
@@ -83,13 +156,13 @@ describe("uiRuleProblems", () => {
     });
 
     expect(uiRuleProblems(appDir).sort()).toEqual([
-      'src/icons.ts:1 from "react-icons (another UI library; use @inbeat/ui, lucide-react, radix-ui and motion)',
-      'src/menu.tsx:1 from "@radix-ui/ (another UI library; use @inbeat/ui, lucide-react, radix-ui and motion)',
-      'src/menu.tsx:2 from "framer-motion (another UI library; use @inbeat/ui, lucide-react, radix-ui and motion)',
+      'src/icons.ts:1 from "react-icons (another UI library; use @fieldtripagency/ui, lucide-react, radix-ui and motion)',
+      'src/menu.tsx:1 from "@radix-ui/ (another UI library; use @fieldtripagency/ui, lucide-react, radix-ui and motion)',
+      'src/menu.tsx:2 from "framer-motion (another UI library; use @fieldtripagency/ui, lucide-react, radix-ui and motion)',
     ]);
   });
 
-  it("keeps @inbeat/ui itself to the weights apps may use", () => {
+  it("keeps @fieldtripagency/ui itself to the weights apps may use", () => {
     const uiDir = join(import.meta.dirname, "..", "..", "ui");
     const weightProblems = uiRuleProblems(uiDir).filter((problem) => problem.includes("weight"));
 

@@ -1,7 +1,7 @@
 {
-  "name": "@inbeat/ui",
+  "name": "@fieldtripagency/ui",
   "version": "0.19.1",
-  "description": "inBeat design tokens and primitives (Radix + Tailwind v4), shipped as source",
+  "description": "Fieldtrip design tokens and primitives (Radix + Tailwind v4), shipped as source",
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -9,21 +9,25 @@
   "files": [
     "CHANGELOG.md",
     "fieldtrip.css",
+    "fonts",
     "src",
     "theme.css"
   ],
   "exports": {
     "./theme.css": "./theme.css",
     "./fieldtrip.css": "./fieldtrip.css",
+    "./fonts.css": "./fonts.css",
     "./components/*": "./src/components/*.tsx",
     "./hooks/*": "./src/hooks/*.ts",
-    "./lib/*": "./src/lib/*.ts"
+    "./lib/*": "./src/lib/*.ts",
+    "./fonts/*": "./fonts/*"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
-    "test": "bun --bun vitest run"
+    "test": "bun --bun vitest run",
+    "design": "bun scripts/sync-design-md.ts"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -36,7 +40,6 @@
     "embla-carousel-react": "^8.6.0",
     "lucide-react": ">=0.500.0",
     "motion": "^12",
-    "next-themes": "^0.4.6",
     "radix-ui": "^1.4.3",
     "react": "^19",
     "react-day-picker": "^9",
@@ -53,9 +56,6 @@
     "embla-carousel-react": {
       "optional": true
     },
-    "next-themes": {
-      "optional": true
-    },
     "react-day-picker": {
       "optional": true
     },
@@ -67,10 +67,9 @@
     "@base-ui/react": "^1.2.0",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
-    "@inbeat/config": "workspace:^",
+    "@fieldtripagency/config": "workspace:^",
     "@storybook/addon-a11y": "^10.6.0",
     "@storybook/addon-docs": "^10.6.0",
-    "@storybook/addon-themes": "^10.6.0",
     "@storybook/react-vite": "^10.6.0",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-table": "^8.21.3",
@@ -79,7 +78,6 @@
     "embla-carousel-react": "^8.6.0",
     "lucide-react": "^1.14.0",
     "motion": "^12.34.0",
-    "next-themes": "^0.4.6",
     "radix-ui": "^1.4.3",
     "react": "19.2.3",
     "react-day-picker": "^9.14.0",
@@ -94,7 +92,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Genoux/ib-toolkit.git",
+    "url": "git+https://github.com/Genoux/ft-toolkit.git",
     "directory": "packages/ui"
   },
   "publishConfig": {

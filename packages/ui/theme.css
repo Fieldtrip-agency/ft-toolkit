@@ -3,12 +3,115 @@
  *   @import "tailwindcss";
  *   @import "tw-animate-css";
  *   @import "shadcn/tailwind.css";
- *   @import "@inbeat/ui/theme.css";
+ *   @import "@fieldtripagency/ui/theme.css";
  * @source makes Tailwind scan this package; node_modules is skipped otherwise.
  */
 @source "./src";
 
+/* The kit is light only. Tailwind's own dark variant follows the OS setting, which would switch on stray
+ * dark: utilities in apps; tied to a .dark class that no app sets, they stay inert. */
 @custom-variant dark (&:is(.dark *));
+
+/*
+ * The one focus indicator: a solid 2px ring with a 2px gap, at least 3:1 on every surface (theme.test.ts
+ * holds that). Use `focus-visible:focus-ring`; `focus-ring-inset` draws inside for rows and menu items
+ * whose container clips overflow.
+ */
+@utility focus-ring {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@utility focus-ring-inset {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/*
+ * Control heights. Every single-line control, and anything that sits in a row with one (the topbar's
+ * nav pills, avatar and badges), takes its height from these, so a row lines up by construction.
+ * Apps use them too: h-control-sm, size-control-sm. The topbar row is control-sm.
+ */
+@theme {
+  --spacing-control-xs: 2rem;
+  --spacing-control-sm: 2.25rem;
+  --spacing-control-default: 2.5rem;
+  --spacing-control-lg: 2.75rem;
+}
+
+/*
+ * Type roles. Every text picks a role, never a size: each role carries its size, line height and
+ * tracking, and the heading roles their weight, so a change of scale happens once, here.
+ *
+ * Interface roles stay fixed, because controls and dense rows must not grow with the window:
+ *   3xs initials in an xs avatar, 2xs overlines and avatar overflow counts, xs meta and captions,
+ *   table table cells, sm body and controls, item a list row's title, base reading text and a page
+ *   description,
+ *   heading a card, dialog, sheet or section title, lead the paragraph under a hero, stat-sm a
+ *   secondary figure.
+ * Page roles are fluid from a 360px to a 1280px window: title-sm a form or settings page title,
+ * title a page title, stat a card figure, display the one hero figure or statement on a page.
+ * Each fluid role tops out at no more than 2.5x its floor, so text still reaches 200% under browser
+ * zoom (WCAG 1.4.4; smashingmagazine.com/2023/11/addressing-accessibility-concerns-fluid-type).
+ * xs is 13px (Tailwind ships 12): meta lines must stay readable on a light canvas.
+ */
+@theme {
+  --text-3xs: 0.5625rem;
+  --text-3xs--line-height: 1;
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-table: 0.84375rem;
+  --text-table--line-height: 1.25rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-item: 0.9375rem;
+  --text-item--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-heading: 1rem;
+  --text-heading--line-height: 1.5rem;
+  --text-heading--letter-spacing: -0.01em;
+  --text-heading--font-weight: 600;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.75rem;
+  --text-stat-sm: 1.25rem;
+  --text-stat-sm--line-height: 1.75rem;
+  --text-stat-sm--letter-spacing: -0.015em;
+  --text-stat-sm--font-weight: 600;
+  --text-title-sm: clamp(1.5rem, 1.4022rem + 0.4348vw, 1.75rem);
+  --text-title-sm--line-height: 1.25;
+  --text-title-sm--letter-spacing: -0.02em;
+  --text-title-sm--font-weight: 600;
+  --text-title: clamp(1.75rem, 1.5543rem + 0.8696vw, 2.25rem);
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.025em;
+  --text-title--font-weight: 600;
+  --text-stat: clamp(1.75rem, 1.6522rem + 0.4348vw, 2rem);
+  --text-stat--line-height: 1.25;
+  --text-stat--letter-spacing: -0.025em;
+  --text-stat--font-weight: 500;
+  --text-display: clamp(2.5rem, 2.1087rem + 1.7391vw, 3.5rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 500;
+  /* Motion: exponential ease-out from an already-visible state; fast for hover and press, base for menus and popovers, slow for sheets and height changes. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.78, 0, 0.22, 1);
+  --animate-dot-pulse: dot-pulse 1.6s var(--ease-out-expo) infinite;
+
+  @keyframes dot-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -25,8 +128,42 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  /*
+   * Toned surfaces (status badges, the badge Select, Alert, a warning IconButton) read `--tone`, set on
+   * the element, and keep its hue at a fixed lightness, the way Pool's pastel status pills
+   * (Tailwind's 100 fills and 800 text) do: a translucent tint of a mid-tone darkens toward grey instead.
+   * The chroma cap keeps light tints inside sRGB, where a clipped blue drifts to cyan. Solid keeps the
+   * tone's own colour once it is dark enough for the page colour on it (Fieldtrip's green is), else
+   * darkens it to --tone-solid-l-max. theme.test.ts checks AA and the hue for every tone.
+   */
+  --color-tone-tint: oklch(
+    from var(--tone) var(--tone-tint-l)
+      min(calc(c * var(--tone-tint-chroma)), var(--tone-tint-chroma-max)) h
+  );
+  --color-tone-tint-hover: oklch(
+    from var(--tone) calc(var(--tone-tint-l) + var(--tone-tint-step))
+      min(calc(c * var(--tone-tint-chroma)), var(--tone-tint-chroma-max)) h
+  );
+  --color-tone-tint-strong: oklch(
+    from var(--tone) calc(var(--tone-tint-l) + 2 * var(--tone-tint-step))
+      min(calc(c * var(--tone-tint-chroma)), var(--tone-tint-chroma-max)) h
+  );
+  --color-tone-ink: oklch(from var(--tone) var(--tone-ink-l) calc(c * var(--tone-ink-chroma)) h);
+  --color-tone-solid: oklch(
+    from var(--tone) clamp(var(--tone-solid-l-min), l, var(--tone-solid-l-max)) c h
+  );
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
+  --color-subtle-foreground: var(--subtle-foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -38,81 +175,86 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-cream: var(--cream);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  /* Radius roles: sm a checkbox, md a row or menu item, lg a menu, popover or textarea, xl a card or table frame, 2xl a dialog or hero. Single-line controls are rounded-full. */
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
-  --shadow-hairline: 0px 1px 2px 0px rgba(0, 0, 0, 0.05);
-  --shadow-subtle: 0px 4px 8px -2px rgba(0, 0, 0, 0.06), 0px 2px 4px -2px rgba(0, 0, 0, 0.04);
-  --shadow-elevated: 0px 10px 15px -3px rgba(0, 0, 0, 0.1), 0px 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-hairline: 0px 1px 2px 0px rgb(20 20 16 / 0.04);
+  --shadow-raised: 0px 1px 2px 0px rgb(20 20 16 / 0.06), 0px 0px 0px 1px rgb(20 20 16 / 0.04);
+  --shadow-subtle: 0px 4px 8px -2px rgb(20 20 16 / 0.06), 0px 2px 4px -2px rgb(20 20 16 / 0.04);
+  --shadow-elevated: 0px 12px 24px -8px rgb(20 20 16 / 0.12), 0px 4px 8px -2px rgb(20 20 16 / 0.05);
 }
 
+/*
+ * Every text level passes WCAG AA (4.5:1) on cards, canvas and sidebar; subtle is the floor.
+ * Surfaces separate by tone, not by lines, in three steps: the sidebar a shade deeper than the
+ * page's warm off-white canvas, cards and popovers white on it, borders faint. Three text levels: foreground,
+ * muted-foreground (secondary) and subtle-foreground (meta). highlight is the one coloured
+ * surface a page may use, for its hero figure. A status colour marks dots and icons; its
+ * -foreground pair is readable text in that colour (a stat's delta); the --tone-* lightnesses shape
+ * every toned surface (see --color-tone-tint).
+ */
 :root {
+  --background: oklch(0.985 0.0015 95);
+  --foreground: oklch(0.21 0.006 95);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.21 0.006 95);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.53 0.19 27);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --radius: 0.625rem;
+  --popover-foreground: oklch(0.21 0.006 95);
+  --primary: oklch(0.21 0.006 95);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.955 0.002 95);
+  --secondary-foreground: oklch(0.21 0.006 95);
+  --muted: oklch(0.955 0.002 95);
+  --muted-foreground: oklch(0.45 0.008 95);
+  --subtle-foreground: oklch(0.54 0.006 95);
+  --accent: oklch(0.945 0.002 95);
+  --accent-foreground: oklch(0.21 0.006 95);
+  --destructive: oklch(0.55 0.19 27);
+  --destructive-foreground: oklch(0.47 0.17 27);
+  /* Fieldtrip's status hues for every app, so a "Pending" or "Approved" reads the same everywhere. */
+  --success: #157428;
+  --success-foreground: color-mix(in oklab, #157428 55%, var(--foreground));
+  --warning: #ea4112;
+  --warning-foreground: color-mix(in oklab, #ea4112 55%, var(--foreground));
+  --info: #46bdf0;
+  --info-foreground: color-mix(in oklab, #46bdf0 55%, var(--foreground));
+  --tone-tint-l: 0.94;
+  --tone-tint-chroma: 0.4;
+  --tone-tint-chroma-max: 0.04;
+  --tone-tint-step: -0.025;
+  --tone-ink-l: 0.45;
+  --tone-ink-chroma: 0.75;
+  --tone-solid-l-min: 0;
+  --tone-solid-l-max: 0.52;
+  --highlight: oklch(0.86 0.045 262);
+  --highlight-foreground: oklch(0.21 0.006 95);
+  --border: oklch(0.915 0.003 95);
+  --input: oklch(0.895 0.004 95);
+  --ring: oklch(0.6 0.01 95);
+  --radius: 0.75rem;
   /* Spacing roles. Layout components read these; an app changes its density by overriding them. */
-  --gap-xs: 0.25rem;
+  --gap-xs: 0.375rem;
   --gap-sm: 0.5rem;
-  --gap-md: 0.75rem;
-  --gap-lg: 1rem;
-  --gap-xl: 1.5rem;
-  --card-padding: 1.25rem;
-  --item-padding-x: 1rem;
-  --item-padding-y: 0.75rem;
+  --gap-md: 1rem;
+  --gap-lg: 1.25rem;
+  --gap-xl: 2rem;
+  --card-padding: 1.5rem;
+  --item-padding-x: 1.25rem;
+  --item-padding-y: 1rem;
+  /* Motion durations, read as duration-(--duration-fast|base|slow): Tailwind has no duration namespace in @theme. */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
   --cream: #f3f3f3;
-  --sidebar: hsl(0 0% 98%);
-  --sidebar-foreground: hsl(240 5.3% 26.1%);
-  --sidebar-accent: hsl(240 4.8% 95.9%);
-  --sidebar-accent-foreground: hsl(240 5.9% 10%);
-  --sidebar-border: hsl(220 13% 91%);
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-}
-
-.dark {
-  --background: #101012;
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.08 0.003 264);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.08 0.003 264);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.32 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.32 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.32 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.68 0.15 22);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --sidebar: #080808;
-  --sidebar-foreground: hsl(240 4.8% 95.9%);
-  --sidebar-accent: hsl(240 4% 6%);
-  --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-  --sidebar-border: hsl(240 4% 6%);
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
+  --sidebar: oklch(0.97 0.002 95);
+  --sidebar-foreground: oklch(0.4 0.008 95);
+  --sidebar-accent: oklch(0.945 0.003 95);
+  --sidebar-accent-foreground: oklch(0.21 0.006 95);
+  --sidebar-border: oklch(0.91 0.003 95);
+  --sidebar-ring: oklch(0.6 0.01 95);
 }
 
 @layer base {
@@ -122,6 +264,25 @@
 
   body {
     @apply bg-background text-foreground;
+    caret-color: var(--primary);
+    scrollbar-color: var(--input) transparent;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--highlight) 70%, transparent);
+    color: var(--foreground);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      /* biome-ignore-start lint/complexity/noImportantStyles: reduced motion must override every component's own duration, whatever its specificity */
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      /* biome-ignore-end lint/complexity/noImportantStyles: reduced motion must override every component's own duration, whatever its specificity */
+    }
   }
 
   button,

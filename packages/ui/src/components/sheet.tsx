@@ -1,8 +1,10 @@
 "use client";
 
+import { XIcon } from "lucide-react";
 import { Dialog as SheetPrimitive } from "radix-ui";
-import { useCallback } from "react";
+import { createContext, type ReactNode, useContext } from "react";
 import { cn } from "../lib/utils";
+import { overlayClassName, overlayPanelClassName } from "../internal/overlay-motion";
 
 /** Swallow pointer-up + click that complete on the element under the removed overlay (Radix / modal ghost click). */
 function swallowGhostPointerEvents(durationMs: number) {
@@ -21,21 +23,8 @@ function swallowGhostPointerEvents(durationMs: number) {
   }, durationMs);
 }
 
-function Sheet({
-  onOpenChange,
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  const handleOpenChange = useCallback(
-    (open: boolean) => {
-      if (!open) {
-        swallowGhostPointerEvents(100);
-      }
-      onOpenChange?.(open);
-    },
-    [onOpenChange],
-  );
-
-  return <SheetPrimitive.Root data-slot="sheet" {...props} onOpenChange={handleOpenChange} />;
+function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
+  return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
 
 function SheetTrigger({ ...props }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
@@ -46,9 +35,27 @@ function SheetClose({ ...props }: React.ComponentProps<typeof SheetPrimitive.Clo
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
 }
 
+/** Whether SheetContent asked for a close button, which SheetHeader then renders in its first row. */
+const SheetCloseButtonContext = createContext(false);
+
 function SheetPortal({ ...props }: React.ComponentProps<typeof SheetPrimitive.Portal>) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
 }
+
+const sheetSideClassName = {
+  right:
+    "inset-y-0 right-0 h-full w-3/4 data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right",
+  left: "inset-y-0 left-0 h-full w-3/4 data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left",
+  bottom:
+    "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
+  top: "inset-x-0 top-0 max-h-[85dvh] rounded-b-2xl data-[state=open]:slide-in-from-top data-[state=closed]:slide-out-to-top",
+} as const;
+
+const sheetSizeClassName = {
+  sm: "sm:max-w-sm",
+  md: "sm:max-w-md",
+  lg: "sm:max-w-lg",
+} as const;
 
 function SheetOverlay({
   className,
@@ -58,7 +65,8 @@ function SheetOverlay({
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 bg-black/10 duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 z-50",
+        overlayClassName,
+        "duration-(--duration-slow) ease-out-expo data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-(--duration-base)",
         className,
       )}
       {...props}
@@ -70,35 +78,121 @@ function SheetContent({
   className,
   children,
   side = "right",
+  size = "sm",
+  showCloseButton = false,
+  onOpenAutoFocus,
+  onPointerDownOutside,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
-  side?: "top" | "right" | "bottom" | "left";
+  side?: keyof typeof sheetSideClassName;
+  /** Width cap from the `sm` breakpoint, for `left` and `right` sheets. */
+  size?: keyof typeof sheetSizeClassName;
+  /** A close button in the SheetHeader, centred on its first row at the header's padding. */
+  showCloseButton?: boolean;
 }) {
+  const isVertical = side === "left" || side === "right";
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         data-side={side}
+        data-size={size}
         className={cn(
-          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[side=right]:data-[state=closed]:slide-out-to-right-10 data-[side=right]:data-[state=open]:slide-in-from-right-10 data-[side=left]:data-[state=closed]:slide-out-to-left-10 data-[side=left]:data-[state=open]:slide-in-from-left-10 data-[side=top]:data-[state=closed]:slide-out-to-top-10 data-[side=top]:data-[state=open]:slide-in-from-top-10 data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[side=bottom]:data-[state=closed]:slide-out-to-bottom-10 data-[side=bottom]:data-[state=open]:slide-in-from-bottom-10 fixed z-50 flex flex-col gap-4 bg-clip-padding text-sm shadow-lg transition duration-200 ease-in-out data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
+          overlayPanelClassName,
+          "group/sheet fixed z-50 flex flex-col text-sm outline-none",
+          "duration-(--duration-slow) ease-out-expo data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-(--duration-base)",
+          sheetSideClassName[side],
+          isVertical && sheetSizeClassName[size],
           className,
         )}
+        onOpenAutoFocus={(event) => {
+          onOpenAutoFocus?.(event);
+          if (event.defaultPrevented) return;
+          // A sheet is read before it is acted on: Radix would focus the close button and ring it.
+          event.preventDefault();
+          (event.currentTarget as HTMLElement).focus();
+        }}
+        onPointerDownOutside={(event) => {
+          onPointerDownOutside?.(event);
+          if (!event.defaultPrevented) swallowGhostPointerEvents(100);
+        }}
         {...props}
       >
-        {children}
+        <SheetCloseButtonContext.Provider value={showCloseButton}>
+          {children}
+        </SheetCloseButtonContext.Provider>
       </SheetPrimitive.Content>
     </SheetPortal>
   );
 }
 
-function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
+/** The pinned top of a sheet, ruled off from the body, with the same 24px padding. With
+ * `showCloseButton` it is a two-column grid: the content in the first column, the close button
+ * centred on the first row (a title line, or an avatar row) and inset by the padding. */
+function SheetHeader({ className, children, ...props }: React.ComponentProps<"div">) {
+  const showCloseButton = useContext(SheetCloseButtonContext);
   return (
     <div
       data-slot="sheet-header"
-      className={cn("gap-0.5 p-4 flex flex-col", className)}
+      className={cn(
+        "flex shrink-0 flex-col gap-1.5 border-b p-6",
+        showCloseButton &&
+          "grid grid-cols-[minmax(0,1fr)_auto] gap-x-(--gap-md) *:col-start-1",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      {showCloseButton ? (
+        // The -my-1 lets the 32px button centre on a 24px title line without making the row taller.
+        <SheetPrimitive.Close
+          data-slot="sheet-close"
+          className="col-start-2! row-start-1 -my-1 flex size-8 items-center justify-center self-center rounded-full text-muted-foreground outline-none transition-colors duration-(--duration-fast) ease-out-expo hover:bg-muted hover:text-foreground focus-visible:focus-ring [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
+        >
+          <XIcon />
+          <span className="sr-only">Close</span>
+        </SheetPrimitive.Close>
+      ) : null}
+    </div>
+  );
+}
+
+/** The scrolling middle of a sheet, between a header and a footer that stay put. */
+function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sheet-body"
+      className={cn(
+        "flex min-h-0 flex-1 flex-col gap-(--gap-xl) overflow-y-auto overscroll-contain p-6 *:shrink-0",
+        className,
+      )}
       {...props}
     />
+  );
+}
+
+type SheetSectionProps = Omit<React.ComponentProps<"section">, "title"> & {
+  title: ReactNode;
+  /** At the end of the heading row in muted text: when the facts hold, or how many there are. */
+  aside?: ReactNode;
+};
+
+/** One titled part of a sheet's body: a heading row, then its facts or rows 16px under it. Spacing,
+ * not rules or boxes, separates sections; SheetBody puts 32px between them. */
+function SheetSection({ title, aside, className, children, ...props }: SheetSectionProps) {
+  return (
+    <section
+      data-slot="sheet-section"
+      className={cn("flex min-w-0 flex-col gap-(--gap-md)", className)}
+      {...props}
+    >
+      <div className="flex min-h-6 items-center justify-between gap-(--gap-md)">
+        <h3 className="min-w-0 truncate text-sm font-semibold text-foreground">{title}</h3>
+        {aside ? <span className="shrink-0 text-xs text-muted-foreground">{aside}</span> : null}
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -106,7 +200,10 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("gap-2 p-4 mt-auto flex flex-col", className)}
+      className={cn(
+        "sticky bottom-0 mt-auto flex shrink-0 flex-col-reverse gap-2 border-t bg-popover px-6 py-4 group-data-[side=bottom]/sheet:pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end",
+        className,
+      )}
       {...props}
     />
   );
@@ -116,7 +213,7 @@ function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPr
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("text-foreground text-base font-medium", className)}
+      className={cn("text-heading text-foreground", className)}
       {...props}
     />
   );
@@ -141,6 +238,8 @@ export {
   SheetClose,
   SheetContent,
   SheetHeader,
+  SheetBody,
+  SheetSection,
   SheetFooter,
   SheetTitle,
   SheetDescription,

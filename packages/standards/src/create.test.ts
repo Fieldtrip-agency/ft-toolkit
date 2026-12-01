@@ -21,11 +21,11 @@ import {
 import { restoreDotfileName } from "./template";
 
 const manifest = {
-  name: "@inbeat/template",
+  name: "@fieldtripagency/template",
   version: "0.0.0",
   private: true,
-  dependencies: { "@inbeat/core": "workspace:^", next: "16.1.6" },
-  devDependencies: { "@inbeat/standards": "workspace:^", vitest: "^4.1.1" },
+  dependencies: { "@fieldtripagency/core": "workspace:^", next: "16.1.6" },
+  devDependencies: { "@fieldtripagency/standards": "workspace:^", vitest: "^4.1.1" },
 };
 
 describe("projectName", () => {
@@ -53,18 +53,18 @@ describe("findConflicts", () => {
   const entries = ["package.json", "_gitignore", "src"];
 
   it("reports nothing for a missing folder", () => {
-    expect(findConflicts(join(tmpdir(), "ib-missing-folder"), entries)).toEqual([]);
+    expect(findConflicts(join(tmpdir(), "ft-missing-folder"), entries)).toEqual([]);
   });
 
   it("allows folders holding only unrelated files", () => {
-    const dir = mkdtempSync(join(tmpdir(), "ib-create-"));
+    const dir = mkdtempSync(join(tmpdir(), "ft-create-"));
     mkdirSync(join(dir, ".git"));
     writeFileSync(join(dir, "brief.md"), "notes");
     expect(findConflicts(dir, entries)).toEqual([]);
   });
 
   it("lists every conflict under its project name", () => {
-    const dir = mkdtempSync(join(tmpdir(), "ib-create-"));
+    const dir = mkdtempSync(join(tmpdir(), "ft-create-"));
     writeFileSync(join(dir, "package.json"), "{}");
     writeFileSync(join(dir, ".gitignore"), "");
     expect(findConflicts(dir, entries)).toEqual(["package.json", ".gitignore"]);
@@ -75,36 +75,43 @@ describe("rewriteManifest", () => {
   it("names the project and pins workspace ranges to the standards version", () => {
     const rewritten = rewriteManifest(manifest, { name: "acme", version: "0.1.2" });
     expect(rewritten.name).toBe("acme");
-    expect(rewritten.dependencies).toEqual({ "@inbeat/core": "^0.1.2", next: "16.1.6" });
-    expect(rewritten.devDependencies).toEqual({ "@inbeat/standards": "^0.1.2", vitest: "^4.1.1" });
+    expect(rewritten.dependencies).toEqual({ "@fieldtripagency/core": "^0.1.2", next: "16.1.6" });
+    expect(rewritten.devDependencies).toEqual({
+      "@fieldtripagency/standards": "^0.1.2",
+      vitest: "^4.1.1",
+    });
     expect(rewritten).not.toHaveProperty("overrides");
   });
 
-  it("runs ib sync after every install, keeping the template's scripts", () => {
+  it("runs ft sync after every install, keeping the template's scripts", () => {
     const rewritten = rewriteManifest(
       { ...manifest, scripts: { dev: "next dev" } },
       { name: "acme", version: "0.1.2" },
     );
-    expect(rewritten.scripts).toEqual({ dev: "next dev", postinstall: "ib sync" });
+    expect(rewritten.scripts).toEqual({ dev: "next dev", postinstall: "ft sync" });
   });
 
   it("points workspace deps at local tarballs and overrides every package", () => {
     const tarballs = {
-      "@inbeat/core": "file:/toolkit/.packs/inbeat-core.tgz",
-      "@inbeat/next": "file:/toolkit/.packs/inbeat-next.tgz",
-      "@inbeat/standards": "file:/toolkit/.packs/inbeat-standards.tgz",
+      "@fieldtripagency/core": "file:/toolkit/.packs/fieldtripagency-core.tgz",
+      "@fieldtripagency/next": "file:/toolkit/.packs/fieldtripagency-next.tgz",
+      "@fieldtripagency/standards": "file:/toolkit/.packs/fieldtripagency-standards.tgz",
     };
     const rewritten = rewriteManifest(manifest, { name: "acme", version: "0.1.2", tarballs });
-    expect(rewritten.dependencies?.["@inbeat/core"]).toBe(tarballs["@inbeat/core"]);
+    expect(rewritten.dependencies?.["@fieldtripagency/core"]).toBe(
+      tarballs["@fieldtripagency/core"],
+    );
     expect(rewritten.dependencies?.next).toBe("16.1.6");
-    expect(rewritten.devDependencies?.["@inbeat/standards"]).toBe(tarballs["@inbeat/standards"]);
+    expect(rewritten.devDependencies?.["@fieldtripagency/standards"]).toBe(
+      tarballs["@fieldtripagency/standards"],
+    );
     expect(rewritten.overrides).toEqual(tarballs);
   });
 
   it("does not mutate the input", () => {
     rewriteManifest(manifest, { name: "acme", version: "0.1.2" });
-    expect(manifest.name).toBe("@inbeat/template");
-    expect(manifest.dependencies["@inbeat/core"]).toBe("workspace:^");
+    expect(manifest.name).toBe("@fieldtripagency/template");
+    expect(manifest.dependencies["@fieldtripagency/core"]).toBe("workspace:^");
   });
 });
 
@@ -123,8 +130,8 @@ describe("validateProjectName", () => {
 
 describe("findToolkitRoot", () => {
   function fixtureToolkit(packLocal: boolean): string {
-    const root = mkdtempSync(join(tmpdir(), "ib-toolkit-"));
-    writeFileSync(join(root, "package.json"), JSON.stringify({ name: "ib-toolkit" }));
+    const root = mkdtempSync(join(tmpdir(), "ft-toolkit-"));
+    writeFileSync(join(root, "package.json"), JSON.stringify({ name: "ft-toolkit" }));
     mkdirSync(join(root, "scripts"));
     if (packLocal) writeFileSync(join(root, "scripts", "pack-local.ts"), "");
     mkdirSync(join(root, "packages", "standards"), { recursive: true });
@@ -143,14 +150,17 @@ describe("findToolkitRoot", () => {
 
 describe("create", () => {
   function fixtureTemplate(): string {
-    const template = mkdtempSync(join(tmpdir(), "ib-create-tpl-"));
+    const template = mkdtempSync(join(tmpdir(), "ft-create-tpl-"));
     mkdirSync(join(template, "src"));
     writeFileSync(join(template, "src", "page.ts"), "page");
     writeFileSync(join(template, "_gitignore"), "node_modules");
     writeFileSync(join(template, ".env.example"), "KEY=");
     writeFileSync(
       join(template, "package.json"),
-      JSON.stringify({ name: "@inbeat/template", dependencies: { "@inbeat/core": "workspace:^" } }),
+      JSON.stringify({
+        name: "@fieldtripagency/template",
+        dependencies: { "@fieldtripagency/core": "workspace:^" },
+      }),
     );
     return template;
   }
@@ -161,14 +171,14 @@ describe("create", () => {
   };
 
   it("copies the template, restores dotfiles, rewrites the manifest and seeds .env.local", async () => {
-    const target = join(mkdtempSync(join(tmpdir(), "ib-create-")), "My App");
+    const target = join(mkdtempSync(join(tmpdir(), "ft-create-")), "My App");
     await create(target, { local: false, templateDir: fixtureTemplate(), run: succeed });
     expect(readFileSync(join(target, ".gitignore"), "utf8")).toBe("node_modules");
     expect(existsSync(join(target, "_gitignore"))).toBe(false);
     expect(readFileSync(join(target, ".env.local"), "utf8")).toBe("KEY=");
     const manifest = JSON.parse(readFileSync(join(target, "package.json"), "utf8"));
     expect(manifest.name).toBe("my-app");
-    expect(manifest.dependencies["@inbeat/core"]).toMatch(/^\^\d/);
+    expect(manifest.dependencies["@fieldtripagency/core"]).toMatch(/^\^\d/);
   });
 
   it("leaves dev output and secrets of a checkout's template folder behind", async () => {
@@ -182,7 +192,7 @@ describe("create", () => {
       mkdirSync(dirname(join(template, file)), { recursive: true });
       writeFileSync(join(template, file), "dev");
     }
-    const target = join(mkdtempSync(join(tmpdir(), "ib-create-")), "clean");
+    const target = join(mkdtempSync(join(tmpdir(), "ft-create-")), "clean");
     await create(target, { local: false, templateDir: template, run: succeed });
     const written = readdirSync(target, { recursive: true });
     expect(written).toEqual(expect.arrayContaining(["src/page.ts", ".gitignore"]));
@@ -193,14 +203,14 @@ describe("create", () => {
   });
 
   it("writes no toolkit bookkeeping into the manifest", async () => {
-    const target = join(mkdtempSync(join(tmpdir(), "ib-create-")), "plain");
+    const target = join(mkdtempSync(join(tmpdir(), "ft-create-")), "plain");
     await create(target, { local: false, templateDir: fixtureTemplate(), run: succeed });
-    expect(JSON.parse(readFileSync(join(target, "package.json"), "utf8"))).not.toHaveProperty("ib");
+    expect(JSON.parse(readFileSync(join(target, "package.json"), "utf8"))).not.toHaveProperty("ft");
   });
 
   it("prints the location and next steps", async () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => {});
-    const target = join(mkdtempSync(join(tmpdir(), "ib-create-")), "plain");
+    const target = join(mkdtempSync(join(tmpdir(), "ft-create-")), "plain");
     await create(target, { local: false, templateDir: fixtureTemplate(), run: succeed });
     const printed = info.mock.calls.map(([message]) => message).join("\n");
     expect(printed).toMatch(
@@ -210,7 +220,7 @@ describe("create", () => {
   });
 
   it("refuses conflicts without writing anything", async () => {
-    const target = mkdtempSync(join(tmpdir(), "ib-create-"));
+    const target = mkdtempSync(join(tmpdir(), "ft-create-"));
     writeFileSync(join(target, "package.json"), "{}");
     await expect(
       create(target, { local: false, templateDir: fixtureTemplate(), run: succeed }),
@@ -218,20 +228,20 @@ describe("create", () => {
     expect(readdirSync(target)).toEqual(["package.json"]);
   });
 
-  it("refuses targets inside an ib-toolkit checkout", async () => {
-    const root = mkdtempSync(join(tmpdir(), "ib-toolkit-"));
-    writeFileSync(join(root, "package.json"), JSON.stringify({ name: "ib-toolkit" }));
+  it("refuses targets inside an ft-toolkit checkout", async () => {
+    const root = mkdtempSync(join(tmpdir(), "ft-toolkit-"));
+    writeFileSync(join(root, "package.json"), JSON.stringify({ name: "ft-toolkit" }));
     mkdirSync(join(root, "scripts"));
     writeFileSync(join(root, "scripts", "pack-local.ts"), "");
     const target = join(root, "apps", "x");
     await expect(
       create(target, { local: false, templateDir: fixtureTemplate(), run: succeed }),
-    ).rejects.toThrow("ib-toolkit");
+    ).rejects.toThrow("ft-toolkit");
     expect(existsSync(target)).toBe(false);
   });
 
   it("removes a directory it created when a later step fails", async () => {
-    const target = join(mkdtempSync(join(tmpdir(), "ib-create-")), "app");
+    const target = join(mkdtempSync(join(tmpdir(), "ft-create-")), "app");
     await expect(
       create(target, { local: false, templateDir: fixtureTemplate(), run: failInstall }),
     ).rejects.toThrow("bun install");
@@ -239,7 +249,7 @@ describe("create", () => {
   });
 
   it("removes only what it wrote from a pre-existing directory", async () => {
-    const target = mkdtempSync(join(tmpdir(), "ib-create-"));
+    const target = mkdtempSync(join(tmpdir(), "ft-create-"));
     mkdirSync(join(target, ".git"));
     writeFileSync(join(target, "brief.md"), "notes");
     await expect(

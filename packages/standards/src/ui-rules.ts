@@ -2,7 +2,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 // The plumbing and look rules of the "UI" section of the standard that a pattern can catch.
-// Type scale: an app picks a role (text-sm, text-xs, ...) and never a size or weight of its own,
+// Type scale: an app picks a role (text-sm, text-heading, ...) and never a size or weight of its own;
+// Tailwind's own steps from text-lg up are off the scale, because each one is a guess between roles,
 // so a change of scale happens once, in the toolkit. `em` sizes are relative to their parent
 // (inline code in running text), so they follow the scale.
 // Spacing and colour: plain lengths and colour literals are flagged; var(), env() and calc()
@@ -11,6 +12,10 @@ const SPACING = "(?:space-[xy]|gap-[xy]|gap|p[xytrblse]?|m[xytrblse]?)";
 
 const RULES = [
   { pattern: /\btext-\[[\d.]+(?:px|rem)\]/g, reason: "hand-set font size" },
+  {
+    pattern: /(?<![\w-])text-(?:lg|xl|[2-9]xl)\b/g,
+    reason: "size outside the type roles (heading, lead, stat-sm, title-sm, title, stat, display)",
+  },
   { pattern: /\bfont-\[\d+\]/g, reason: "hand-set font weight" },
   {
     pattern: /\bfont-(?:bold|extrabold|black)\b/g,
@@ -26,11 +31,63 @@ const RULES = [
     reason: "hand-set colour, use a token",
   },
   {
+    pattern: /(?<![\w-])rounded(?:-[trblse]{1,2})?-(?:\[[^\]]+\]|3xl|4xl)/g,
+    reason: "radius outside the roles (sm, md, lg, xl, 2xl, full)",
+  },
+  { pattern: /(?<![\w-])shadow-\[[^\]]+\]/g, reason: "hand-set shadow, use a shadow token" },
+  {
+    pattern:
+      /\b(?:color|background(?:Color)?|border(?:Color)?|fill|stroke):\s*["'`](?:#|rgba?\(|hsla?\(|oklch\()/g,
+    reason: "hand-set colour in a style, use a token",
+  },
+  { pattern: /\btransition-all\b/g, reason: "transition-all, animate only what changes" },
+  { pattern: /(?<![\w-])dark:[^\s"'`]+/g, reason: "dark variant, Fieldtrip apps are light only" },
+  {
     pattern:
       /from "(?:@mui\/|@chakra-ui\/|antd|@mantine\/|@headlessui\/|react-bootstrap|@nextui-org\/|@heroui\/|react-icons|@heroicons\/|@tabler\/icons|@phosphor-icons|framer-motion|@radix-ui\/)/g,
-    reason: "another UI library; use @inbeat/ui, lucide-react, radix-ui and motion",
+    reason: "another UI library; use @fieldtripagency/ui, lucide-react, radix-ui and motion",
   },
 ];
+
+// Interface copy, the Fieldtrip voice a pattern can catch: no em dashes, no exclamation marks, no
+// jargon standing in for the specific thing. Only the text a person reads is checked (JSX text and
+// string literals, comments skipped), so class names and code never match. A lone dash is an
+// empty table cell, not punctuation, and passes.
+const COPY_RULES = [
+  { pattern: /—/g, reason: "em dash in copy, use a comma, full stop or colon" },
+  {
+    pattern: /(?<=[\p{L}\d)'’])!(?=\s|$)/gu,
+    reason: "exclamation mark in copy, let the words carry it",
+    copyOnly: true,
+  },
+  {
+    pattern:
+      /\b(?:leverag(?:e|es|ed|ing)|synerg(?:y|ies)|solutions?|ecosystems?|seamless(?:ly)?)\b/gi,
+    reason: "jargon in copy, say the specific thing",
+  },
+];
+
+const COPY_TEXT = /"([^"\n]*)"|'([^'\n]*)'|`([^`$\n]*)`|>([^<>{}\n]+)</g;
+// A test asserts copy it does not own, and a model prompt is read by a model, not a person: a file
+// marked `// not-interface-copy: <what>` (a prompt, a schema description) skips the copy rules.
+const NOT_INTERFACE_COPY = /not-interface-copy:/;
+const TEST_FILE = /\.test\.tsx?$/;
+const COMMENT_LINE = /^\s*(?:\/\/|\/\*|\*)/;
+// Copy is a sentence or a label: it starts with a capital and has a space or ends a JSX text. A class
+// string (`hidden!`, Tailwind's important suffix) starts lower case and never matches.
+const LOOKS_LIKE_COPY = /^\s*[\p{Lu}\d]/u;
+
+function copyProblems(line: string): string[] {
+  if (COMMENT_LINE.test(line)) return [];
+  return [...line.matchAll(COPY_TEXT)].flatMap((match) => {
+    const text = match.slice(1).find((group) => group !== undefined) ?? "";
+    if (text.trim() === "—") return [];
+    return COPY_RULES.filter(({ copyOnly }) => !copyOnly || LOOKS_LIKE_COPY.test(text)).flatMap(
+      ({ pattern, reason }) =>
+        [...text.matchAll(pattern)].map(([found]) => `"${text.trim()}" ${found} (${reason})`),
+    );
+  });
+}
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -40,22 +97,25 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-/** `src/file.tsx:12 text-[13px] (hand-set font size)` for every match of a UI rule. */
+/** `src/file.tsx:12 text-[13px] (hand-set font size)` for every match of a UI or copy rule. */
 export function uiRuleProblems(appDir: string): string[] {
   const srcDir = join(appDir, "src");
   if (!existsSync(srcDir)) return [];
 
-  return sourceFiles(srcDir).flatMap((path) =>
-    readFileSync(path, "utf8")
+  return sourceFiles(srcDir).flatMap((path) => {
+    const source = readFileSync(path, "utf8");
+    const checksCopy = !TEST_FILE.test(path) && !NOT_INTERFACE_COPY.test(source);
+    return source
       .split("\n")
       .flatMap((line, index) =>
-        RULES.flatMap(({ pattern, reason }) =>
-          [...line.matchAll(pattern)].map(
-            ([match]) => `${relative(appDir, path)}:${index + 1} ${match} (${reason})`,
+        [
+          ...RULES.flatMap(({ pattern, reason }) =>
+            [...line.matchAll(pattern)].map(([match]) => `${match} (${reason})`),
           ),
-        ),
-      ),
-  );
+          ...(checksCopy ? copyProblems(line) : []),
+        ].map((problem) => `${relative(appDir, path)}:${index + 1} ${problem}`),
+      );
+  });
 }
 
 // Each padding, margin or gap an app picks by hand is a guess the next screen guesses differently.
@@ -68,10 +128,10 @@ const HAND_PICKED_SPACING = new RegExp(
 const SIGNATURE_SURFACE = /signature-surface:/;
 const SPACING_REASON = "(hand-picked spacing; use Stack, Inline, Grid or Item)";
 
-export const SPACING_BASELINE = ".ib-spacing-baseline";
+export const SPACING_BASELINE = ".ft-spacing-baseline";
 const BASELINE_HEADER = [
   "# Hand-picked spacing allowed per file while it moves to Stack, Inline, Grid and Item.",
-  "# `ib check` fails when a file gains more. Rewrite it with `ib check --baseline` after removing some.",
+  "# `ft check` fails when a file gains more. Rewrite it with `ft check --baseline` after removing some.",
 ];
 
 function handPickedSpacing(appDir: string): Map<string, string[]> {

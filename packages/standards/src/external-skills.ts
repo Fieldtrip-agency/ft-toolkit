@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { PACKAGE_ROOT } from "./sync";
 
-// Third-party skills every app gets, downloaded fresh on each `ib sync` and
+// Third-party skills every app gets, downloaded fresh on each `ft sync` and
 // never committed. The files go in .agents/skills/, which Codex, Cursor,
 // Gemini CLI, Copilot and OpenCode read; Claude Code reads only
 // .claude/skills/, so each skill is linked there too (copied where links fail).
@@ -26,7 +26,12 @@ export const CLAUDE_SKILLS_DIR = join(".claude", "skills");
 // Present in every folder this installer wrote; a folder without it is the app's own.
 export const MARKER = ".toolkit-source";
 const BIOME_SKIP = { root: false, files: { includes: ["!**"] } };
-const CLAUDE_IGNORE_HEADER = "# Written by ib sync: links to the shared skills in .agents/skills.";
+const CLAUDE_IGNORE_HEADER = "# Written by ft sync: links to the shared skills in .agents/skills.";
+// Apps synced before the ib-to-ft rename carry this header; their file is still ours to rewrite.
+const CLAUDE_IGNORE_HEADERS = [
+  CLAUDE_IGNORE_HEADER,
+  "# Written by ib sync: links to the shared skills in .agents/skills.",
+];
 
 export type ExternalSkill = { repo: string; path: string; name?: string };
 
@@ -139,7 +144,10 @@ function linkForClaude(appDir: string, name: string): boolean {
 /** Keeps the Claude links out of git; leaves a .gitignore the app wrote alone. */
 function ignoreClaudeLinks(appDir: string, names: string[]): void {
   const path = join(appDir, CLAUDE_SKILLS_DIR, ".gitignore");
-  if (existsSync(path) && !readFileSync(path, "utf8").startsWith(CLAUDE_IGNORE_HEADER)) return;
+  if (existsSync(path)) {
+    const written = readFileSync(path, "utf8");
+    if (!CLAUDE_IGNORE_HEADERS.some((header) => written.startsWith(header))) return;
+  }
   if (names.length === 0) {
     rmSync(path, { force: true });
     return;
@@ -160,7 +168,7 @@ export function installExternalSkills(
   }
 
   for (const [repo, entries] of byRepo) {
-    const tmp = mkdtempSync(join(tmpdir(), "ib-skills-"));
+    const tmp = mkdtempSync(join(tmpdir(), "ft-skills-"));
     try {
       const checkout = join(tmp, "repo");
       const whole = entries.some((entry) => entry.path === ".");

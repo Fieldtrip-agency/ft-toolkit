@@ -1,4 +1,4 @@
-// Shared preset. Apps: { "extends": ["github>Genoux/ib-toolkit//renovate.json5"] }
+// Shared preset. Apps: { "extends": ["github>Genoux/ft-toolkit//renovate.json5"] }
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["config:recommended", ":semanticCommits", ":semanticCommitTypeAll(chore)"],
@@ -8,8 +8,8 @@
   lockFileMaintenance: { enabled: true },
   packageRules: [
     {
-      groupName: "inbeat toolkit",
-      matchPackageNames: ["@inbeat/**"],
+      groupName: "fieldtrip toolkit",
+      matchPackageNames: ["@fieldtripagency/**"],
       schedule: ["at any time"],
       automerge: true,
       matchUpdateTypes: ["minor", "patch"],

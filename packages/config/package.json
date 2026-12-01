@@ -1,7 +1,7 @@
 {
-  "name": "@inbeat/config",
+  "name": "@fieldtripagency/config",
   "version": "0.19.1",
-  "description": "Shared tsconfig, Biome, dependency-cruiser, Vitest and commitlint presets for inBeat apps",
+  "description": "Shared tsconfig, Biome, dependency-cruiser, Vitest and commitlint presets for Fieldtrip apps",
   "type": "module",
   "files": [
     "CHANGELOG.md",
@@ -45,7 +45,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Genoux/ib-toolkit.git",
+    "url": "git+https://github.com/Genoux/ft-toolkit.git",
     "directory": "packages/config"
   },
   "publishConfig": {

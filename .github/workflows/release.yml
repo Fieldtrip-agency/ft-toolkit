@@ -1,25 +1,34 @@
 name: Release packages
 
+# One file for both channels: npm trusted publishing is bound to this workflow's filename.
 on:
   push:
-    branches: [main]
+    # main runs release-please; any other branch listed here publishes an experimental build.
+    branches: [main, refactor/ui-system]
   # Manual runs publish whatever isn't on npm yet: recovers a dropped push event (#21) or a
   # failed publish (0.7.0); publish.ts skips versions that already exist.
+  # `channel: experimental` publishes the checked-out branch instead (see the experimental job).
   workflow_dispatch:
+    inputs:
+      channel:
+        description: latest runs the normal release; experimental publishes this branch under @experimental
+        type: choice
+        options: [latest, experimental]
+        default: latest
 
 permissions:
   contents: write
   pull-requests: write
   id-token: write
 
-concurrency:
-  group: release
-  cancel-in-progress: false
-
 jobs:
   release:
+    if: github.ref_name == 'main' && inputs.channel != 'experimental'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: release
+      cancel-in-progress: false
     steps:
       # A personal token, not GITHUB_TOKEN: PRs opened with GITHUB_TOKEN do not trigger CI, and
       # main requires CI to pass. Publishing authenticates separately, below.
@@ -40,7 +49,6 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 22.x
-          registry-url: https://registry.npmjs.org
       # Trusted publishing needs npm >= 11.5.1 (https://docs.npmjs.com/trusted-publishers)
       - if: steps.release.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch'
         run: npm install -g npm@latest
@@ -49,5 +57,33 @@ jobs:
       - if: steps.release.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch'
         run: bunx turbo run typecheck test
       - if: steps.release.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch'
-        # Trusted publishing: npm authenticates the workflow over OIDC, no token or secret.
         run: bun run release
+        # Auth is trusted publishing only. npm can add a trusted publisher only to a package that
+        # already exists, so a brand-new package needs one manual token publish first.
+
+  experimental:
+    if: inputs.channel == 'experimental' || (github.event_name == 'push' && github.ref_name != 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    # Its own group, so a queued main release is never replaced by an experimental run.
+    concurrency:
+      group: release-experimental-${{ github.ref_name }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.x
+      # Trusted publishing needs npm >= 11.5.1 (https://docs.npmjs.com/trusted-publishers)
+      - run: npm install -g npm@latest
+      - run: bun install --frozen-lockfile
+      - run: bunx turbo run typecheck test
+      # Publishes <current minor + 1>.0-experimental.<run number> under the experimental dist-tag,
+      # never latest; the version is computed by publish.ts and never committed.
+      - run: bun run release --tag experimental --build ${{ github.run_number }}
