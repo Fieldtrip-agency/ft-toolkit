@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.2](https://github.com/Genoux/ft-toolkit/compare/standards-v0.20.1...standards-v0.20.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **ui:** publish fonts.css ([#105](https://github.com/Genoux/ft-toolkit/issues/105)) ([a8dc2e5](https://github.com/Genoux/ft-toolkit/commit/a8dc2e5482ac917c18cefeda4413a7fa7420628a))
+
 ## [0.20.1](https://github.com/Genoux/ft-toolkit/compare/standards-v0.20.0...standards-v0.20.1) (2026-12-01)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.2](https://github.com/Genoux/ft-toolkit/compare/config-v0.20.1...config-v0.20.2) (2026-12-02)
+
+
+### Miscellaneous Chores
+
+* **config:** Synchronize fieldtrip versions
+
 ## [0.20.1](https://github.com/Genoux/ft-toolkit/compare/config-v0.20.0...config-v0.20.1) (2026-12-01)
 
 
