@@ -13,8 +13,8 @@ permissions:
 jobs:
   verify:
     if: github.event_name == 'pull_request'
-    uses: Genoux/ft-toolkit/.github/workflows/verify.yml@standards-v0.20.1 # x-release-please-version
+    uses: Genoux/ft-toolkit/.github/workflows/verify.yml@standards-v0.20.2 # x-release-please-version
 
   release:
     if: github.event_name == 'repository_dispatch' && github.event.client_payload.environment == 'production'
-    uses: Genoux/ft-toolkit/.github/workflows/release-gate.yml@standards-v0.20.1 # x-release-please-version
+    uses: Genoux/ft-toolkit/.github/workflows/release-gate.yml@standards-v0.20.2 # x-release-please-version
