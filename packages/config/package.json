@@ -1,6 +1,6 @@
 {
   "name": "@fieldtripagency/config",
-  "version": "0.20.2",
+  "version": "0.21.0",
   "description": "Shared tsconfig, Biome, dependency-cruiser, Vitest and commitlint presets for Fieldtrip apps",
   "type": "module",
   "files": [
