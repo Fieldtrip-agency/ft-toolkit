@@ -16,7 +16,8 @@ description: Build UI in an Fieldtrip app with @fieldtripagency/ui primitives an
      follows **Missing component or variant** below.
    - **Signature surface** (what makes this product itself: a game board, a canvas, a hero, a
      custom card): build it in the feature's `components/` on the tokens, with catalog pieces
-     inside it where they fit.
+     inside it where they fit. It still takes the kit's look: type and radius roles, shadow
+     tokens, the same control heights, never a hand-set size or colour.
 3. Pick the page pattern. A page that needs another layout is fine; add a line under
    **Deliberate deviations** saying which page and why.
 
@@ -27,9 +28,17 @@ override classes on it, installing another UI library, running `shadcn add`. `ft
 other UI, icon and animation libraries, hand-set colours, spacing lengths and type sizes.
 
 **Missing component or variant**: do not stop. Compose it in the feature's `components/` from
-catalog primitives and tokens, mark it `// toolkit-gap: <what is missing>` so it is greppable,
-and tell the user which piece is missing. It moves to ft-toolkit (`packages/ui` plus its story)
-once a second app needs it.
+catalog primitives and tokens and mark it `// toolkit-gap: <what is missing>`; `ft check` lists
+every marker. Then sort it:
+
+- **Generic** (another app would build the same thing: a card, a list row, a picker, a variant of
+  a kit component): propose it. Open a Linear issue in the Fieldtrip team, project "FT Toolkit",
+  label "Toolkit proposal", with the app and file, what is missing, a screenshot, and the props
+  it would take; link it in the marker and in your report. Without Linear access, write the issue
+  out for the user to file. No toolkit PR until the owner approves the issue; then it goes into
+  `packages/ui` with its story (see [Adding or changing a component](#adding-or-changing-a-component)),
+  and the app swaps to it and drops its marker.
+- **Product-specific**: it is a signature surface, not a gap; drop the marker.
 
 ## Rules
 
@@ -345,7 +354,7 @@ three; only tokens and signature surfaces change.
   the product's look without a single override class. Colours the product adds get their own
   tokens there (`--color-board: ...` in `@theme`), never hex in components. Signature surfaces
   (a game card, a player) are built in the app on these tokens; they are not toolkit gaps and stay
-  in the app until a second app needs them. Never copy a toolkit component into the app to edit it.
+  in the app. Never copy a toolkit component into the app to edit it.
 
 ## Before you say it is done
 
@@ -365,4 +374,4 @@ Do it in `ft-toolkit/packages/ui/src/components`, add or update its story in `pa
 (`bun run storybook`; stories are grouped like the catalog, render every variant and size from a
 declared list, and use the neutral data in `stories/lib/fixtures.ts`), add it to the Catalog
 above (a test enforces this), then `bun run sync <app-dir>`. Domain compositions tied to one app's
-data stay in the app; once a second app needs one, promote it here.
+data stay in the app; a generic one comes here once its "Toolkit proposal" issue is approved.
