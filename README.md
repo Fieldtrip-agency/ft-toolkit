@@ -122,7 +122,7 @@ Versions come from PR titles. Merges are squash-only, so the title becomes the c
 
 Merging to `main` keeps a release PR up to date with the next version and changelog. Merging that PR publishes every package at the same version.
 
-Publishing uses npm trusted publishing (GitHub OIDC from `release.yml`); there is no npm token. A new package needs one manual publish before its trusted publisher can be added (`npm trust github <package> --file release.yml --repo Genoux/ft-toolkit --allow-publish`).
+Publishing uses npm trusted publishing (GitHub OIDC from `release.yml`); there is no npm token. A new package needs one manual publish before its trusted publisher can be added (`npm trust github <package> --file release.yml --repo Fieldtrip-agency/ft-toolkit --allow-publish`).
 
 Experimental builds: run "Release packages" from the Actions tab on any branch with `channel: experimental` (pushes to the branches listed in `release.yml` do it automatically). Every package is published as `<next minor>.0-experimental.<run number>` under the `experimental` dist-tag, never `latest`; an app tries it with `bun add @fieldtripagency/ui@experimental`.
 
@@ -132,7 +132,7 @@ The packages were published as `@inbeat/*` up to 0.19.1 and continue as `@fieldt
 
 1. Swap every `@inbeat/` dependency, import and preset path for `@fieldtripagency/`.
 2. In `package.json` scripts, `ib sync` and `ib check` become `ft sync` and `ft check` (including `postinstall`).
-3. In `.github/workflows/ci.yml` and `renovate.json`, `Genoux/ib-toolkit` becomes `Genoux/ft-toolkit`.
+3. In `.github/workflows/ci.yml` and `renovate.json`, `Genoux/ib-toolkit` (or `Genoux/ft-toolkit`) becomes `Fieldtrip-agency/ft-toolkit`; `ft sync` rewrites it.
 4. `bun install`. The `postinstall` sync swaps the old `ib:standard` block in `AGENTS.md`, replaces the `ib-*` skills with `ft-*`, and renames `.ib-spacing-baseline`.
 
 ## Rules

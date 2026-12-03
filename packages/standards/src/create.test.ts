@@ -208,12 +208,12 @@ describe("create", () => {
     mkdirSync(join(template, ".github", "workflows"), { recursive: true });
     writeFileSync(
       join(template, ".github", "workflows", "ci.yml"),
-      "    uses: Genoux/ft-toolkit/.github/workflows/verify.yml@standards-v0.0.1 # x-release-please-version\n",
+      "    uses: Fieldtrip-agency/ft-toolkit/.github/workflows/verify.yml@standards-v0.0.1 # x-release-please-version\n",
     );
     const target = join(mkdtempSync(join(tmpdir(), "ft-create-")), "app");
     await create(target, { local: false, templateDir: template, run: succeed });
     expect(readFileSync(join(target, ".github", "workflows", "ci.yml"), "utf8")).toBe(
-      `    uses: Genoux/ft-toolkit/.github/workflows/verify.yml@${WORKFLOW_REF}\n`,
+      `    uses: Fieldtrip-agency/ft-toolkit/.github/workflows/verify.yml@${WORKFLOW_REF}\n`,
     );
   });
 

@@ -109,15 +109,19 @@ function removeLegacyFiles(appDir: string): string[] {
 // push must not break every app's CI. Sync moves the pin to the installed version; check fails
 // only an unpinned ref, because Renovate bumps install without scripts and never run sync.
 export const WORKFLOW_REF = `standards-v${VERSION}`;
-const TOOLKIT_WORKFLOW = /Genoux\/(?:ft|ib)-toolkit(\/\.github\/workflows\/[\w.-]+)@([^\s#]+)/g;
+const TOOLKIT_REPO = "Fieldtrip-agency/ft-toolkit";
+// Also matches the repo's former homes (Genoux/ib-toolkit, then Genoux/ft-toolkit), so sync moves
+// an app's refs here instead of relying on GitHub's transfer redirect.
+const TOOLKIT_WORKFLOW =
+  /(?:Genoux\/(?:ft|ib)-toolkit|Fieldtrip-agency\/ft-toolkit)(\/\.github\/workflows\/[\w.-]+)@([^\s#]+)/g;
 
 export function pinToolkitWorkflows(contents: string): string {
-  return contents.replace(TOOLKIT_WORKFLOW, `Genoux/ft-toolkit$1@${WORKFLOW_REF}`);
+  return contents.replace(TOOLKIT_WORKFLOW, `${TOOLKIT_REPO}$1@${WORKFLOW_REF}`);
 }
 
 export function hasUnpinnedToolkitWorkflow(contents: string): boolean {
   return [...contents.matchAll(TOOLKIT_WORKFLOW)].some(
-    ([match, , ref]) => !match.startsWith("Genoux/ft-toolkit") || !/^standards-v\d/.test(ref),
+    ([match, , ref]) => !match.startsWith(TOOLKIT_REPO) || !/^standards-v\d/.test(ref),
   );
 }
 

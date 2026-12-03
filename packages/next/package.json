@@ -116,7 +116,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Genoux/ft-toolkit.git",
+    "url": "git+https://github.com/Fieldtrip-agency/ft-toolkit.git",
     "directory": "packages/next"
   },
   "publishConfig": {
