@@ -1,14 +1,18 @@
+import { FolderIcon } from "lucide-react";
 import { Slot } from "radix-ui";
 import { Children, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../lib/utils";
 
-/** A folder in a grid: its cover, then a title and one meta line under it. */
+/** A folder in a grid. With a FolderPreview it is a media card (Figma, Dropbox); with only a
+ * FolderHeader it is a compact tile (Google Drive), for folders whose contents are not pictures. */
 function Folder({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="folder"
       className={cn(
-        "group/folder relative flex min-w-0 flex-col",
+        "group/folder relative flex min-w-0 flex-col gap-(--gap-sm) rounded-xl border border-border bg-card p-(--gap-sm)",
+        "transition-[border-color,box-shadow] duration-(--duration-fast) ease-out-expo hover:border-input",
+        "has-[[data-slot=folder-link]:focus-visible]:focus-ring",
         className,
       )}
       {...props}
@@ -16,72 +20,74 @@ function Folder({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-// The flap covers the lower half of the sheet, so the thumbnails stand side by side in one row,
-// each showing its top above the flap; a second row would hide behind it.
+// 1 fills the frame, 2 split it, 3 put one tall beside two, 4 make a grid.
 const MOSAIC = {
-  1: "grid-cols-1",
-  2: "grid-cols-2",
-  3: "grid-cols-3",
-  4: "grid-cols-4",
+  1: "grid-cols-1 grid-rows-1",
+  2: "grid-cols-2 grid-rows-1",
+  3: "grid-cols-2 grid-rows-2 [&>*:first-child]:row-span-2",
+  4: "grid-cols-2 grid-rows-2",
 } as const;
 
-type FolderCoverProps = Omit<ComponentProps<"div">, "children"> & {
-  /** Up to four thumbnails (an `img`, a video poster) shown on the paper inside the folder. More are ignored. */
+type FolderPreviewProps = Omit<ComponentProps<"div">, "children"> & {
+  /** Up to four thumbnails (an `img`, a video poster); more are ignored. None shows an empty folder. */
   children?: ReactNode;
-  /** How many files are left over beyond the thumbnails shown, as a "+N" on the last one. */
+  /** Files left over beyond the thumbnails shown, as "+N" on the last one. */
   more?: number;
 };
 
-/** The folder itself: a back panel with its tab, the thumbnails on a sheet inside, and a front flap
- * that covers their lower half. With no thumbnails it is an empty folder. Hovering the folder opens
- * the flap a little. */
-function FolderCover({ children, more = 0, className, ...props }: FolderCoverProps) {
+/** The pictures inside a media folder, whole and uncovered, in a 16:10 frame. */
+function FolderPreview({ children, more = 0, className, ...props }: FolderPreviewProps) {
   const tiles = Children.toArray(children).slice(0, 4);
-  const count = tiles.length as 0 | 1 | 2 | 3 | 4;
+  const count = tiles.length;
   return (
     <div
-      data-slot="folder-cover"
+      data-slot="folder-preview"
       className={cn(
-        "relative mb-(--gap-sm) aspect-[4/3] w-full rounded-xl group-has-[[data-slot=folder-link]:focus-visible]/folder:focus-ring",
+        "grid aspect-[16/10] w-full gap-0.5 overflow-hidden rounded-lg bg-muted",
+        count > 0 ? MOSAIC[count as keyof typeof MOSAIC] : "place-items-center",
         className,
       )}
       {...props}
     >
-      <div aria-hidden className="absolute top-0 left-0 h-[8%] w-[38%] rounded-t-lg bg-foreground/8" />
-      <div aria-hidden className="absolute inset-x-0 top-[8%] bottom-0 rounded-xl rounded-tl-none bg-foreground/8" />
-      {count > 0 ? (
-        <div
-          className={cn(
-            "absolute inset-x-[7%] top-[16%] bottom-[10%] grid gap-0.5 overflow-hidden rounded-md bg-card shadow-subtle",
-            "transition-transform duration-(--duration-slow) ease-out-expo motion-safe:group-hover/folder:-translate-y-[4%]",
-            MOSAIC[count as keyof typeof MOSAIC],
-          )}
-        >
-          {tiles.map((tile, index) => (
-            <div
-              // Thumbnails have no stable identity of their own; their order is the identity.
-              // biome-ignore lint/suspicious/noArrayIndexKey: positional tiles
-              key={index}
-              className="relative min-h-0 min-w-0 overflow-hidden bg-muted [&>img]:size-full [&>img]:object-cover [&>video]:size-full [&>video]:object-cover"
-            >
-              {tile}
-              {more > 0 && index === count - 1 ? (
-                <span className="absolute inset-0 flex items-start justify-center bg-foreground/55 pt-[12%] text-sm font-medium text-background tabular-nums">
-                  +{more}
-                </span>
-              ) : null}
-            </div>
-          ))}
-        </div>
-      ) : null}
-      <div
-        aria-hidden
-        className={cn(
-          "absolute inset-x-0 bottom-0 rounded-xl border border-border/70 bg-card shadow-hairline",
-          count > 0 ? "h-[46%]" : "h-[78%]",
-          "origin-bottom transition-transform duration-(--duration-slow) ease-out-expo motion-safe:group-hover/folder:[transform:perspective(600px)_rotateX(-10deg)]",
-        )}
-      />
+      {count === 0 ? (
+        <FolderIcon aria-hidden className="size-6 text-muted-foreground/60" />
+      ) : (
+        tiles.map((tile, index) => (
+          <div
+            // biome-ignore lint/suspicious/noArrayIndexKey: thumbnails are positional
+            key={index}
+            className="relative min-h-0 min-w-0 overflow-hidden [&>img]:size-full [&>img]:object-cover [&>video]:size-full [&>video]:object-cover"
+          >
+            {tile}
+            {more > 0 && index === count - 1 ? (
+              <span className="absolute inset-0 flex items-center justify-center bg-foreground/55 text-sm font-medium text-background tabular-nums">
+                +{more}
+              </span>
+            ) : null}
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+type FolderHeaderProps = ComponentProps<"div"> & {
+  /** Replaces the folder icon, such as a campaign's own icon. */
+  icon?: ReactNode;
+};
+
+/** The folder icon beside its title and meta line. */
+function FolderHeader({ icon, className, children, ...props }: FolderHeaderProps) {
+  return (
+    <div
+      data-slot="folder-header"
+      className={cn("flex min-w-0 items-center gap-(--gap-sm) px-1 py-0.5", className)}
+      {...props}
+    >
+      <span aria-hidden className="flex shrink-0 text-muted-foreground [&>svg]:size-5">
+        {icon ?? <FolderIcon className="fill-current/15" />}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col">{children}</div>
     </div>
   );
 }
@@ -102,7 +108,7 @@ type FolderLinkProps = ComponentProps<"a"> & {
   asChild?: boolean;
 };
 
-/** A link that covers the whole folder, cover included; menus in FolderAction stay clickable. */
+/** A link that covers the whole folder; a FolderAction menu stays clickable above it. */
 function FolderLink({ asChild = false, className, ...props }: FolderLinkProps) {
   const Comp = asChild ? Slot.Root : "a";
   return (
@@ -119,20 +125,20 @@ function FolderMeta({ className, ...props }: ComponentProps<"p">) {
   return (
     <p
       data-slot="folder-meta"
-      className={cn("mt-0.5 min-w-0 truncate text-xs text-muted-foreground tabular-nums", className)}
+      className={cn("min-w-0 truncate text-xs text-muted-foreground tabular-nums", className)}
       {...props}
     />
   );
 }
 
-/** A `dots` menu on the cover's top-right corner, above the link. Shows on hover or focus where a
- * pointer can hover, always on touch, and stays while its menu is open. */
+/** A `dots` menu on the folder's bottom-right corner, above the link. Shows on hover or focus where
+ * a pointer can hover, always on touch, and stays while its menu is open. */
 function FolderAction({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="folder-action"
       className={cn(
-        "absolute top-[12%] right-2 z-10 transition-opacity duration-(--duration-fast)",
+        "absolute right-(--gap-sm) bottom-(--gap-sm) z-10 transition-opacity duration-(--duration-fast)",
         "pointer-fine:opacity-0 pointer-fine:group-hover/folder:opacity-100 pointer-fine:group-focus-within/folder:opacity-100 pointer-fine:has-[[data-state=open]]:opacity-100",
         className,
       )}
@@ -141,4 +147,12 @@ function FolderAction({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-export { Folder, FolderAction, FolderCover, FolderLink, FolderMeta, FolderTitle };
+export {
+  Folder,
+  FolderAction,
+  FolderHeader,
+  FolderLink,
+  FolderMeta,
+  FolderPreview,
+  FolderTitle,
+};
