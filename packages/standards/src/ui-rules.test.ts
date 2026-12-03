@@ -240,6 +240,18 @@ describe("toolkitGaps", () => {
     ]);
   });
 
+  it("ends a block comment at its close and keeps two markers on one line apart", () => {
+    const appDir = appWith({
+      "src/row.tsx":
+        "{/* toolkit-gap: sortable row */}<Row />{/* toolkit-gap: drag handle */}<Handle />",
+    });
+
+    expect(toolkitGaps(appDir)).toEqual([
+      "src/row.tsx:1 sortable row",
+      "src/row.tsx:1 drag handle",
+    ]);
+  });
+
   it("is empty for an app with no gaps or no src", () => {
     expect(toolkitGaps(appWith({ "src/page.tsx": "<Page />" }))).toEqual([]);
     expect(toolkitGaps(appWith({ "README.md": "" }))).toEqual([]);

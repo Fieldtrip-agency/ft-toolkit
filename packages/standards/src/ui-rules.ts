@@ -194,7 +194,8 @@ export function writeSpacingBaseline(appDir: string): number {
 
 // A piece the kit is missing, composed in the app until it is reviewed for the toolkit. Listed on
 // every `ft check` so open gaps stay visible; never a failure, because composing is the rule.
-const TOOLKIT_GAP = /(?:\/\/|\/\*|\{\/\*)\s*toolkit-gap:\s*(.+?)\s*(?:\*\/\}?)?\s*$/;
+// A block comment ends at its `*/`, so code after it on the same line is not part of the gap.
+const TOOLKIT_GAP = /(?:\/\/|\/\*)\s*toolkit-gap:\s*(.+?)\s*(?=\*\/|$)/g;
 
 /** `src/file.tsx:12 <what is missing>` for every `// toolkit-gap: <what>` marker. */
 export function toolkitGaps(appDir: string): string[] {
@@ -203,9 +204,10 @@ export function toolkitGaps(appDir: string): string[] {
   return sourceFiles(srcDir).flatMap((path) =>
     readFileSync(path, "utf8")
       .split("\n")
-      .flatMap((line, index) => {
-        const gap = line.match(TOOLKIT_GAP)?.[1];
-        return gap ? [`${relative(appDir, path)}:${index + 1} ${gap}`] : [];
-      }),
+      .flatMap((line, index) =>
+        [...line.matchAll(TOOLKIT_GAP)].map(
+          ([, gap]) => `${relative(appDir, path)}:${index + 1} ${gap}`,
+        ),
+      ),
   );
 }

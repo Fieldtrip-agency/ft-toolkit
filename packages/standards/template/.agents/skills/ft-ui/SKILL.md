@@ -354,7 +354,7 @@ three; only tokens and signature surfaces change.
   the product's look without a single override class. Colours the product adds get their own
   tokens there (`--color-board: ...` in `@theme`), never hex in components. Signature surfaces
   (a game card, a player) are built in the app on these tokens; they are not toolkit gaps and stay
-  in the app until a second app needs them. Never copy a toolkit component into the app to edit it.
+  in the app. Never copy a toolkit component into the app to edit it.
 
 ## Before you say it is done
 
