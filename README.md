@@ -44,7 +44,7 @@ brief and which guides to read, so you add no extra context.
 The app ships `.github/workflows/ci.yml`, which calls the toolkit's reusable `verify.yml` (biome, tsc, lint:arch, tests, `ft check`, gitleaks).
 
 ```sh
-gh repo create Genoux/my-app --private --source . --push
+gh repo create Fieldtrip-agency/my-app --private --source . --push
 npx vercel link
 ```
 
