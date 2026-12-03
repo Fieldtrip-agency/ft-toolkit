@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.1](https://github.com/Fieldtrip-agency/ft-toolkit/compare/ui-v0.21.0...ui-v0.21.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **standards:** point toolkit refs at the fieldtrip-agency org ([#110](https://github.com/Fieldtrip-agency/ft-toolkit/issues/110)) ([c4f400e](https://github.com/Fieldtrip-agency/ft-toolkit/commit/c4f400ec6c08668d64c82b0c3d442b8aa7729cab))
+
 ## [0.21.0](https://github.com/Genoux/ft-toolkit/compare/ui-v0.20.2...ui-v0.21.0) (2026-12-03)
 
 
