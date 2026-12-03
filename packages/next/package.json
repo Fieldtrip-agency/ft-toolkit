@@ -1,6 +1,6 @@
 {
   "name": "@fieldtripagency/next",
-  "version": "0.21.0",
+  "version": "0.21.1",
   "description": "Next.js App Router building blocks for Fieldtrip apps: actions, routes, security, observability",
   "type": "module",
   "sideEffects": false,

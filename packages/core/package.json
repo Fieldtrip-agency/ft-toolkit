@@ -1,6 +1,6 @@
 {
   "name": "@fieldtripagency/core",
-  "version": "0.21.0",
+  "version": "0.21.1",
   "description": "Framework-free primitives for Fieldtrip apps: errors, results, logging, env fragments",
   "type": "module",
   "sideEffects": false,

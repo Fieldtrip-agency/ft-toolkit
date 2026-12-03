@@ -13,8 +13,8 @@ permissions:
 jobs:
   verify:
     if: github.event_name == 'pull_request'
-    uses: Fieldtrip-agency/ft-toolkit/.github/workflows/verify.yml@standards-v0.21.0 # x-release-please-version
+    uses: Fieldtrip-agency/ft-toolkit/.github/workflows/verify.yml@standards-v0.21.1 # x-release-please-version
 
   release:
     if: github.event_name == 'repository_dispatch' && github.event.client_payload.environment == 'production'
-    uses: Fieldtrip-agency/ft-toolkit/.github/workflows/release-gate.yml@standards-v0.21.0 # x-release-please-version
+    uses: Fieldtrip-agency/ft-toolkit/.github/workflows/release-gate.yml@standards-v0.21.1 # x-release-please-version
