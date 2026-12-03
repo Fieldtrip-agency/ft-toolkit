@@ -270,6 +270,6 @@ The catalog is `src/components`, shown in Storybook (atoms, molecules, organisms
 ### Don't:
 
 - **Don't** hand-set colours, spacing lengths or type sizes; `ft check` fails on them.
-- **Don't** copy, fork or restyle a kit component in an app; compose the gap and mark it `// toolkit-gap:`.
+- **Don't** copy, fork or restyle a kit component in an app; compose the gap, mark it `// toolkit-gap:`, and propose it in a "Toolkit proposal" Linear issue when another app could use it.
 - **Don't** add a second coloured surface to a page; `highlight` is the one.
 - **Don't** separate things with lines where spacing can group them.

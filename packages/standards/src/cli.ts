@@ -9,6 +9,7 @@ import { claudeFilesIgnoringAgents, staleFiles, write } from "./sync";
 import {
   SPACING_BASELINE,
   spacingProblems,
+  toolkitGaps,
   uiRuleProblems,
   writeSpacingBaseline,
 } from "./ui-rules";
@@ -79,6 +80,13 @@ const commands: Record<string, () => number | Promise<number>> = {
       console.warn(
         `${spacing.total} hand-picked paddings, margins and gaps in src; ` +
           "`ft check --baseline` allows these and fails new ones",
+      );
+    }
+    const gaps = toolkitGaps(appDir);
+    if (gaps.length > 0) {
+      console.warn(
+        `${gaps.length} toolkit gaps composed in this app; each one generic enough for other apps ` +
+          `needs a "Toolkit proposal" issue in Linear (see ft-ui):\n  ${gaps.join("\n  ")}`,
       );
     }
     if (stale.length > 0) {

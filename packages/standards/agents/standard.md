@@ -93,9 +93,9 @@ UI is in exactly one of three layers:
 
 | Layer | What | Rule |
 |---|---|---|
-| Plumbing | buttons, inputs, forms, dialogs, menus, tables, toasts, tabs, the app shell, page frame, type scale, spacing | From `@fieldtripagency/ui` when it has the piece. Missing piece or variant: compose it in the app from `@fieldtripagency/ui` primitives and tokens, mark it `// toolkit-gap: <what is missing>`, and tell the user; it moves to ft-toolkit once a second app needs it. Never copy, fork or patch a toolkit file. |
+| Plumbing | buttons, inputs, forms, dialogs, menus, tables, toasts, tabs, the app shell, page frame, type scale, spacing | From `@fieldtripagency/ui` when it has the piece. Missing piece or variant: compose it in the app from `@fieldtripagency/ui` primitives and tokens, mark it `// toolkit-gap: <what is missing>` (`ft check` lists them). One another app could use gets a "Toolkit proposal" issue in Linear (FT Toolkit project) for the owner to review, and moves to ft-toolkit once approved. Never copy, fork or patch a toolkit file. |
 | Look | colours, fonts, radius, shadows, density | Tokens only, chosen under "Look": neutral `theme.css`, the Fieldtrip layer, or the app's own token overrides in `globals.css`. Never hex or one-off values in components. |
-| Signature surfaces | what makes this product itself: a game board, a canvas, a hero, a custom card or player | Free, built in the app on the tokens and plumbing; mark the file `// signature-surface: <what>` so it may space itself. They stay in the app until a second app needs them. |
+| Signature surfaces | what makes this product itself: a game board, a canvas, a hero, a custom card or player | Free, built in the app on the tokens and plumbing; mark the file `// signature-surface: <what>` so it may space itself. They still take the kit's type, radius and shadow roles, and stay in the app. |
 
 - Pages follow the page patterns in the `ft-ui` skill (list, detail, form, overview). A page that
   needs a different layout is allowed; record it under **Deliberate deviations**.

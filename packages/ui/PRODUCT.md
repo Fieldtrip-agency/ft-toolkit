@@ -33,7 +33,7 @@ The kit is enforced, not suggested. It ships as source, the `ft` CLI (`ft check`
 
 - Stack: React 19, Radix and Base UI primitives, Tailwind v4 tokens, `lucide-react` icons, `motion` for animation, `sonner` toasts, TanStack Table.
 - Three looks share the same components: neutral (default, `theme.css`), Fieldtrip brand (`fieldtrip.css`), or product-specific token overrides in the app's `globals.css`. Only tokens and signature surfaces differ between apps.
-- Apps never copy, fork or restyle a kit component. A missing piece is composed in the app and marked `// toolkit-gap:`; it moves into the kit once a second app needs it.
+- Apps never copy, fork or restyle a kit component. A missing piece is composed in the app and marked `// toolkit-gap:`; a generic one is proposed in a "Toolkit proposal" Linear issue and moves into the kit once approved.
 - The kit swaps components; it does not redesign an app's layout. Each app's existing layout is preserved unless its owner asks otherwise.
 - Type, spacing, radius and control heights are set by role tokens, never raw values.
 

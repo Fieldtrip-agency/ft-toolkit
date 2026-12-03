@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   SPACING_BASELINE,
   spacingProblems,
+  toolkitGaps,
   uiRuleProblems,
   writeSpacingBaseline,
 } from "./ui-rules";
@@ -221,5 +222,26 @@ describe("spacingProblems", () => {
       "4 src/features/list.tsx\n",
     );
     expect(spacingProblems(appDir)).toEqual({ enforced: true, total: 4, problems: [] });
+  });
+});
+
+describe("toolkitGaps", () => {
+  it("lists each toolkit-gap marker with its file and line, in line and JSX comments", () => {
+    const appDir = appWith({
+      "src/features/folder-card.tsx":
+        "// toolkit-gap: a card with a media slot and a menu\nexport function FolderCard() {}",
+      "src/features/list.tsx": "<div>\n  {/* toolkit-gap: a sortable list row */}\n</div>",
+      "src/page.tsx": "// a normal comment\n<Page />",
+    });
+
+    expect(toolkitGaps(appDir).sort()).toEqual([
+      "src/features/folder-card.tsx:1 a card with a media slot and a menu",
+      "src/features/list.tsx:2 a sortable list row",
+    ]);
+  });
+
+  it("is empty for an app with no gaps or no src", () => {
+    expect(toolkitGaps(appWith({ "src/page.tsx": "<Page />" }))).toEqual([]);
+    expect(toolkitGaps(appWith({ "README.md": "" }))).toEqual([]);
   });
 });
