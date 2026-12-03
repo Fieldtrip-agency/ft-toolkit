@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/Genoux/ft-toolkit/compare/next-v0.20.2...next-v0.21.0) (2026-12-03)
+
+
+### Miscellaneous Chores
+
+* **next:** Synchronize fieldtrip versions
+
 ## [0.20.2](https://github.com/Genoux/ft-toolkit/compare/next-v0.20.1...next-v0.20.2) (2026-12-02)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/Genoux/ft-toolkit/compare/ui-v0.20.2...ui-v0.21.0) (2026-12-03)
+
+
+### Features
+
+* **standards:** propose toolkit gaps for review and list them in ft check ([#107](https://github.com/Genoux/ft-toolkit/issues/107)) ([ba96d97](https://github.com/Genoux/ft-toolkit/commit/ba96d97dbe7adae530885098e2ac05578ba8bc8c))
+
 ## [0.20.2](https://github.com/Genoux/ft-toolkit/compare/ui-v0.20.1...ui-v0.20.2) (2026-12-02)
 
 
