@@ -16,8 +16,9 @@ function RecordCard({ className, ...props }: RecordCardProps) {
 }
 
 const MARK_SIZE = {
-  md: "size-8 text-sm",
-  lg: "size-10 text-base",
+  sm: "size-5 rounded-sm text-2xs [&>svg]:size-3",
+  md: "size-8 rounded-md text-sm [&>svg]:size-4",
+  lg: "size-10 rounded-md text-base [&>svg]:size-4",
 } as const;
 
 type RecordCardMarkProps = Omit<ComponentProps<"span">, "children"> & {
@@ -25,7 +26,8 @@ type RecordCardMarkProps = Omit<ComponentProps<"span">, "children"> & {
   name?: string;
   /** An icon for what the record is (a campaign's folder), in place of the letter. */
   children?: ReactNode;
-  /** `lg` (40px) in a card header, `md` (32px) in a table cell. */
+  /** `lg` (40px) in a card header, `md` (32px) beside a name and a second line, `sm` (20px) on the
+   * text line beside a name alone, such as a table cell, so it never makes the row taller. */
   size?: keyof typeof MARK_SIZE;
 };
 
@@ -36,7 +38,7 @@ function RecordCardMark({ name, children, size = "lg", className, ...props }: Re
       data-slot="record-card-mark"
       aria-hidden
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-md bg-foreground/8 font-medium text-muted-foreground select-none [&>svg]:size-4",
+        "flex shrink-0 items-center justify-center bg-foreground/8 font-medium text-muted-foreground select-none",
         MARK_SIZE[size],
         className,
       )}

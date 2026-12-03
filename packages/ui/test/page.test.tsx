@@ -217,7 +217,7 @@ describe("PageSection", () => {
     );
   });
 
-  it("centres the title row on its actions, and tops it under a description", () => {
+  it("sets the title on the bottom edge of its actions, and tops it under a description", () => {
     const headerClass = (markup: string) =>
       markup.match(/data-slot="page-section-header" class="([^"]*)"/)?.[1]?.split(" ") ?? [];
 
@@ -227,7 +227,7 @@ describe("PageSection", () => {
           <PageSection title="Profiles" actions={<button type="button">Add</button>} />,
         ),
       ),
-    ).toContain("items-center");
+    ).toContain("items-end");
     expect(
       headerClass(
         renderToStaticMarkup(
