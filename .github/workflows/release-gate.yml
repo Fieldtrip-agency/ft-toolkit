@@ -9,7 +9,7 @@ name: Release gate (reusable)
 #   jobs:
 #     release:
 #       if: github.event.client_payload.environment == 'production'
-#       uses: Genoux/ft-toolkit/.github/workflows/release-gate.yml@standards-v<version>
+#       uses: Fieldtrip-agency/ft-toolkit/.github/workflows/release-gate.yml@standards-v<version>
 #       with: { db-check: true, migrate: true }
 #       secrets: { DATABASE_URL: "${{ secrets.DATABASE_URL }}" }
 on:
@@ -52,7 +52,7 @@ env:
 
 jobs:
   verify:
-    uses: Genoux/ft-toolkit/.github/workflows/verify.yml@standards-v0.21.0 # x-release-please-version
+    uses: Fieldtrip-agency/ft-toolkit/.github/workflows/verify.yml@standards-v0.21.0 # x-release-please-version
     with:
       ref: ${{ github.event.client_payload.git.sha }}
       bun-version: ${{ inputs.bun-version }}

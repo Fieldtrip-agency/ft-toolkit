@@ -198,13 +198,13 @@ describe("standard guide pointers", () => {
 
 describe("toolkit workflow pins", () => {
   const ciPath = join(".github", "workflows", "ci.yml");
-  const appWithCi = (ref: string, repo = "ft-toolkit") => {
+  const appWithCi = (ref: string, repo = "Fieldtrip-agency/ft-toolkit") => {
     const dir = mkdtempSync(join(tmpdir(), "ft-std-"));
     write(dir);
     mkdirSync(join(dir, ".github", "workflows"), { recursive: true });
     writeFileSync(
       join(dir, ciPath),
-      `jobs:\n  verify:\n    uses: Genoux/${repo}/.github/workflows/verify.yml@${ref}\n  lint:\n    uses: actions/checkout@v6\n`,
+      `jobs:\n  verify:\n    uses: ${repo}/.github/workflows/verify.yml@${ref}\n  lint:\n    uses: actions/checkout@v6\n`,
     );
     return dir;
   };
@@ -227,11 +227,21 @@ describe("toolkit workflow pins", () => {
   });
 
   it("moves refs from the pre-rename repo to ft-toolkit", () => {
-    const dir = appWithCi("main", "ib-toolkit");
+    const dir = appWithCi("main", "Genoux/ib-toolkit");
     write(dir);
     expect(ciContents(dir)).toContain(
-      `Genoux/ft-toolkit/.github/workflows/verify.yml@${WORKFLOW_REF}`,
+      `Fieldtrip-agency/ft-toolkit/.github/workflows/verify.yml@${WORKFLOW_REF}`,
     );
+  });
+
+  it("fails check on the repo's former Genoux home, even on a tag, and sync moves it", () => {
+    const dir = appWithCi("standards-v0.1.0", "Genoux/ft-toolkit");
+    expect(staleFiles(dir)).toEqual([ciPath]);
+    write(dir);
+    expect(ciContents(dir)).toContain(
+      `Fieldtrip-agency/ft-toolkit/.github/workflows/verify.yml@${WORKFLOW_REF}`,
+    );
+    expect(staleFiles(dir)).toEqual([]);
   });
 
   it("ships the template pinned, so a new app passes check", () => {

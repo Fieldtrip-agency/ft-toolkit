@@ -3,7 +3,7 @@ name: Verify (reusable)
 # Called from each app:
 #   jobs:
 #     verify:
-#       uses: Genoux/ft-toolkit/.github/workflows/verify.yml@standards-v<version>
+#       uses: Fieldtrip-agency/ft-toolkit/.github/workflows/verify.yml@standards-v<version>
 #       with: { db-check: true }
 on:
   workflow_call:
