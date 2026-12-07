@@ -10,15 +10,18 @@ import {
   SPACING_BASELINE,
   spacingProblems,
   toolkitGaps,
+  UI_BASELINE,
   uiRuleProblems,
   writeSpacingBaseline,
+  writeUiBaseline,
 } from "./ui-rules";
 
 const USAGE = [
   "usage: ft <create <dir> [--local] | sync [app-dir] | check [app-dir] [--baseline] | mcp>",
   "  create <dir>   start a new app",
   "  mcp            write MCP server config for your AI tools; run `ft mcp` for the picker",
-  "  --baseline     with check: allow the hand-picked spacing there is today, fail only new spacing",
+  "  --baseline     with check: allow the hand-picked spacing and UI-rule hits there are today,",
+  "                 fail only new ones",
   "  --local        write absolute file: paths to ft-toolkit tarballs; for toolkit development and CI only,",
   "                 never commit that package.json",
 ].join("\n");
@@ -70,11 +73,13 @@ const commands: Record<string, () => number | Promise<number>> = {
     const stale = staleFiles(appDir);
     const ignoring = claudeFilesIgnoringAgents(appDir);
     const problems = foundationProblems(appDir);
-    const offRules = uiRuleProblems(appDir);
     if (args.includes("--baseline")) {
       const allowed = writeSpacingBaseline(appDir);
       console.info(`wrote ${SPACING_BASELINE}: ${allowed} hand-picked spacing utilities allowed`);
+      const allowedUi = writeUiBaseline(appDir);
+      console.info(`wrote ${UI_BASELINE}: ${allowedUi} UI-rule hits allowed`);
     }
+    const offRules = uiRuleProblems(appDir);
     const spacing = spacingProblems(appDir);
     if (!spacing.enforced && spacing.total > 0) {
       console.warn(

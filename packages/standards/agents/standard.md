@@ -112,7 +112,9 @@ UI is in exactly one of three layers:
   restyling them.
 - Type scale: every text takes one of these roles and nothing sets a size or weight of its own
   (`ft check` fails on `text-[13px]`, `font-[510]`, `font-bold` and on Tailwind's in-between
-  steps `text-lg` to `text-9xl`). Each role carries its line height and tracking, and the heading
+  steps `text-lg` to `text-9xl`); with the colour, radius, shadow, motion and copy rules, an app
+  moving onto `@fieldtripagency/ui` records today's hits with `ft check --baseline`
+  (`.ft-ui-baseline`) and fails only new ones. Each role carries its line height and tracking, and the heading
   roles their weight. Interface roles are fixed: body `text-sm` (14px) for inputs, menu items,
   detail values and person names; table cells `text-table` (13.5px), set by `Table`; column
   headers `text-xs`, set by `TableHead`; a list row's title `text-item` (15px); reading text and a
