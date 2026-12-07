@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.23.0](https://github.com/Fieldtrip-agency/ft-toolkit/compare/standards-v0.22.0...standards-v0.23.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* **config:** lint complexity, promises, any and file length as errors
+
+### Features
+
+* **config:** lint complexity, promises, any and file length as errors ([7edd20b](https://github.com/Fieldtrip-agency/ft-toolkit/commit/7edd20b1a2337bc42931131db87d08665120de2b))
+* **standards:** require code-quality skills before an agent finishes ([7edd20b](https://github.com/Fieldtrip-agency/ft-toolkit/commit/7edd20b1a2337bc42931131db87d08665120de2b))
+
 ## [0.22.0](https://github.com/Fieldtrip-agency/ft-toolkit/compare/standards-v0.21.1...standards-v0.22.0) (2026-12-07)
 
 
