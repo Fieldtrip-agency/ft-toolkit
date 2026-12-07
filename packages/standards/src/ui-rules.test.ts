@@ -6,8 +6,10 @@ import {
   SPACING_BASELINE,
   spacingProblems,
   toolkitGaps,
+  UI_BASELINE,
   uiRuleProblems,
   writeSpacingBaseline,
+  writeUiBaseline,
 } from "./ui-rules";
 
 const appDirs: string[] = [];
@@ -222,6 +224,32 @@ describe("spacingProblems", () => {
       "4 src/features/list.tsx\n",
     );
     expect(spacingProblems(appDir)).toEqual({ enforced: true, total: 4, problems: [] });
+  });
+});
+
+describe("UI baseline", () => {
+  const legacy = '<h1 className="text-2xl font-bold">Title</h1>';
+
+  it("writes today's hits per file, which then pass", () => {
+    const appDir = appWith({ "src/legacy.tsx": legacy, "src/page.tsx": "<Page />" });
+
+    expect(writeUiBaseline(appDir)).toBe(2);
+    expect(readFileSync(join(appDir, UI_BASELINE), "utf8")).toContain("2 src/legacy.tsx\n");
+    expect(uiRuleProblems(appDir)).toEqual([]);
+  });
+
+  it("fails every hit of a file that gains one, and hits in files it does not list", () => {
+    const appDir = appWith({
+      "src/legacy.tsx": `${legacy}\n<p className="text-xl">More</p>`,
+      "src/new.tsx": '<p className="transition-all">New</p>',
+      [UI_BASELINE]: "2 src/legacy.tsx\n",
+    });
+
+    expect(
+      uiRuleProblems(appDir)
+        .map((line) => line.split(" ")[0])
+        .sort(),
+    ).toEqual(["src/legacy.tsx:1", "src/legacy.tsx:1", "src/legacy.tsx:2", "src/new.tsx:1"]);
   });
 });
 

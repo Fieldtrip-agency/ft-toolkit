@@ -97,15 +97,14 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-/** `src/file.tsx:12 text-[13px] (hand-set font size)` for every match of a UI or copy rule. */
-export function uiRuleProblems(appDir: string): string[] {
+function uiRuleHits(appDir: string): Map<string, string[]> {
   const srcDir = join(appDir, "src");
-  if (!existsSync(srcDir)) return [];
-
-  return sourceFiles(srcDir).flatMap((path) => {
+  if (!existsSync(srcDir)) return new Map();
+  const hits = sourceFiles(srcDir).map((path) => {
     const source = readFileSync(path, "utf8");
     const checksCopy = !TEST_FILE.test(path) && !NOT_INTERFACE_COPY.test(source);
-    return source
+    const file = relative(appDir, path);
+    const found = source
       .split("\n")
       .flatMap((line, index) =>
         [
@@ -113,9 +112,30 @@ export function uiRuleProblems(appDir: string): string[] {
             [...line.matchAll(pattern)].map(([match]) => `${match} (${reason})`),
           ),
           ...(checksCopy ? copyProblems(line) : []),
-        ].map((problem) => `${relative(appDir, path)}:${index + 1} ${problem}`),
+        ].map((problem) => `${file}:${index + 1} ${problem}`),
       );
+    return [file, found] as const;
   });
+  return new Map(hits.filter(([, found]) => found.length > 0));
+}
+
+export const UI_BASELINE = ".ft-ui-baseline";
+const UI_BASELINE_HEADER = [
+  "# UI-rule hits allowed per file while the app moves to @fieldtripagency/ui.",
+  "# `ft check` fails when a file gains more. Rewrite it with `ft check --baseline` after removing some.",
+];
+
+/**
+ * `src/file.tsx:12 text-[13px] (hand-set font size)` for every match of a UI or copy rule, except
+ * in files still within the app's UI baseline. Unlike spacing, the rules apply without a baseline.
+ */
+export function uiRuleProblems(appDir: string): string[] {
+  return overBaseline(uiRuleHits(appDir), readBaseline(appDir, UI_BASELINE) ?? new Map());
+}
+
+/** Records today's UI-rule hits per file, so only new ones fail. Returns the total. */
+export function writeUiBaseline(appDir: string): number {
+  return writeBaseline(appDir, UI_BASELINE, UI_BASELINE_HEADER, uiRuleHits(appDir));
 }
 
 // Each padding, margin or gap an app picks by hand is a guess the next screen guesses differently.
@@ -152,8 +172,9 @@ function handPickedSpacing(appDir: string): Map<string, string[]> {
   return byFile;
 }
 
-function readBaseline(appDir: string): Map<string, number> | undefined {
-  const path = join(appDir, SPACING_BASELINE);
+// A baseline file holds `<count> <file>` lines: how many hits each file may keep.
+function readBaseline(appDir: string, name: string): Map<string, number> | undefined {
+  const path = join(appDir, name);
   if (!existsSync(path)) return undefined;
   const entries = readFileSync(path, "utf8")
     .split("\n")
@@ -166,6 +187,26 @@ function readBaseline(appDir: string): Map<string, number> | undefined {
   return new Map(entries);
 }
 
+function writeBaseline(
+  appDir: string,
+  name: string,
+  header: string[],
+  byFile: Map<string, string[]>,
+): number {
+  const lines = [...byFile]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([file, found]) => `${found.length} ${file}`);
+  writeFileSync(join(appDir, name), `${[...header, ...lines].join("\n")}\n`);
+  return [...byFile.values()].reduce((sum, found) => sum + found.length, 0);
+}
+
+/** Every hit of each file that has more hits than its baseline allows. */
+function overBaseline(byFile: Map<string, string[]>, baseline: Map<string, number>): string[] {
+  return [...byFile]
+    .filter(([file, found]) => found.length > (baseline.get(file) ?? 0))
+    .flatMap(([, found]) => found);
+}
+
 /** Until an app writes a baseline the rule only counts, so upgrading the toolkit never breaks it. */
 export function spacingProblems(appDir: string): {
   enforced: boolean;
@@ -174,22 +215,15 @@ export function spacingProblems(appDir: string): {
 } {
   const byFile = handPickedSpacing(appDir);
   const total = [...byFile.values()].reduce((sum, found) => sum + found.length, 0);
-  const baseline = readBaseline(appDir);
+  const baseline = readBaseline(appDir, SPACING_BASELINE);
   if (!baseline) return { enforced: false, total, problems: [] };
-  const problems = [...byFile]
-    .filter(([file, found]) => found.length > (baseline.get(file) ?? 0))
-    .flatMap(([, found]) => found.map((line) => `${line} ${SPACING_REASON}`));
+  const problems = overBaseline(byFile, baseline).map((line) => `${line} ${SPACING_REASON}`);
   return { enforced: true, total, problems };
 }
 
 /** Records today's hand-picked spacing per file, so only new spacing fails. Returns the total. */
 export function writeSpacingBaseline(appDir: string): number {
-  const byFile = handPickedSpacing(appDir);
-  const lines = [...byFile]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([file, found]) => `${found.length} ${file}`);
-  writeFileSync(join(appDir, SPACING_BASELINE), `${[...BASELINE_HEADER, ...lines].join("\n")}\n`);
-  return lines.reduce((sum, line) => sum + Number(line.split(" ")[0]), 0);
+  return writeBaseline(appDir, SPACING_BASELINE, BASELINE_HEADER, handPickedSpacing(appDir));
 }
 
 // A piece the kit is missing, composed in the app until it is reviewed for the toolkit. Listed on
