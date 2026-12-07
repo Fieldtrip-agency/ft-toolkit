@@ -3,6 +3,7 @@ import type { Decorator, Preview } from "@storybook/react-vite";
 import { Toaster } from "../src/components/sonner";
 import { TooltipProvider } from "../src/components/tooltip";
 import fieldtripCss from "./fieldtrip-preview.css?inline";
+import { GapsOverlay, InspectOverlay } from "./inspect-overlays";
 
 const withAppProviders: Decorator = (Story) => (
   <TooltipProvider>
@@ -19,6 +20,25 @@ const withBrand: Decorator = (Story, context) => (
   </>
 );
 
+const withInspectTools: Decorator = (Story, context) => (
+  <>
+    <Story />
+    {context.globals.gaps === "on" ? <GapsOverlay /> : null}
+    {context.globals.inspect === "on" ? <InspectOverlay /> : null}
+  </>
+);
+
+const onOffToolbar = (title: string, icon: string) => ({
+  toolbar: {
+    title,
+    icon,
+    items: [
+      { value: "off", title: `${title} off` },
+      { value: "on", title: `${title} on` },
+    ],
+  },
+});
+
 const preview: Preview = {
   tags: ["autodocs"],
   globalTypes: {
@@ -34,8 +54,18 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    gaps: {
+      description: "Spacing between neighbouring elements",
+      ...onOffToolbar("Gaps", "ruler"),
+    },
+    inspect: { description: "Component and type on hover", ...onOffToolbar("Inspect", "eye") },
   },
-  initialGlobals: { brand: "neutral", viewport: { value: "desktop", isRotated: false } },
+  initialGlobals: {
+    brand: "neutral",
+    gaps: "off",
+    inspect: "off",
+    viewport: { value: "desktop", isRotated: false },
+  },
   parameters: {
     // Desktop first: every story opens at 1440×900; phone and tablet stay one click away in the toolbar.
     viewport: {
@@ -51,11 +81,11 @@ const preview: Preview = {
     a11y: { test: "todo" },
     options: {
       storySort: {
-        order: ["Foundations", "Atoms", "Molecules", "Organisms"],
+        order: ["Foundations", "Atoms", "Molecules", "Organisms", "Explorations"],
       },
     },
   },
-  decorators: [withAppProviders, withBrand],
+  decorators: [withAppProviders, withBrand, withInspectTools],
 };
 
 export default preview;
