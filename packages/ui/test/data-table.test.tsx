@@ -151,9 +151,9 @@ describe("DataTableSelectionBar", () => {
 });
 
 describe("DataTableShell", () => {
-  it("frames the table by default and drops the frame when asked", () => {
-    const framed = renderToStaticMarkup(<DataTableShell />);
-    const bare = renderToStaticMarkup(<DataTableShell frame={false} />);
+  it("floats the table by default and frames it when asked", () => {
+    const framed = renderToStaticMarkup(<DataTableShell frame />);
+    const bare = renderToStaticMarkup(<DataTableShell />);
 
     expect(framed).toContain('data-frame="true"');
     expect(framed).toContain("border-border");
@@ -171,7 +171,7 @@ describe("DataTableShell height", () => {
   });
 
   it("drops its frame and surface while it holds one, so the message sits on the page", () => {
-    const markup = renderToStaticMarkup(<DataTableShell />);
+    const markup = renderToStaticMarkup(<DataTableShell frame />);
 
     expect(markup).toContain("has-data-[slot=data-table-status]:border-0");
     expect(markup).toContain("has-data-[slot=data-table-status]:bg-transparent");

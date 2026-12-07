@@ -75,7 +75,7 @@ typography:
     lineHeight: "1.125rem"
   table:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.84375rem"
+    fontSize: "0.875rem"
     lineHeight: "1.25rem"
   sm:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
@@ -130,11 +130,11 @@ typography:
     lineHeight: "1.05"
     letterSpacing: "-0.035em"
 rounded:
-  sm: "4px"
+  sm: "6px"
   md: "8px"
-  lg: "12px"
-  xl: "16px"
-  2xl: "20px"
+  lg: "10px"
+  xl: "14px"
+  2xl: "18px"
 spacing:
   control-xs: "2rem"
   control-sm: "2.25rem"

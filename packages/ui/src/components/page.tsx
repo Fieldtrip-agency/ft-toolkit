@@ -9,7 +9,7 @@ import { IconButton } from "./icon-button";
 // Flex items' margins never collapse, so each pair gets exactly its value. A floating child (a drawer,
 // a scrim) takes no margin, which would shift it; keep it last so it does not push the next child.
 const PAGE_RHYTHM_CLASS =
-  "[&>*+*]:mt-10 [&>[data-slot=page-header]+*]:mt-6 [&>[data-slot=page-toolbar]+*]:mt-6 [&>:is(.absolute,.fixed)]:mt-0!";
+  "[&>*+*]:mt-10 [&>[data-slot=page-header]+*]:mt-6 [&>[data-slot=page-toolbar]+*]:mt-5 [&>:is(.absolute,.fixed)]:mt-0!";
 
 // The page grows to the shell's height, so an empty state, the last section or a table frame holding
 // one can take the room under the header. When the last block is that empty state the bottom padding

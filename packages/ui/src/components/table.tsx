@@ -91,7 +91,7 @@ function Table({
       ref={containerRef}
       data-slot="table-container"
       className={cn(
-        "relative w-full min-h-0 overflow-x-auto in-data-[slot=data-table-shell]:overflow-visible",
+        "relative w-full min-h-0 overflow-x-auto in-data-[slot=data-table-shell]:overflow-visible my-[calc(var(--table-bleed-y,0px)*-1)]",
         containerClassName,
       )}
     >
@@ -100,27 +100,29 @@ function Table({
         data-slot="table"
         data-sticky-header={stickyHeader || undefined}
         className={cn(
-          "group/table w-full border-separate border-spacing-0 text-table",
-          "[--table-inset:var(--item-padding-x)] in-data-[slot=card]:[--table-inset:var(--card-padding)] [--table-actions-width:calc(--spacing(10)+var(--table-inset))]",
-          // Without a frame the header strip floats on the page: its ends round off and it needs no rule.
-          "[--table-head-radius:var(--radius-lg)] [--table-head-rule:transparent] in-data-frame:[--table-head-radius:0px] in-data-frame:[--table-head-rule:color-mix(in_oklab,var(--color-border)_60%,transparent)]",
+          "group/table w-full border-separate border-spacing-x-0 border-spacing-y-1.5 text-table",
+          // Inside a frame or card the rows stand off its edge by a gutter, so a rounded row never
+          // touches the frame. The gutter is a border in the surface colour, not padding: a frozen
+          // column must reach the scroll container's edge, or scrolled cells would show past it.
+          "[--table-gutter:0px] in-data-frame:[--table-gutter:--spacing(1.5)] in-data-[slot=card]:[--table-gutter:--spacing(1.5)]",
+          // The first and last cells pad by the inset, so cell text lines up with the content around
+          // the table: the page column, the frame's or the card's padding.
+          "[--table-inset:--spacing(2)] in-data-frame:[--table-inset:calc(var(--item-padding-x)-var(--table-gutter))] in-data-[slot=card]:[--table-inset:calc(var(--card-padding)-var(--table-gutter))]",
+          "[--table-actions-width:calc(--spacing(10)+var(--table-inset)+var(--table-gutter))]",
+          "[--table-row-radius:calc(var(--radius-lg)+var(--table-gutter))] [--table-ring-radius:calc(var(--radius-lg)-2px)]",
           "[--table-surface:var(--color-background)] in-data-[slot=dialog-content]:[--table-surface:var(--color-popover)] in-data-[slot=sheet-content]:[--table-surface:var(--color-popover)] in-data-[slot=card]:[--table-surface:var(--color-card)] in-data-frame:[--table-surface:var(--color-card)]",
           // Mixed into the surface rather than translucent tints: frozen cells and a sticky header
           // must stay opaque, or the cells scrolled under them would show through.
-          "[--table-head:color-mix(in_oklab,var(--color-muted)_60%,var(--table-surface))] [--table-group:color-mix(in_oklab,var(--color-muted)_35%,var(--table-surface))]",
-          // Concentric with DataTableShell's rounded-xl frame: its 1px border plus the ring's 2px inset.
-          "[--table-ring-radius:var(--radius-lg)] in-data-frame:[--table-ring-radius:calc(var(--radius-xl)-3px)]",
-          "[--table-row-hover:color-mix(in_oklab,var(--color-foreground)_2.5%,var(--table-surface))] [--table-row-selected:color-mix(in_oklab,var(--color-foreground)_4.5%,var(--table-surface))]",
+          "[--table-group:color-mix(in_oklab,var(--color-muted)_60%,var(--table-surface))]",
+          "[--table-row-hover:color-mix(in_oklab,var(--color-muted)_50%,var(--table-surface))] [--table-row-selected:var(--color-muted)]",
           // Frozen columns need every column at its natural width: a full-width table that
           // overflows squeezes fixed-width columns and opens a gap the scrolled cells show through.
           "has-data-sticky:w-max has-data-sticky:min-w-full",
-          // The last row of each body has no rule: the frame, a footer or the next group's band ends it.
-          "[&_tbody>tr:not(:last-child)>td]:border-b [&_tbody>tr:not(:last-child)>td]:border-border/60",
+          // Rows float 6px apart with no rules between them: spacing and the hover tint carry the line.
+          // The tint is on the cells, never the <tr>: a table row cannot round, so its square corners would show.
           "[&_tbody_tr>td]:transition-[background-color,color] [&_tbody_tr>td]:duration-(--duration-fast) [&_tbody_tr>td]:ease-out-expo",
-          // The row carries the tint too, under an idle frozen actions cell that turns transparent.
-          "[&_tbody_tr:not([data-state=selected],[data-placeholder]):is(:hover,:focus-within)]:bg-(--table-row-hover) [&_tbody_tr:not([data-state=selected],[data-placeholder]):is(:hover,:focus-within)>td]:bg-(--table-row-hover)",
-          "[&_tbody_tr[data-state=selected]]:bg-(--table-row-selected) [&_tbody_tr[data-state=selected]>td]:bg-(--table-row-selected)",
-          "[&_tbody_tr:is([data-state=selected],:hover)_[data-slot=badge][data-variant=secondary]]:bg-card",
+          "[&_tbody_tr:not([data-state=selected],[data-placeholder]):is(:hover,:focus-within)>td]:bg-(--table-row-hover)",
+          "[&_tbody_tr[data-state=selected]>td]:bg-(--table-row-selected)",
           className,
         )}
         {...props}
@@ -163,17 +165,27 @@ type TableCellOptions = {
   hideBelow?: TableHideBelow;
 };
 
-// The first and last cells pad by `--table-inset`, so rows and the header strip run to the frame
-// while their content lines up with the page or card around the table.
+// The first and last cells pad by `--table-inset`, so the row tint reaches past the content to the
+// table's edge while header labels and cell text line up with each other.
 const edgeInsetClassName = "first:ps-(--table-inset) last:pe-(--table-inset)";
 
+// A row's ends round off inside the gutter: the radius grows by the gutter's width so the padding box,
+// where the tint is painted, keeps the row radius. Round at rest too: whatever shows past a frozen
+// cell's corner is the same row, in the same tint.
+const rowEndsClassName = cn(
+  "border-(--table-surface) bg-clip-padding",
+  "first:border-s-(length:--table-gutter) last:border-e-(length:--table-gutter)",
+  "first:rounded-s-(--table-row-radius) last:rounded-e-(--table-row-radius)",
+);
+
 // The edge shadow takes the pseudo-element on the inner side: `after` for a start column, `before`
-// for an end column. `relative` anchors it on cells that are not frozen.
+// for an end column. `relative` anchors it on cells that are not frozen. It reaches half the row
+// spacing past the cell, so it runs unbroken down the gaps between floating rows.
 const stickyCellClassName = cn(
   "relative data-sticky:sticky data-sticky:z-1 data-sticky:bg-(--table-surface)",
   "data-[sticky=start]:start-(--table-sticky-offset,0px) data-[sticky=end]:end-(--table-sticky-offset,0px)",
-  "data-[sticky=start]:after:pointer-events-none data-[sticky=start]:after:absolute data-[sticky=start]:after:inset-y-0 data-[sticky=start]:after:-end-4 data-[sticky=start]:after:w-4 data-[sticky=start]:after:bg-linear-to-r data-[sticky=start]:after:from-foreground/5 data-[sticky=start]:after:to-transparent data-[sticky=start]:after:opacity-0 data-[sticky=start]:after:transition-opacity data-[sticky=start]:after:duration-(--duration-base) data-[sticky=start]:after:ease-out-expo",
-  "data-[sticky=end]:before:pointer-events-none data-[sticky=end]:before:absolute data-[sticky=end]:before:inset-y-0 data-[sticky=end]:before:-start-4 data-[sticky=end]:before:w-4 data-[sticky=end]:before:bg-linear-to-l data-[sticky=end]:before:from-foreground/5 data-[sticky=end]:before:to-transparent data-[sticky=end]:before:opacity-0 data-[sticky=end]:before:transition-opacity data-[sticky=end]:before:duration-(--duration-base) data-[sticky=end]:before:ease-out-expo",
+  "data-[sticky=start]:after:pointer-events-none data-[sticky=start]:after:absolute data-[sticky=start]:after:-inset-y-0.75 data-[sticky=start]:after:-end-4 data-[sticky=start]:after:w-4 data-[sticky=start]:after:bg-linear-to-r data-[sticky=start]:after:from-foreground/5 data-[sticky=start]:after:to-transparent data-[sticky=start]:after:opacity-0 data-[sticky=start]:after:transition-opacity data-[sticky=start]:after:duration-(--duration-base) data-[sticky=start]:after:ease-out-expo",
+  "data-[sticky=end]:before:pointer-events-none data-[sticky=end]:before:absolute data-[sticky=end]:before:-inset-y-0.75 data-[sticky=end]:before:-start-4 data-[sticky=end]:before:w-4 data-[sticky=end]:before:bg-linear-to-l data-[sticky=end]:before:from-foreground/5 data-[sticky=end]:before:to-transparent data-[sticky=end]:before:opacity-0 data-[sticky=end]:before:transition-opacity data-[sticky=end]:before:duration-(--duration-base) data-[sticky=end]:before:ease-out-expo",
   "group-data-overflow-start/table:data-[sticky=start]:after:opacity-100 group-data-overflow-end/table:data-[sticky=end]:before:opacity-100",
   "data-[sticky=start]:[&:has(+[data-sticky=start])]:after:hidden [[data-sticky=end]+&]:before:hidden",
 );
@@ -183,8 +195,8 @@ const stickyCellClassName = cn(
 // shell, not the table, so each row's first and last cells draw it at the visible edge
 // (`--table-hidden-start|end`); a frozen cell already covers its edge and has its own shadow.
 const scrollEdgeClassName = cn(
-  "first:not-data-sticky:after:pointer-events-none first:not-data-sticky:after:absolute first:not-data-sticky:after:inset-y-0 first:not-data-sticky:after:z-1 first:not-data-sticky:after:start-(--table-hidden-start,0px) first:not-data-sticky:after:w-6 first:not-data-sticky:after:bg-linear-to-r first:not-data-sticky:after:from-foreground/5 first:not-data-sticky:after:to-transparent first:not-data-sticky:after:opacity-0 first:not-data-sticky:after:transition-opacity first:not-data-sticky:after:duration-(--duration-base) first:not-data-sticky:after:ease-out-expo",
-  "last:not-data-sticky:before:pointer-events-none last:not-data-sticky:before:absolute last:not-data-sticky:before:inset-y-0 last:not-data-sticky:before:z-1 last:not-data-sticky:before:end-(--table-hidden-end,0px) last:not-data-sticky:before:w-6 last:not-data-sticky:before:bg-linear-to-l last:not-data-sticky:before:from-foreground/5 last:not-data-sticky:before:to-transparent last:not-data-sticky:before:opacity-0 last:not-data-sticky:before:transition-opacity last:not-data-sticky:before:duration-(--duration-base) last:not-data-sticky:before:ease-out-expo",
+  "first:not-data-sticky:after:pointer-events-none first:not-data-sticky:after:absolute first:not-data-sticky:after:-inset-y-0.75 first:not-data-sticky:after:z-1 first:not-data-sticky:after:start-(--table-hidden-start,0px) first:not-data-sticky:after:w-6 first:not-data-sticky:after:bg-linear-to-r first:not-data-sticky:after:from-foreground/5 first:not-data-sticky:after:to-transparent first:not-data-sticky:after:opacity-0 first:not-data-sticky:after:transition-opacity first:not-data-sticky:after:duration-(--duration-base) first:not-data-sticky:after:ease-out-expo",
+  "last:not-data-sticky:before:pointer-events-none last:not-data-sticky:before:absolute last:not-data-sticky:before:-inset-y-0.75 last:not-data-sticky:before:z-1 last:not-data-sticky:before:end-(--table-hidden-end,0px) last:not-data-sticky:before:w-6 last:not-data-sticky:before:bg-linear-to-l last:not-data-sticky:before:from-foreground/5 last:not-data-sticky:before:to-transparent last:not-data-sticky:before:opacity-0 last:not-data-sticky:before:transition-opacity last:not-data-sticky:before:duration-(--duration-base) last:not-data-sticky:before:ease-out-expo",
   "group-data-overflow-start/table:first:not-data-sticky:after:opacity-100 group-data-overflow-end/table:last:not-data-sticky:before:opacity-100",
 );
 
@@ -207,18 +219,23 @@ const idleActionsCellClassName = cn(
 // follows the frame's curve instead of cutting across it.
 const rowFocusRingClassName = cn(
   "last:after:pointer-events-none last:after:absolute last:after:inset-y-0.5 last:after:z-1 last:after:rounded-(--table-ring-radius)",
-  "last:after:end-[calc(var(--table-hidden-end,0px)+--spacing(0.5))] data-[sticky=end]:last:after:end-0.5 last:after:w-[calc(var(--table-visible-width,0px)-(--spacing(1)))]",
+  "last:after:end-[calc(var(--table-hidden-end,0px)+--spacing(0.5))] data-[sticky=end]:last:after:end-0.5 last:after:w-[calc(var(--table-visible-width,0px)-var(--table-gutter)*2-(--spacing(1)))]",
   "[tr:focus-visible>&]:last:after:focus-ring-inset",
 );
 
 // An actions column is one dots button wide plus the cell padding, set on the header too so the
-// column keeps its width while rows load or none match. The button lands on the end inset.
-const actionsCellClassName =
-  "[&:has(>[data-slot=table-row-actions],>[data-variant=dots])]:w-(--table-actions-width) [&:has(>[data-variant=dots])]:text-end";
+// column keeps its width while rows load or none match. The dots icon, not its 28px hit area, lands on
+// the end inset, so the row ends as far from its edge as its first column starts. A frozen end column
+// is the exception: scrolled sideways it shows as its own band, so the button centres in it.
+const actionsCellClassName = cn(
+  "[&:has(>[data-slot=table-row-actions],>[data-variant=dots])]:w-(--table-actions-width) [&:has(>[data-variant=dots])]:text-end",
+  "not-data-sticky:[&>[data-variant=dots]]:-me-1.75 not-data-sticky:[&>[data-slot=table-row-actions]]:-me-1.75",
+  "[&[data-sticky=end]:has(>[data-slot=table-row-actions],>[data-variant=dots])]:px-[calc((--spacing(2)+var(--table-inset))/2)]",
+);
 
 // The header of an actions column carries only a screen-reader label. Where its idle cells are
-// see-through it is too while columns sit past the edge (the scrolled headers carry the strip's tint
-// under it), so the header is cut at the frame's edge like the rows, under the same edge shadow.
+// see-through it is too while columns sit past the edge (the scrolled header labels show under it),
+// so the header is cut at the frame's edge like the rows, under the same edge shadow.
 const labelOnlyHeadClassName = cn(
   "[&:is(:empty,:has(>.sr-only:only-child))]:w-(--table-actions-width)",
   "pointer-fine:group-data-overflow-end/table:[&[data-sticky=end]:is(:empty,:has(>.sr-only:only-child))]:bg-transparent",
@@ -226,8 +243,13 @@ const labelOnlyHeadClassName = cn(
   "[&[data-sticky=start]:is(:empty,:has(>.sr-only:only-child))]:after:opacity-0",
 );
 
-const headStripClassName =
-  "h-10 border-b border-(--table-head-rule) bg-(--table-head) data-sticky:bg-(--table-head) first:rounded-s-(--table-head-radius) last:rounded-e-(--table-head-radius)";
+// Quiet labels with no strip and no rule. The first and last take the rows' gutter, so labels stay
+// over their columns inside a frame. A sticky header spreads its surface over the row spacing above
+// and below it, or rows scrolling under it would show through those gaps.
+const headLabelClassName = cn(
+  "border-(--table-surface) first:border-s-(length:--table-gutter) last:border-e-(length:--table-gutter)",
+  "group-data-sticky-header/table:bg-(--table-surface) group-data-sticky-header/table:shadow-[0_0_0_--spacing(1.5)_var(--table-surface)]",
+);
 
 function TableHead({
   className,
@@ -242,11 +264,11 @@ function TableHead({
       data-numeric={numeric || undefined}
       data-sticky={sticky}
       className={cn(
-        "px-3 py-0 text-left align-middle text-xs font-normal whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5",
+        "px-2 pt-0 pb-2 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5",
         edgeInsetClassName,
         stickyCellClassName,
         scrollEdgeClassName,
-        headStripClassName,
+        headLabelClassName,
         labelOnlyHeadClassName,
         "group-data-sticky-header/table:sticky group-data-sticky-header/table:top-0 group-data-sticky-header/table:z-2 group-data-sticky-header/table:data-sticky:z-3",
         numeric && "text-right tabular-nums",
@@ -271,8 +293,9 @@ function TableCell({
       data-numeric={numeric || undefined}
       data-sticky={sticky}
       className={cn(
-        "h-12 px-3 py-2.75 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5",
+        "h-12 p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5",
         edgeInsetClassName,
+        rowEndsClassName,
         stickyCellClassName,
         scrollEdgeClassName,
         idleActionsCellClassName,
@@ -292,7 +315,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("font-medium [&_td]:border-t [&_td]:border-border", className)}
+      className={cn("font-medium [&_td]:border-t [&_td]:border-t-border", className)}
       {...props}
     />
   );
@@ -325,7 +348,7 @@ function TableGroupRow({ colSpan, count, className, children, ...props }: TableG
         scope="rowgroup"
         colSpan={colSpan}
         className={cn(
-          "relative h-10 rounded-(--table-head-radius) bg-(--table-group) px-(--table-inset) py-0 text-left align-middle text-sm font-medium whitespace-nowrap text-foreground",
+          "relative h-10 border-x-(length:--table-gutter) border-(--table-surface) bg-(--table-group) bg-clip-padding rounded-(--table-row-radius) px-(--table-inset) py-0 text-left align-middle text-sm font-medium whitespace-nowrap text-foreground",
           scrollEdgeClassName,
         )}
       >

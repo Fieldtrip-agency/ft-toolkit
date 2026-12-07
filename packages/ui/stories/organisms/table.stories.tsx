@@ -335,11 +335,12 @@ export const InsideCard: Story = {
   ),
 };
 
-export const WithoutFrame: Story = {
+/** `frame` boxes the rows in a border, for a list that must read as one block. */
+export const Framed: Story = {
   render: () => (
     <section className="flex max-w-3xl flex-col gap-3">
       <h2 className="text-base font-medium">Assigned creators</h2>
-      <DataTableShell frame={false}>
+      <DataTableShell frame>
         <CompactCreatorsTable creators={CREATORS.slice(0, 4)} />
       </DataTableShell>
     </section>
