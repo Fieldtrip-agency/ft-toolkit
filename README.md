@@ -41,7 +41,7 @@ brief and which guides to read, so you add no extra context.
 
 ### Ship it
 
-The app ships `.github/workflows/ci.yml`, which calls the toolkit's reusable `verify.yml` (biome, tsc, lint:arch, tests, `ft check`, gitleaks).
+The app ships `.github/workflows/ci.yml`, which calls the toolkit's reusable `verify.yml`: `ft verify` (biome, tsc, lint:arch, tests, migration check, `ft check`), then gitleaks. `bun run check` in the app runs the same `ft verify` locally.
 
 ```sh
 gh repo create Fieldtrip-agency/my-app --private --source . --push

@@ -20,7 +20,7 @@ on:
         type: boolean
         default: false
       standards-check:
-        description: Run `bunx ft check` (managed AGENTS block, skills, rules)
+        description: Run the `ft check` step (managed AGENTS block, skills, rules)
         type: boolean
         default: true
       ref:
@@ -52,31 +52,26 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      - name: Biome
-        run: bunx biome ci .
-
-      - name: Types
-        run: bunx tsc --noEmit
-
-      - name: Architecture
-        if: inputs.arch-lint
-        run: bun run lint:arch
-
-      - name: Unit tests
-        run: bun run test
-
-      - name: Migration journal
-        if: inputs.db-check
-        run: bun run db:check
+      # One list of steps for CI and `bun run check`: ft verify skips lint:arch and db:check
+      # when the app has no such script.
+      - name: Lint, types, architecture, tests, migrations, agent standards
         env:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_BASE_REF: ${{ github.base_ref }}
-
-      - name: Agent standards
-        if: inputs.standards-check
-        # Apps still on @inbeat/standards only have the `ib` bin. Drop the fallback once every
-        # app is on @fieldtripagency/standards.
-        run: if [ -e node_modules/.bin/ft ]; then bunx ft check; else bunx ib check; fi
+          ARCH_LINT: ${{ inputs.arch-lint }}
+          DB_CHECK: ${{ inputs.db-check }}
+          STANDARDS_CHECK: ${{ inputs.standards-check }}
+        run: |
+          skip=""
+          [ "${ARCH_LINT}" = "true" ] || skip="${skip},arch"
+          [ "${DB_CHECK}" = "true" ] || skip="${skip},db"
+          [ "${STANDARDS_CHECK}" = "true" ] || skip="${skip},standards"
+          # Never `bunx ft`: without a local bin it downloads the unrelated npm package "ft".
+          if [ ! -x node_modules/.bin/ft ]; then
+            echo "::error::no ft binary: install @fieldtripagency/standards (the ib CLI is retired)"
+            exit 1
+          fi
+          node_modules/.bin/ft verify --skip="${skip#,}"
 
       - name: Extra
         if: inputs.extra-command != ''

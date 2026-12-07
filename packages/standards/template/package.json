@@ -14,7 +14,8 @@
     "format": "biome format --write .",
     "lint:arch": "depcruise src --config .dependency-cruiser.cjs",
     "ft:sync": "ft sync",
-    "ft:check": "ft check"
+    "ft:check": "ft check",
+    "check": "ft verify"
   },
   "dependencies": {
     "@base-ui/react": "^1.2.0",
