@@ -102,15 +102,15 @@ type AppShellTitleProps = ComponentProps<"span"> & {
   asChild?: boolean;
 };
 
-/** The app's name at the top-left of the shell, in `sidebarHeader` or `topbarBrand`: the name only, no logo or version, the same in every app. */
+/** The app's name at the top-left of the shell, in `sidebarHeader` or `topbarBrand`: a wordmark in Diplomat, the name only, no logo or version, the same in every app. */
 function AppShellTitle({ asChild = false, className, ...props }: AppShellTitleProps) {
   const Comp = asChild ? Slot.Root : "span";
   return (
     <Comp
       data-slot="app-shell-title"
       className={cn(
-        "block truncate rounded-md text-heading text-foreground outline-none focus-visible:focus-ring",
-        "in-data-[sidebar=header]:px-2.5 group-data-[collapsible=icon]:invisible",
+        "block truncate rounded-md font-serif text-xl leading-8 text-foreground outline-none focus-visible:focus-ring",
+        "in-data-[sidebar=header]:px-2 group-data-[collapsible=icon]:invisible",
         className,
       )}
       {...props}
