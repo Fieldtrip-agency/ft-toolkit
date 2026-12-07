@@ -283,7 +283,7 @@ function AppShellSidebar({
   children,
   variant = "sidebar",
   collapsible = "offcanvas",
-  sidebarWidth = "240px",
+  sidebarWidth = "16rem",
   headerVariant = "bordered",
   defaultOpen = true,
 }: AppShellSidebarProps) {
