@@ -58,43 +58,56 @@ export const POOL_CLIENTS = COLLABORATION_FILTER_OPTIONS.clients.map((client) =>
 
 /** Pool's Collaborations toolbar: search on the left, the client, campaign and closed-by filters on the right. */
 export function CollaborationsToolbar({ sticky }: { sticky?: boolean }) {
+  return (
+    <PageToolbar sticky={sticky}>
+      <CollaborationsSearch className="w-full sm:w-80" />
+      <CollaborationsFilters className="sm:ml-auto" />
+    </PageToolbar>
+  );
+}
+
+export function CollaborationsSearch({ className }: { className?: string }) {
   const [query, setQuery] = useState("");
+  return (
+    <SearchInput
+      value={query}
+      onChange={setQuery}
+      placeholder="Search creator, client, campaign…"
+      aria-label="Search closed collaborations"
+      className={className}
+    />
+  );
+}
+
+/** The client, campaign and closed-by filters. */
+export function CollaborationsFilters({ className }: { className?: string }) {
   const [clients, setClients] = useState<string[]>([]);
   const [campaigns, setCampaigns] = useState<string[]>([]);
   const [closedBy, setClosedBy] = useState<string[]>([]);
   return (
-    <PageToolbar sticky={sticky}>
-      <SearchInput
-        value={query}
-        onChange={setQuery}
-        placeholder="Search creator, client, campaign…"
-        aria-label="Search closed collaborations"
-        className="w-full sm:w-80"
+    <Inline gap="sm" wrap={false} className={className}>
+      <MultiSelectPopover
+        placeholder="Client"
+        options={COLLABORATION_FILTER_OPTIONS.clients}
+        selectedValues={clients}
+        onChange={setClients}
+        idPrefix="story-collaboration-client-filter"
       />
-      <Inline gap="sm" wrap={false} className="sm:ml-auto">
-        <MultiSelectPopover
-          placeholder="Client"
-          options={COLLABORATION_FILTER_OPTIONS.clients}
-          selectedValues={clients}
-          onChange={setClients}
-          idPrefix="story-collaboration-client-filter"
-        />
-        <MultiSelectPopover
-          placeholder="Campaign"
-          options={COLLABORATION_FILTER_OPTIONS.campaigns}
-          selectedValues={campaigns}
-          onChange={setCampaigns}
-          idPrefix="story-collaboration-campaign-filter"
-        />
-        <MultiSelectPopover
-          placeholder="Closed by"
-          options={COLLABORATION_FILTER_OPTIONS.closedBy}
-          selectedValues={closedBy}
-          onChange={setClosedBy}
-          idPrefix="story-collaboration-closed-by-filter"
-        />
-      </Inline>
-    </PageToolbar>
+      <MultiSelectPopover
+        placeholder="Campaign"
+        options={COLLABORATION_FILTER_OPTIONS.campaigns}
+        selectedValues={campaigns}
+        onChange={setCampaigns}
+        idPrefix="story-collaboration-campaign-filter"
+      />
+      <MultiSelectPopover
+        placeholder="Closed by"
+        options={COLLABORATION_FILTER_OPTIONS.closedBy}
+        selectedValues={closedBy}
+        onChange={setClosedBy}
+        idPrefix="story-collaboration-closed-by-filter"
+      />
+    </Inline>
   );
 }
 
@@ -116,9 +129,15 @@ function RowMenu() {
 }
 
 /** Pool's closed collaborations, with the columns of its Collaborations page; the creator takes a third, the rest share the width. */
-export function CollaborationsTable({ rows }: { rows: CollaborationListItem[] }) {
+export function CollaborationsTable({
+  rows,
+  frame,
+}: {
+  rows: CollaborationListItem[];
+  frame?: boolean;
+}) {
   return (
-    <DataTableShell>
+    <DataTableShell frame={frame}>
       <Table>
         <TableHeader>
           <TableRow>

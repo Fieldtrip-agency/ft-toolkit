@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Bell, Languages, MoreHorizontal, Search, Settings, Share2, UserRound } from "lucide-react";
-import { type ComponentProps, type ReactNode, useState } from "react";
-import { AppNav } from "../../src/components/app-nav";
+import { Bell, Languages, MoreHorizontal, Search, Share2 } from "lucide-react";
+import { useState } from "react";
 import {
   AppShell,
   AppShellHeaderActions,
@@ -19,7 +18,6 @@ import {
   DropdownMenuSubTrigger,
 } from "../../src/components/dropdown-menu";
 import { IconButton } from "../../src/components/icon-button";
-import { NavUser } from "../../src/components/nav-user";
 import { Page, PageHeader } from "../../src/components/page";
 import {
   Select,
@@ -34,9 +32,14 @@ import {
   CollaborationsTable,
   CollaborationsToolbar,
   POOL_NAV,
-  POOL_USER,
   useActiveTitle,
 } from "../lib/app-fixtures";
+import {
+  POOL_TITLE,
+  PoolNavUser,
+  PoolSidebarShell,
+  type PoolSidebarShellProps,
+} from "../lib/pool-shell";
 
 /** The page every shell story frames: Pool's Collaborations, the closed collaborations with search and filters. */
 function PoolPage() {
@@ -52,60 +55,13 @@ function PoolPage() {
   );
 }
 
-function AccountItems() {
+type SidebarArgs = Omit<PoolSidebarShellProps, "children">;
+
+function SidebarApp(props: SidebarArgs) {
   return (
-    <>
-      <DropdownMenuItem>
-        <UserRound />
-        Account
-      </DropdownMenuItem>
-      <DropdownMenuItem>
-        <Settings />
-        Settings
-      </DropdownMenuItem>
-    </>
-  );
-}
-
-function PoolNavUser({ variant }: { variant?: "sidebar" | "avatar" }) {
-  return (
-    <NavUser {...POOL_USER} variant={variant} onSignOut={() => undefined}>
-      <AccountItems />
-    </NavUser>
-  );
-}
-
-const APP_TITLE = <AppShellTitle>Pool</AppShellTitle>;
-
-type SidebarArgs = Partial<
-  Pick<ComponentProps<typeof AppShell>, "variant" | "headerVariant" | "collapsible" | "defaultOpen">
->;
-
-function SidebarApp({
-  sidebarHeader = APP_TITLE,
-  header,
-  ...shellProps
-}: SidebarArgs & { sidebarHeader?: ReactNode; header?: (activeTitle: string) => ReactNode }) {
-  const { activeTitle, markActive, renderLink } = useActiveTitle("Collaborations");
-  return (
-    <AppShell
-      {...shellProps}
-      sidebarHeader={sidebarHeader}
-      sidebar={<AppNav items={markActive(POOL_NAV)} renderLink={renderLink} />}
-      sidebarFooter={<PoolNavUser />}
-      header={
-        header?.(activeTitle) ?? (
-          <>
-            <Breadcrumb links={[{ label: "Pool", href: "#pool" }]} page={activeTitle} />
-            <IconButton label="Notifications" variant="ghost" size="icon-sm">
-              <Bell />
-            </IconButton>
-          </>
-        )
-      }
-    >
+    <PoolSidebarShell {...props}>
       <PoolPage />
-    </AppShell>
+    </PoolSidebarShell>
   );
 }
 
@@ -114,7 +70,7 @@ function TopbarApp({ variant }: { variant?: "pill" | "underline" }) {
   return (
     <AppShell
       layout="topbar"
-      topbarBrand={APP_TITLE}
+      topbarBrand={POOL_TITLE}
       topbarNav={
         <AppShellNav items={markActive(POOL_NAV)} renderLink={renderLink} variant={variant} />
       }
