@@ -155,6 +155,32 @@ function toneLightness(css: string): Record<keyof typeof TONE_TOKENS, number> {
   ) as Record<keyof typeof TONE_TOKENS, number>;
 }
 
+function toneColors([toneL, toneC, toneH]: Oklch, lightness: ReturnType<typeof toneLightness>) {
+  const tintC = Math.min(toneC * lightness.tintChroma, lightness.tintChromaMax);
+  const fills = [0, 1, 2].map((steps) =>
+    rgbOf(toOklab([lightness.tintL + steps * lightness.tintStep, tintC, toneH])),
+  );
+  const ink = rgbOf(toOklab([lightness.inkL, toneC * lightness.inkChroma, toneH]));
+  const solidL = Math.min(Math.max(toneL, lightness.solidMin), lightness.solidMax);
+  const solid = rgbOf(toOklab([solidL, toneC, toneH]));
+  return { toneH, fills, ink, solid };
+}
+
+function expectToneReadable(tone: string, colors: ReturnType<typeof toneColors>, page: Rgb) {
+  const { toneH, fills, ink, solid } = colors;
+  for (const [index, fill] of fills.entries()) {
+    expect(ratio(ink, fill), `${tone} text on fill step ${index}`).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(ratio(page, solid), `page colour on a solid ${tone}`).toBeGreaterThanOrEqual(4.5);
+  // Measured after the sRGB clip a browser applies, so an out-of-gamut tint that drifts shows here.
+  for (const [part, color] of Object.entries({ tint: fills[0], ink, solid })) {
+    expect(
+      hueDistance(hueOf(oklabOf(color ?? page)), toneH),
+      `${tone} ${part} stays in its tone's hue`,
+    ).toBeLessThanOrEqual(12);
+  }
+}
+
 describe("theme tokens", () => {
   it("keeps the sidebar a separate tone from the content", () => {
     const theme = tokens();
@@ -215,32 +241,8 @@ describe("theme tokens", () => {
       expect(Object.keys(lightness)).toHaveLength(Object.keys(TONE_TOKENS).length);
       const page = brand.background ?? linearRgb(theme.background);
       for (const tone of TONES) {
-        const [toneL, toneC, toneH] = oklchOf(brand[tone] ?? linearRgb(theme[tone]));
-        const tintC = Math.min(toneC * lightness.tintChroma, lightness.tintChromaMax);
-        const fills = [0, 1, 2].map((steps) =>
-          rgbOf(toOklab([lightness.tintL + steps * lightness.tintStep, tintC, toneH])),
-        );
-        const ink = rgbOf(toOklab([lightness.inkL, toneC * lightness.inkChroma, toneH]));
-        const solid = rgbOf(
-          toOklab([
-            Math.min(Math.max(toneL, lightness.solidMin), lightness.solidMax),
-            toneC,
-            toneH,
-          ]),
-        );
-        for (const [index, fill] of fills.entries()) {
-          expect(ratio(ink, fill), `${tone} text on fill step ${index}`).toBeGreaterThanOrEqual(
-            4.5,
-          );
-        }
-        expect(ratio(page, solid), `page colour on a solid ${tone}`).toBeGreaterThanOrEqual(4.5);
-        // Measured after the sRGB clip a browser applies, so an out-of-gamut tint that drifts shows here.
-        for (const [part, color] of Object.entries({ tint: fills[0], ink, solid })) {
-          expect(
-            hueDistance(hueOf(oklabOf(color ?? page)), toneH),
-            `${tone} ${part} stays in its tone's hue`,
-          ).toBeLessThanOrEqual(12);
-        }
+        const colors = toneColors(oklchOf(brand[tone] ?? linearRgb(theme[tone])), lightness);
+        expectToneReadable(tone, colors, page);
       }
     },
   );

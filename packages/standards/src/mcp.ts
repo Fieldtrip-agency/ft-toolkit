@@ -39,26 +39,36 @@ function readJson(text: string | null, key: string) {
   return { bom, config, servers };
 }
 
-function jsonFormat(file: string, key: string, entry: Entry): Format {
+type JsonServer = { keep: false } | { keep: true; value: unknown; note?: string };
+
+function jsonServer(name: string, value: unknown, names: string[], entry: Entry): JsonServer {
+  if (!isCurated(name)) return { keep: true, value };
+  if (names.includes(name))
+    return {
+      keep: true,
+      value: { ...(isTable(value) ? value : {}), ...entry(CURATED_SERVERS[name]) },
+    };
   const managedKeys = Object.keys(entry(""));
+  if (isTable(value) && Object.keys(value).every((field) => managedKeys.includes(field)))
+    return { keep: false };
+  return { keep: true, value, note: keptNote(name) };
+}
+
+function jsonFormat(file: string, key: string, entry: Entry): Format {
   return {
     file,
     configured: (text) => Object.keys(readJson(text, key).servers).filter(isCurated),
     apply: (text, names) => {
       const { bom, config, servers } = readJson(text, key);
-      const notes: string[] = [];
-      const next: Table = {};
-      for (const [name, value] of Object.entries(servers)) {
-        if (!isCurated(name)) next[name] = value;
-        else if (names.includes(name))
-          next[name] = { ...(isTable(value) ? value : {}), ...entry(CURATED_SERVERS[name]) };
-        else if (isTable(value) && Object.keys(value).every((field) => managedKeys.includes(field)))
-          continue;
-        else {
-          next[name] = value;
-          notes.push(keptNote(name));
-        }
-      }
+      const results = Object.entries(servers).map(
+        ([name, value]) => [name, jsonServer(name, value, names, entry)] as const,
+      );
+      const next: Table = Object.fromEntries(
+        results.flatMap(([name, result]) => (result.keep ? [[name, result.value]] : [])),
+      );
+      const notes = results.flatMap(([, result]) =>
+        result.keep && result.note ? [result.note] : [],
+      );
       for (const name of names) next[name] ??= entry(CURATED_SERVERS[name]);
       const eol = detectEol(text ?? "");
       const json = `${JSON.stringify({ ...config, [key]: next }, null, 2)}\n`;
@@ -100,6 +110,79 @@ const withEntries = (root: Table, servers: Table): Table => {
   return Object.keys(servers).length > 0 ? { ...rest, mcp_servers: servers } : rest;
 };
 
+function setTomlUrl(lines: string[], name: string, url: string, eol: string): void {
+  const { start, end } = locateTable(lines, name);
+  const urlLine = `url = "${url}"`;
+  const at = lines.findIndex(
+    (line, index) => index > start && index < end && /^\s*url\s*=/.test(line),
+  );
+  if (at === -1) lines.splice(start + 1, 0, urlLine + eol);
+  else lines[at] = urlLine + (/\r?\n$/.exec(lines[at])?.[0] ?? "");
+}
+
+// Comment lines just above the next header belong to that header, so they stay.
+function removeTomlTable(lines: string[], name: string): void {
+  const { start, end } = locateTable(lines, name);
+  let removeEnd = end;
+  while (removeEnd > start + 1 && /^\s*#/.test(lines[removeEnd - 1])) removeEnd--;
+  lines.splice(start, removeEnd - start);
+}
+
+type TomlEdit = "unchanged" | "changed" | "added" | "kept";
+
+function editTomlServer(
+  lines: string[],
+  name: string,
+  selected: boolean,
+  existing: unknown,
+  eol: string,
+): TomlEdit {
+  const url = CURATED_SERVERS[name];
+  if (existing === undefined) return selected ? "added" : "unchanged";
+  if (selected) {
+    if (isTable(existing) && existing.url === url) return "unchanged";
+    setTomlUrl(lines, name, url, eol);
+    return "changed";
+  }
+  if (isTable(existing) && Object.keys(existing).every((field) => field === "url")) {
+    removeTomlTable(lines, name);
+    return "changed";
+  }
+  return "kept";
+}
+
+function expectedTomlServers(servers: Table, names: string[], edits: Map<string, TomlEdit>): Table {
+  const expected: Table = { ...servers };
+  for (const [name, edit] of edits) {
+    const existing = servers[name];
+    if (names.includes(name) && edit !== "kept")
+      expected[name] = { ...(isTable(existing) ? existing : {}), url: CURATED_SERVERS[name] };
+    else if (edit === "changed") delete expected[name];
+  }
+  return expected;
+}
+
+function joinToml(lines: string[], added: string[], eol: string): string {
+  const head = lines.join("");
+  const tables = added.map(
+    (name) => `[mcp_servers.${name}]${eol}url = "${CURATED_SERVERS[name]}"${eol}`,
+  );
+  const separator = head && tables.length ? (head.endsWith("\n") ? eol : eol + eol) : "";
+  return head + separator + tables.join(eol);
+}
+
+// The line edits are textual, so re-parse and compare to catch any edit TOML reads differently.
+function assertTomlMatches(result: string, root: Table, expected: Table): void {
+  let actual: ReturnType<typeof parseToml>;
+  try {
+    actual = parseToml(result);
+  } catch {
+    throw new Error("could not be edited safely; edit it by hand");
+  }
+  if (!isDeepStrictEqual(withEntries(actual.root, actual.servers), withEntries(root, expected)))
+    throw new Error("could not be edited safely; edit it by hand");
+}
+
 const tomlFormat: Format = {
   file: join(".codex", "config.toml"),
   configured: (text) => Object.keys(parseToml(text).servers).filter(isCurated),
@@ -108,61 +191,20 @@ const tomlFormat: Format = {
     const eol = detectEol(source);
     const { root, servers } = parseToml(source);
     const lines = source.split(/(?<=\n)/).filter(Boolean);
-    const expected: Table = { ...servers };
-    const notes: string[] = [];
-    const added: string[] = [];
-    let changed = false;
-
-    for (const name of curatedNames) {
-      const selected = names.includes(name);
-      const existing = servers[name];
-      const url = CURATED_SERVERS[name];
-      if (existing === undefined) {
-        if (selected) {
-          added.push(name);
-          expected[name] = { url };
-        }
-        continue;
-      }
-      const { start, end } = locateTable(lines, name);
-      if (selected) {
-        expected[name] = { ...(isTable(existing) ? existing : {}), url };
-        if (isTable(existing) && existing.url === url) continue;
-        const urlLine = `url = "${url}"`;
-        const at = lines.findIndex(
-          (line, index) => index > start && index < end && /^\s*url\s*=/.test(line),
-        );
-        if (at === -1) lines.splice(start + 1, 0, urlLine + eol);
-        else lines[at] = urlLine + (/\r?\n$/.exec(lines[at])?.[0] ?? "");
-        changed = true;
-      } else if (isTable(existing) && Object.keys(existing).every((field) => field === "url")) {
-        let removeEnd = end;
-        while (removeEnd > start + 1 && /^\s*#/.test(lines[removeEnd - 1])) removeEnd--;
-        lines.splice(start, removeEnd - start);
-        delete expected[name];
-        changed = true;
-      } else {
-        notes.push(keptNote(name));
-      }
-    }
-
-    if (!changed && added.length === 0) return { text: source, notes };
-
-    const head = lines.join("");
-    const tables = added.map(
-      (name) => `[mcp_servers.${name}]${eol}url = "${CURATED_SERVERS[name]}"${eol}`,
+    const edits = new Map(
+      curatedNames.map((name) => [
+        name,
+        editTomlServer(lines, name, names.includes(name), servers[name], eol),
+      ]),
     );
-    const separator = head && tables.length ? (head.endsWith("\n") ? eol : eol + eol) : "";
-    const result = head + separator + tables.join(eol);
+    const editedNames = (edit: TomlEdit) =>
+      [...edits].flatMap(([name, value]) => (value === edit ? [name] : []));
+    const notes = editedNames("kept").map(keptNote);
+    const added = editedNames("added");
+    if (added.length === 0 && editedNames("changed").length === 0) return { text: source, notes };
 
-    let actual: ReturnType<typeof parseToml>;
-    try {
-      actual = parseToml(result);
-    } catch {
-      throw new Error("could not be edited safely; edit it by hand");
-    }
-    if (!isDeepStrictEqual(withEntries(actual.root, actual.servers), withEntries(root, expected)))
-      throw new Error("could not be edited safely; edit it by hand");
+    const result = joinToml(lines, added, eol);
+    assertTomlMatches(result, root, expectedTomlServers(servers, names, edits));
     return { text: result, notes };
   },
 };
@@ -314,69 +356,87 @@ function writeAtomically(path: string, text: string) {
   }
 }
 
+type Selection = { tools: string[]; servers: string[] };
+
+async function promptSelection(
+  prompts: Prompts,
+  cwd: string,
+  toolFlag: string[] | undefined,
+  serverFlag: string[] | undefined,
+): Promise<Selection | null> {
+  prompts.intro("ft mcp");
+  const configured = currentlyConfigured(cwd);
+  const tools =
+    toolFlag ??
+    (await prompts.select({
+      message: "AI tools",
+      choices: toolNames.map((value) => ({ value, hint: TOOLS[value].file })),
+      initialValues: configured.tools,
+      required: true,
+    }));
+  if (!tools) return null;
+  const servers =
+    serverFlag ??
+    (await prompts.select({
+      message: "MCP servers",
+      choices: curatedNames.map((value) => ({ value, hint: SERVER_HINTS[value] })),
+      initialValues: configured.servers,
+      required: false,
+    }));
+  return servers ? { tools, servers } : null;
+}
+
+function writePlan(planned: Planned[], io: McpIo): void {
+  const changed = planned.filter(({ before, after }) => after !== before);
+  for (const { path, after } of changed) writeAtomically(path, after);
+  for (const { file, notes } of planned) for (const note of notes) io.out(`${file}: ${note}`);
+  io.out(
+    changed.length
+      ? `updated:\n  ${changed.map(({ file }) => file).join("\n  ")}`
+      : "already up to date",
+  );
+}
+
+async function configureMcp(args: string[], io: McpIo): Promise<number> {
+  const prompts = io.prompts ?? clackPrompts;
+  const { tools: toolFlag, servers: serverFlag } = parseMcpArgs(args);
+  const interactive = !(toolFlag && serverFlag);
+  if (!io.isTTY && interactive) {
+    io.err(USAGE);
+    return 1;
+  }
+  if (toolFlag) validate("tool", toolFlag, toolNames);
+  if (serverFlag) validate("server", serverFlag, curatedNames);
+  if (!existsSync(join(io.cwd, "package.json")))
+    throw new Error("no package.json here; run `ft mcp` from the app directory");
+
+  const selection = interactive
+    ? await promptSelection(prompts, io.cwd, toolFlag, serverFlag)
+    : { tools: toolFlag, servers: serverFlag };
+  if (!selection) {
+    prompts.cancel("aborted");
+    return 130;
+  }
+
+  const { planned, failures } = plan(io.cwd, selection.tools, selection.servers);
+  if (failures.length > 0) {
+    for (const failure of failures) io.err(failure);
+    return 1;
+  }
+  writePlan(planned, io);
+  const reminder = "authenticate each server in your AI tool on first use";
+  if (interactive) prompts.outro(reminder);
+  else io.out(reminder);
+  return 0;
+}
+
 export async function runMcp(args: string[], io: McpIo): Promise<number> {
   if (args.some((arg) => arg === "--help" || arg === "-h")) {
     io.out(USAGE);
     return 0;
   }
-  const prompts = io.prompts ?? clackPrompts;
-  let interactive = false;
   try {
-    const { tools: toolFlag, servers: serverFlag } = parseMcpArgs(args);
-    if (!io.isTTY && !(toolFlag && serverFlag)) {
-      io.err(USAGE);
-      return 1;
-    }
-    if (toolFlag) validate("tool", toolFlag, toolNames);
-    if (serverFlag) validate("server", serverFlag, curatedNames);
-    if (!existsSync(join(io.cwd, "package.json")))
-      throw new Error("no package.json here; run `ft mcp` from the app directory");
-
-    let tools = toolFlag;
-    let servers = serverFlag;
-    if (!tools || !servers) {
-      interactive = true;
-      prompts.intro("ft mcp");
-      const configured = currentlyConfigured(io.cwd);
-      tools ??=
-        (await prompts.select({
-          message: "AI tools",
-          choices: toolNames.map((value) => ({ value, hint: TOOLS[value].file })),
-          initialValues: configured.tools,
-          required: true,
-        })) ?? undefined;
-      servers ??=
-        tools &&
-        ((await prompts.select({
-          message: "MCP servers",
-          choices: curatedNames.map((value) => ({ value, hint: SERVER_HINTS[value] })),
-          initialValues: configured.servers,
-          required: false,
-        })) ??
-          undefined);
-      if (!tools || !servers) {
-        prompts.cancel("aborted");
-        return 130;
-      }
-    }
-
-    const { planned, failures } = plan(io.cwd, tools, servers);
-    if (failures.length > 0) {
-      for (const failure of failures) io.err(failure);
-      return 1;
-    }
-    const changed = planned.filter(({ before, after }) => after !== before);
-    for (const { path, after } of changed) writeAtomically(path, after);
-    for (const { file, notes } of planned) for (const note of notes) io.out(`${file}: ${note}`);
-    io.out(
-      changed.length
-        ? `updated:\n  ${changed.map(({ file }) => file).join("\n  ")}`
-        : "already up to date",
-    );
-    const reminder = "authenticate each server in your AI tool on first use";
-    if (interactive) prompts.outro(reminder);
-    else io.out(reminder);
-    return 0;
+    return await configureMcp(args, io);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     io.err(error instanceof UsageError ? `${message}\n${USAGE}` : message);

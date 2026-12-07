@@ -1,5 +1,5 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import pixelmatch from "pixelmatch";
 import { chromium } from "playwright";
 import { PNG } from "pngjs";
@@ -51,6 +51,30 @@ async function snapshot(baseUrl: string) {
   return ids;
 }
 
+function compareSnapshot(name: string): string | null {
+  const before = join(BASELINE, name);
+  if (!existsSync(before)) return `NEW      ${name}`;
+  const baseline = PNG.sync.read(readFileSync(before));
+  const current = PNG.sync.read(readFileSync(join(CURRENT, name)));
+  if (baseline.width !== current.width || baseline.height !== current.height)
+    return `RESIZED  ${name}  ${baseline.width}×${baseline.height} → ${current.width}×${current.height}`;
+  const diff = new PNG({ width: baseline.width, height: baseline.height });
+  const pixels = pixelmatch(
+    baseline.data,
+    current.data,
+    diff.data,
+    baseline.width,
+    baseline.height,
+    {
+      threshold: 0.1,
+    },
+  );
+  if (pixels <= CHANGED_PIXEL_THRESHOLD) return null;
+  mkdirSync(join(DIFF, dirname(name)), { recursive: true });
+  writeFileSync(join(DIFF, name), PNG.sync.write(diff));
+  return `CHANGED  ${name}  (${pixels} px)`;
+}
+
 function compare(ids: string[]) {
   if (!existsSync(BASELINE)) {
     console.log(
@@ -59,41 +83,9 @@ function compare(ids: string[]) {
     return 0;
   }
   rmSync(DIFF, { recursive: true, force: true });
-  const changed: string[] = [];
-  for (const viewport of VIEWPORTS) {
-    for (const id of ids) {
-      const name = join(viewport.name, `${id}.png`);
-      const before = join(BASELINE, name);
-      if (!existsSync(before)) {
-        changed.push(`NEW      ${name}`);
-        continue;
-      }
-      const baseline = PNG.sync.read(readFileSync(before));
-      const current = PNG.sync.read(readFileSync(join(CURRENT, name)));
-      if (baseline.width !== current.width || baseline.height !== current.height) {
-        changed.push(
-          `RESIZED  ${name}  ${baseline.width}×${baseline.height} → ${current.width}×${current.height}`,
-        );
-        continue;
-      }
-      const diff = new PNG({ width: baseline.width, height: baseline.height });
-      const pixels = pixelmatch(
-        baseline.data,
-        current.data,
-        diff.data,
-        baseline.width,
-        baseline.height,
-        {
-          threshold: 0.1,
-        },
-      );
-      if (pixels > CHANGED_PIXEL_THRESHOLD) {
-        mkdirSync(join(DIFF, viewport.name), { recursive: true });
-        writeFileSync(join(DIFF, name), PNG.sync.write(diff));
-        changed.push(`CHANGED  ${name}  (${pixels} px)`);
-      }
-    }
-  }
+  const changed = VIEWPORTS.flatMap((viewport) =>
+    ids.flatMap((id) => compareSnapshot(join(viewport.name, `${id}.png`)) ?? []),
+  );
   for (const line of changed) console.log(line);
   console.log(
     changed.length === 0

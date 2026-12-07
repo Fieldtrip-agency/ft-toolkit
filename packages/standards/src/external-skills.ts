@@ -153,7 +153,94 @@ function ignoreClaudeLinks(appDir: string, names: string[]): void {
     return;
   }
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, [CLAUDE_IGNORE_HEADER, ".gitignore", ...[...names].sort()].join("\n") + "\n");
+  writeFileSync(path, `${[CLAUDE_IGNORE_HEADER, ".gitignore", ...[...names].sort()].join("\n")}\n`);
+}
+
+function groupByRepo(entries: ExternalSkill[]): Map<string, ExternalSkill[]> {
+  const byRepo = new Map<string, ExternalSkill[]>();
+  for (const entry of entries) {
+    byRepo.set(entry.repo, [...(byRepo.get(entry.repo) ?? []), entry]);
+  }
+  return byRepo;
+}
+
+/** Clones only the folders the entries need; returns the failure line when git fails. */
+function checkoutRepo(
+  repo: string,
+  entries: ExternalSkill[],
+  checkout: string,
+): { ok: true } | { ok: false; reason: string } {
+  const whole = entries.some((entry) => entry.path === ".");
+  const clone = git([
+    "clone",
+    "--quiet",
+    "--depth=1",
+    "--filter=blob:none",
+    ...(whole ? [] : ["--sparse"]),
+    repoUrl(repo),
+    checkout,
+  ]);
+  if (!clone.ok) return { ok: false, reason: `${repo}: ${clone.out.split("\n").pop()}` };
+  if (whole) return { ok: true };
+  const dirs = [...new Set(entries.map((entry) => sparseDir(entry.path)))];
+  const sparse = git(["-C", checkout, "sparse-checkout", "set", ...dirs]);
+  return sparse.ok
+    ? { ok: true }
+    : { ok: false, reason: `${repo}: ${sparse.out.split("\n").pop()}` };
+}
+
+function existingSources(checkout: string, entry: ExternalSkill): Source[] {
+  try {
+    return sources(checkout, entry).filter(
+      (source) =>
+        existsSync(source.from) && (source.file || existsSync(join(source.from, "SKILL.md"))),
+    );
+  } catch {
+    return [];
+  }
+}
+
+function installRepo(
+  skillsDir: string,
+  repo: string,
+  entries: ExternalSkill[],
+  report: InstallReport,
+): void {
+  const tmp = mkdtempSync(join(tmpdir(), "ft-skills-"));
+  try {
+    const checkout = join(tmp, "repo");
+    const fetched = checkoutRepo(repo, entries, checkout);
+    if (!fetched.ok) {
+      report.failed.push(fetched.reason);
+      return;
+    }
+    const commit = git(["-C", checkout, "rev-parse", "--short", "HEAD"]).out;
+    for (const entry of entries) {
+      const found = existingSources(checkout, entry);
+      if (found.length === 0) {
+        report.failed.push(`${repo}: no skill at ${entry.path}`);
+        continue;
+      }
+      mkdirSync(skillsDir, { recursive: true });
+      for (const source of found) {
+        report[place(skillsDir, source, `${repo} ${entry.path} ${commit}`)].push(source.name);
+      }
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+function removeUnlisted(appDir: string, report: InstallReport): void {
+  for (const dir of [SKILLS_DIR, CLAUDE_SKILLS_DIR]) {
+    const at = join(appDir, dir);
+    if (!existsSync(at)) continue;
+    for (const name of readdirSync(at)) {
+      if (ownerOf(join(at, name)) !== "ours" || report.installed.includes(name)) continue;
+      rmSync(join(at, name), { recursive: true, force: true });
+      if (!report.removed.includes(name)) report.removed.push(name);
+    }
+  }
 }
 
 export function installExternalSkills(
@@ -162,76 +249,11 @@ export function installExternalSkills(
 ): InstallReport {
   const report: InstallReport = { installed: [], removed: [], kept: [], failed: [] };
   const skillsDir = join(appDir, SKILLS_DIR);
-  const byRepo = new Map<string, ExternalSkill[]>();
-  for (const entry of parseList(readFileSync(listPath, "utf8"))) {
-    byRepo.set(entry.repo, [...(byRepo.get(entry.repo) ?? []), entry]);
-  }
+  const byRepo = groupByRepo(parseList(readFileSync(listPath, "utf8")));
+  for (const [repo, entries] of byRepo) installRepo(skillsDir, repo, entries, report);
 
-  for (const [repo, entries] of byRepo) {
-    const tmp = mkdtempSync(join(tmpdir(), "ft-skills-"));
-    try {
-      const checkout = join(tmp, "repo");
-      const whole = entries.some((entry) => entry.path === ".");
-      const clone = git([
-        "clone",
-        "--quiet",
-        "--depth=1",
-        "--filter=blob:none",
-        ...(whole ? [] : ["--sparse"]),
-        repoUrl(repo),
-        checkout,
-      ]);
-      if (!clone.ok) {
-        report.failed.push(`${repo}: ${clone.out.split("\n").pop()}`);
-        continue;
-      }
-      if (!whole) {
-        const dirs = [...new Set(entries.map((entry) => sparseDir(entry.path)))];
-        const sparse = git(["-C", checkout, "sparse-checkout", "set", ...dirs]);
-        if (!sparse.ok) {
-          report.failed.push(`${repo}: ${sparse.out.split("\n").pop()}`);
-          continue;
-        }
-      }
-      const commit = git(["-C", checkout, "rev-parse", "--short", "HEAD"]).out;
-      for (const entry of entries) {
-        let found: Source[];
-        try {
-          found = sources(checkout, entry).filter(
-            (source) =>
-              existsSync(source.from) && (source.file || existsSync(join(source.from, "SKILL.md"))),
-          );
-        } catch {
-          found = [];
-        }
-        if (found.length === 0) {
-          report.failed.push(`${repo}: no skill at ${entry.path}`);
-          continue;
-        }
-        mkdirSync(skillsDir, { recursive: true });
-        for (const source of found) {
-          const outcome = place(skillsDir, source, `${repo} ${entry.path} ${commit}`);
-          report[outcome].push(source.name);
-        }
-      }
-    } finally {
-      rmSync(tmp, { recursive: true, force: true });
-    }
-  }
-
-  // Drop skills that left the list, but only after a complete download, so a
-  // network failure never deletes anything.
-  if (report.failed.length === 0) {
-    for (const dir of [SKILLS_DIR, CLAUDE_SKILLS_DIR]) {
-      const at = join(appDir, dir);
-      if (!existsSync(at)) continue;
-      for (const name of readdirSync(at)) {
-        if (ownerOf(join(at, name)) !== "ours" || report.installed.includes(name)) continue;
-        rmSync(join(at, name), { recursive: true, force: true });
-        if (!report.removed.includes(name)) report.removed.push(name);
-      }
-    }
-  }
+  // Only after a complete download, so a network failure never deletes anything.
+  if (report.failed.length === 0) removeUnlisted(appDir, report);
 
   const linked = report.installed.filter((name) => linkForClaude(appDir, name));
   report.kept.push(...report.installed.filter((name) => !linked.includes(name)));

@@ -30,53 +30,62 @@ function PriorityItems() {
   ));
 }
 
+function StatusItems() {
+  return DISCOVERY_STATUSES.map((status) => (
+    <SelectItem key={status.value} value={status.value}>
+      {status.label}
+    </SelectItem>
+  ));
+}
+
+type TriggerColumn = (typeof TRIGGER_COLUMNS)[number];
+
+function triggerClassName(
+  state: (typeof CONTROL_STATES)[number],
+  column: TriggerColumn,
+  className: string | undefined,
+) {
+  if (state !== "hover") return className;
+  if (column === "badge") return "bg-tone-tint-hover";
+  return column === "ghost" ? "bg-muted" : className;
+}
+
+function defaultValue(column: TriggerColumn) {
+  if (column === "placeholder") return undefined;
+  return column === "badge" ? "done" : "high";
+}
+
 function TriggerCell({
   state,
   column,
 }: {
   state: (typeof CONTROL_STATES)[number];
-  column: (typeof TRIGGER_COLUMNS)[number];
+  column: TriggerColumn;
 }) {
   const { className, ...props } = stateProps(state);
   const isBadge = column === "badge";
   // A status pill picks from fixed options, so it has no invalid state to show.
   if (isBadge && props["aria-invalid"]) return null;
-  const variant = column === "ghost" ? column : "default";
-  const hoverClassName = isBadge ? "bg-tone-tint-hover" : "bg-muted";
-  const triggerClassName =
-    variant === "default" && !isBadge ? className : state === "hover" ? hoverClassName : className;
   const triggerProps = {
     "aria-label": `${state} ${column}`,
     "aria-invalid": props["aria-invalid"],
-    className: triggerClassName,
+    className: triggerClassName(state, column, className),
     children: <SelectValue placeholder="Pick a priority" />,
   };
+  const trigger = isBadge ? (
+    <SelectTrigger variant="badge" tone={DISCOVERY_STATUSES[3].tone} {...triggerProps} />
+  ) : (
+    <SelectTrigger
+      variant={column === "ghost" ? "ghost" : "default"}
+      size={column === "sm" ? "sm" : "default"}
+      {...triggerProps}
+    />
+  );
   return (
     <div className="flex flex-col gap-1.5">
-      <Select
-        defaultValue={column === "placeholder" ? undefined : isBadge ? "done" : "high"}
-        disabled={props.disabled}
-      >
-        {isBadge ? (
-          <SelectTrigger variant="badge" tone={DISCOVERY_STATUSES[3].tone} {...triggerProps} />
-        ) : (
-          <SelectTrigger
-            variant={variant}
-            size={column === "sm" ? "sm" : "default"}
-            {...triggerProps}
-          />
-        )}
-        <SelectContent>
-          {isBadge ? (
-            DISCOVERY_STATUSES.map((status) => (
-              <SelectItem key={status.value} value={status.value}>
-                {status.label}
-              </SelectItem>
-            ))
-          ) : (
-            <PriorityItems />
-          )}
-        </SelectContent>
+      <Select defaultValue={defaultValue(column)} disabled={props.disabled}>
+        {trigger}
+        <SelectContent>{isBadge ? <StatusItems /> : <PriorityItems />}</SelectContent>
       </Select>
       {state === "invalid" && column === "placeholder" && <FieldError>Pick a priority</FieldError>}
     </div>
