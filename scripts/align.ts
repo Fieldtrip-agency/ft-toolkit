@@ -111,29 +111,26 @@ function measure(): Finding[] {
   const style = (element: Element) => getComputedStyle(element);
   const centre = (box: DOMRect) => box.top + box.height / 2;
 
+  const segmentOf = (element: Element) => {
+    const slot = element.getAttribute("data-slot");
+    const sameTag = element.parentElement
+      ? [...element.parentElement.children].filter((child) => child.tagName === element.tagName)
+      : [];
+    const position = sameTag.length > 1 ? `:nth-of-type(${sameTag.indexOf(element) + 1})` : "";
+    return slot ? `[data-slot=${slot}]${position}` : `${element.tagName.toLowerCase()}${position}`;
+  };
+
   const describe = (node: Node): string => {
     const segments: string[] = [];
-    let element = node instanceof Element ? node : node.parentElement;
-    let slots = 0;
     const root = document.getElementById("storybook-root");
-    while (
-      element &&
-      element !== document.body &&
-      element !== root &&
-      segments.length < 4 &&
-      slots < 2
+    let slots = 0;
+    for (
+      let element = node instanceof Element ? node : node.parentElement;
+      element && element !== document.body && element !== root && segments.length < 4 && slots < 2;
+      element = element.parentElement
     ) {
-      const slot = element.getAttribute("data-slot");
-      const parent: Element | null = element.parentElement;
-      const sameTag = parent
-        ? [...parent.children].filter((child) => child.tagName === element?.tagName)
-        : [];
-      const position = sameTag.length > 1 ? `:nth-of-type(${sameTag.indexOf(element) + 1})` : "";
-      segments.unshift(
-        slot ? `[data-slot=${slot}]${position}` : `${element.tagName.toLowerCase()}${position}`,
-      );
-      if (slot) slots += 1;
-      element = parent;
+      segments.unshift(segmentOf(element));
+      if (element.getAttribute("data-slot")) slots += 1;
     }
     const text = (node.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 32);
     return `${segments.join(" > ")}${text ? ` "${text}"` : ""}`;
@@ -293,25 +290,32 @@ function measure(): Finding[] {
 
   // Children as the layout sees them: a run of adjacent text nodes is one anonymous item ("+" and "2"
   // from `+{count}`), and display: contents children lend their own children.
+  const isLaidOut = (node: ChildNode): node is Element | Text =>
+    node instanceof Text || (node instanceof Element && isRendered(node) && !isOutOfFlow(node));
+  const isContents = (node: ChildNode): node is Element =>
+    node instanceof Element && style(node).display === "contents";
+  // Adds the node's part, or extends the text part before it; returns whether it ended on text.
+  const addPart = (parts: Part[], node: Element | Text, afterText: boolean): boolean => {
+    const box = inkBox(node);
+    if (!box) return false;
+    const last = parts.at(-1);
+    if (node instanceof Text && afterText && last) {
+      last.box = union([last.box, box]) as DOMRect;
+      return true;
+    }
+    parts.push({ node, kind: kindOf(node), box });
+    return node instanceof Text;
+  };
   const partsOf = (container: Element): Part[] => {
     const parts: Part[] = [];
-    let previousText = false;
+    let afterText = false;
     for (const node of container.childNodes) {
-      if (node instanceof Element && style(node).display === "contents") {
+      if (isContents(node)) {
         parts.push(...partsOf(node));
-        previousText = false;
-        continue;
+        afterText = false;
+      } else if (isLaidOut(node)) {
+        afterText = addPart(parts, node, afterText);
       }
-      if (node instanceof Element && (!isRendered(node) || isOutOfFlow(node))) continue;
-      if (!(node instanceof Element || node instanceof Text)) continue;
-      const box = inkBox(node);
-      const last = parts.at(-1);
-      if (node instanceof Text && previousText && last && box) {
-        last.box = union([last.box, box]) as DOMRect;
-        continue;
-      }
-      previousText = node instanceof Text && box !== null;
-      if (box) parts.push({ node, kind: kindOf(node), box });
     }
     return parts;
   };
@@ -348,14 +352,13 @@ function measure(): Finding[] {
     return flexRow || computed.display.endsWith("grid");
   });
 
-  for (const container of rowContainers) {
-    const parts = partsOf(container);
+  const centreFindings = (parts: Part[]): Finding[] => {
     const texts = parts.filter((part) => part.kind === "text");
     const inline = parts.filter(
       (part) =>
         ["graphic", "shape"].includes(part.kind) && part.box.height <= INLINE_GRAPHIC_MAX_HEIGHT,
     );
-    for (const graphic of inline) {
+    return inline.flatMap((graphic): Finding[] => {
       const beside = texts.filter((text) => sameRow(graphic.box, text.box));
       const nearest = Math.min(...beside.map((text) => horizontalDistance(graphic.box, text.box)));
       // Texts at the same distance are one column (a grid's title over its description): a stack.
@@ -363,7 +366,7 @@ function measure(): Finding[] {
         (text) => horizontalDistance(graphic.box, text.box) <= nearest + TOLERANCE,
       );
       const neighbour = column[0];
-      if (!neighbour) continue;
+      if (!neighbour) return [];
       const anchors =
         column.length > 1
           ? [
@@ -374,34 +377,45 @@ function measure(): Finding[] {
       const offset = anchors
         .map((anchor) => centre(graphic.box) - anchor)
         .reduce((best, value) => (Math.abs(value) < Math.abs(best) ? value : best));
-      if (Math.abs(offset) > TOLERANCE) {
-        findings.push({
+      if (Math.abs(offset) <= TOLERANCE) return [];
+      return [
+        {
           rule: "centre",
           selector: describe(graphic.node),
           detail: `${round(offset)}px ${offset > 0 ? "below" : "above"} the centre of ${describe(neighbour.node)}`,
-        });
-      }
-    }
+        },
+      ];
+    });
+  };
 
+  const touchFindings = (container: Element, parts: Part[]): Finding[] => {
     // Table cells keep their own padding; overlapping avatars are a stack on purpose.
-    if (style(container).display === "table-row" || container.matches(OVERLAPPING)) continue;
+    if (style(container).display === "table-row" || container.matches(OVERLAPPING)) return [];
     const ordered = parts
       .filter((part) => part.kind !== "field" && part.kind !== "shape")
       .sort((a, b) => a.box.left - b.box.left);
-    for (const [index, part] of ordered.entries()) {
+    return ordered.flatMap((part, index): Finding[] => {
       const next = ordered[index + 1];
-      if (!next || !sameRow(part.box, next.box)) continue;
-      if (part.kind === "control" && next.kind === "control") continue;
+      if (!next || !sameRow(part.box, next.box)) return [];
+      if (part.kind === "control" && next.kind === "control") return [];
       const space = next.box.left - part.box.right;
-      if (space < MIN_SPACE) {
-        findings.push({
+      if (space >= MIN_SPACE) return [];
+      return [
+        {
           rule: "touch",
           selector: describe(part.node),
           detail: `${round(space)}px from ${describe(next.node)}`,
-        });
-      }
-    }
-  }
+        },
+      ];
+    });
+  };
+
+  findings.push(
+    ...rowContainers.flatMap((container) => {
+      const parts = partsOf(container);
+      return [...centreFindings(parts), ...touchFindings(container, parts)];
+    }),
+  );
 
   const gapContainers = [...document.body.querySelectorAll("*")].filter((element) => {
     if (!isRendered(element)) return false;
@@ -416,70 +430,83 @@ function measure(): Finding[] {
   const signature = (element: Element) =>
     element.getAttribute("data-slot") ?? `${element.tagName}.${element.className}`;
 
-  for (const container of gapContainers) {
-    const children = [...container.children].filter(
-      (child) => isRendered(child) && !isOutOfFlow(child),
-    );
+  const mostRepeated = (children: Element[]): [string, number] => {
     const counts = new Map<string, number>();
-    for (const child of children) {
-      if (!child.matches(SEPARATOR))
-        counts.set(signature(child), (counts.get(signature(child)) ?? 0) + 1);
+    for (const child of children.filter((child) => !child.matches(SEPARATOR))) {
+      counts.set(signature(child), (counts.get(signature(child)) ?? 0) + 1);
     }
-    const [repeated, count] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
-    if (count < 3) continue;
+    return [...counts].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
+  };
 
-    // Runs of the repeated sibling, separators allowed between; anything else starts a new run.
+  // Runs of the repeated sibling, separators allowed between; anything else starts a new run.
+  const runsOf = (children: Element[], repeated: string) => {
     const runs: Element[][] = [[]];
     for (const child of children) {
       if (signature(child) === repeated) (runs.at(-1) as Element[]).push(child);
       else if (!child.matches(SEPARATOR)) runs.push([]);
     }
+    return runs;
+  };
 
-    const rowGaps: number[] = [];
-    const columnGaps: number[] = [];
+  // One line holds boxes that overlap vertically: a shorter item centred on the line (an ellipsis
+  // between page numbers) has its own top.
+  const linesOf = (boxes: DOMRect[]) => {
+    const lines: DOMRect[][] = [];
+    for (const box of boxes) {
+      const line = lines.find((candidate) =>
+        candidate.some(
+          (other) => Math.min(other.bottom, box.bottom) - Math.max(other.top, box.top) > 0,
+        ),
+      );
+      if (line) line.push(box);
+      else lines.push([box]);
+    }
+    return lines;
+  };
+
+  const gapsOf = (runs: Element[][]) => {
+    const gaps = { row: [] as number[], column: [] as number[] };
     for (const run of runs) {
-      const boxes = run.map((child) => child.getBoundingClientRect());
-      const lines: DOMRect[][] = [];
-      for (const box of boxes) {
-        // One line holds boxes that overlap vertically: a shorter item centred on the line (an
-        // ellipsis between page numbers) has its own top.
-        const line = lines.find((candidate) =>
-          candidate.some(
-            (other) => Math.min(other.bottom, box.bottom) - Math.max(other.top, box.top) > 0,
-          ),
-        );
-        if (line) line.push(box);
-        else lines.push([box]);
-      }
+      const lines = linesOf(run.map((child) => child.getBoundingClientRect()));
       for (const [index, line] of lines.entries()) {
         const sorted = [...line].sort((a, b) => a.left - b.left);
         sorted.slice(1).forEach((box, position) => {
-          columnGaps.push(box.left - (sorted[position] as DOMRect).right);
+          gaps.column.push(box.left - (sorted[position] as DOMRect).right);
         });
         const next = lines[index + 1];
         if (next) {
-          rowGaps.push(
+          gaps.row.push(
             Math.min(...next.map((box) => box.top)) - Math.max(...line.map((box) => box.bottom)),
           );
         }
       }
     }
+    return gaps;
+  };
 
-    for (const [axis, gaps] of [
-      ["row", rowGaps],
-      ["column", columnGaps],
-    ] as const) {
-      if (gaps.length < 2) continue;
-      const median = [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length / 2)] as number;
-      if (gaps.some((gap) => Math.abs(gap - median) > TOLERANCE)) {
-        findings.push({
+  const gapFindings = (container: Element): Finding[] => {
+    const children = [...container.children].filter(
+      (child) => isRendered(child) && !isOutOfFlow(child),
+    );
+    const [repeated, count] = mostRepeated(children);
+    if (count < 3) return [];
+    const gaps = gapsOf(runsOf(children, repeated));
+    return (["row", "column"] as const).flatMap((axis): Finding[] => {
+      const values = gaps[axis];
+      if (values.length < 2) return [];
+      const median = [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] as number;
+      if (!values.some((gap) => Math.abs(gap - median) > TOLERANCE)) return [];
+      return [
+        {
           rule: "gap",
           selector: describe(container).replace(/ ".*$/, ""),
-          detail: `${axis} gaps between ${repeated.split(".")[0]} differ: ${gaps.map(round).join(", ")}`,
-        });
-      }
-    }
-  }
+          detail: `${axis} gaps between ${repeated.split(".")[0]} differ: ${values.map(round).join(", ")}`,
+        },
+      ];
+    });
+  };
+
+  findings.push(...gapContainers.flatMap(gapFindings));
 
   const isFrame = (element: Element) => {
     if (GRAPHIC_TAGS.has(element.tagName.toLowerCase()) || !isRendered(element)) return false;
@@ -508,23 +535,25 @@ function measure(): Finding[] {
 
   // The glyphs, shapes, controls and nested frames inside a frame, stopping at nested frames. A
   // borderless field (in an InputGroup) counts from where its text starts.
+  const elementLeaves = (node: Element): Leaf[] => {
+    if (!isRendered(node) || isOutOfFlow(node)) return [];
+    if (node.matches(FIELD) && !hasPaint(node))
+      return [{ box: contentBox(node), endAligned: true }];
+    if (node.matches(CONTROL)) return [{ box: controlBox(node), endAligned: true }];
+    if (isGraphic(node) || isFrame(node) || hasPaint(node)) {
+      return [{ box: node.getBoundingClientRect(), endAligned: true }];
+    }
+    return leavesOf(node);
+  };
+  const textLeaves = (node: Text): Leaf[] => {
+    const align = node.parentElement ? style(node.parentElement).textAlign : "left";
+    const endAligned = ["right", "end", "center"].includes(align);
+    return textRects(node).map((box) => ({ box, endAligned }));
+  };
   const leavesOf = (frame: Element): Leaf[] =>
     [...frame.childNodes].flatMap((node): Leaf[] => {
-      if (node instanceof Text) {
-        const align = node.parentElement ? style(node.parentElement).textAlign : "left";
-        return textRects(node).map((box) => ({
-          box,
-          endAligned: ["right", "end", "center"].includes(align),
-        }));
-      }
-      if (!(node instanceof Element) || !isRendered(node) || isOutOfFlow(node)) return [];
-      if (node.matches(FIELD) && !hasPaint(node))
-        return [{ box: contentBox(node), endAligned: true }];
-      if (node.matches(CONTROL)) return [{ box: controlBox(node), endAligned: true }];
-      if (isGraphic(node) || isFrame(node) || hasPaint(node)) {
-        return [{ box: node.getBoundingClientRect(), endAligned: true }];
-      }
-      return leavesOf(node);
+      if (node instanceof Text) return textLeaves(node);
+      return node instanceof Element ? elementLeaves(node) : [];
     });
 
   // Containers only: a control or pill takes less padding on its icon side on purpose (optical
@@ -537,24 +566,26 @@ function measure(): Finding[] {
       element.getBoundingClientRect().height > CONTAINER_MIN_HEIGHT,
   );
 
-  for (const frame of frames) {
-    if (style(frame).overflowX !== "visible" && frame.scrollWidth > frame.clientWidth) continue;
+  const insetFinding = (frame: Element): Finding[] => {
+    if (style(frame).overflowX !== "visible" && frame.scrollWidth > frame.clientWidth) return [];
     const inner = innerBox(frame);
     const leaves = leavesOf(frame);
     const ends = leaves.filter((leaf) => leaf.endAligned);
-    if (ends.length === 0) continue;
+    if (ends.length === 0) return [];
     const left = Math.min(...leaves.map((leaf) => leaf.box.left)) - inner.left;
     const right = inner.right - Math.max(...ends.map((leaf) => leaf.box.right));
     // A right inset well past twice the left one is content that stops short, not an edge.
-    if (left < 0 || right < 0 || right > 2 * left + TOLERANCE) continue;
-    if (Math.abs(left - right) > TOLERANCE) {
-      findings.push({
+    if (left < 0 || right < 0 || right > 2 * left + TOLERANCE) return [];
+    if (Math.abs(left - right) <= TOLERANCE) return [];
+    return [
+      {
         rule: "inset",
         selector: describe(frame),
         detail: `content starts ${round(left)}px from the left edge, ends ${round(right)}px from the right`,
-      });
-    }
-  }
+      },
+    ];
+  };
+  findings.push(...frames.flatMap(insetFinding));
 
   const clippedWithin = (element: Element, frame: Element) => {
     for (let box = element.parentElement; box && box !== frame; box = box.parentElement) {
@@ -570,106 +601,146 @@ function measure(): Finding[] {
     { radius: "borderBottomLeftRadius", x: "left", y: "bottom", sx: 1, sy: -1 },
     { radius: "borderBottomRightRadius", x: "right", y: "bottom", sx: -1, sy: -1 },
   ] as const;
-  for (const frame of document.body.querySelectorAll("*")) {
-    if (!isFrame(frame)) continue;
+  const isTintRow = (row: Element, frame: Element) => {
+    if (!isRendered(row) || isGraphic(row) || row.matches(`${CONTROL}, ${FIELD}`)) return false;
+    if (clippedWithin(row, frame)) return false;
+    const background = style(row).backgroundColor;
+    return !(background === "transparent" || background.endsWith(", 0)"));
+  };
+  // A 9999px pill radius renders as half the shorter side.
+  const usedRadius = (value: string, box: DOMRect) =>
+    Math.min(Number.parseFloat(value), box.width / 2, box.height / 2);
+  // Each tint corner, pulled in along the diagonal by its own rounding, must stay inside the
+  // frame's inner arc.
+  const pastCorner = (frame: Element, row: Element, box: DOMRect) => {
     const computed = style(frame);
-    if (computed.overflowX !== "visible" || computed.overflowY !== "visible") continue;
     const inner = innerBox(frame);
     const border = Number.parseFloat(computed.borderLeftWidth);
-    for (const row of frame.querySelectorAll("*")) {
-      if (!isRendered(row) || isGraphic(row) || row.matches(`${CONTROL}, ${FIELD}`)) continue;
-      if (clippedWithin(row, frame)) continue;
-      const background = style(row).backgroundColor;
-      if (background === "transparent" || background.endsWith(", 0)")) continue;
-      const box = row.getBoundingClientRect();
-      if (box.width < inner.width / 2) continue;
-      const outside = Math.max(
-        inner.left - box.left,
-        box.right - inner.right,
-        inner.top - box.top,
-        box.bottom - inner.bottom,
-      );
-      // Each tint corner, pulled in along the diagonal by its own rounding, must stay inside the
-      // frame's inner arc.
-      const pastCorner = Math.max(
-        0,
-        ...CORNERS.map((corner) => {
-          // A 9999px pill radius renders as half the shorter side.
-          const used = (value: string, box: DOMRect) =>
-            Math.min(Number.parseFloat(value), box.width / 2, box.height / 2);
-          const frameRadius = Math.max(used(computed[corner.radius], inner) - border, 0);
-          const rowInset = used(style(row)[corner.radius], box) * (1 - Math.SQRT1_2);
-          const dx =
-            corner.sx *
-            (box[corner.x] + corner.sx * rowInset - (inner[corner.x] + corner.sx * frameRadius));
-          const dy =
-            corner.sy *
-            (box[corner.y] + corner.sy * rowInset - (inner[corner.y] + corner.sy * frameRadius));
-          return dx < 0 && dy < 0 ? Math.hypot(dx, dy) - frameRadius : 0;
-        }),
-      );
-      if (outside > TOLERANCE || pastCorner > TOLERANCE) {
-        findings.push({
-          rule: "tint",
-          selector: describe(row).replace(/ ".*$/, ""),
-          detail:
-            outside > TOLERANCE
-              ? `tint crosses ${describe(frame).replace(/ ".*$/, "")} by ${round(outside)}px`
-              : `tint corner pokes ${round(pastCorner)}px past the rounded corner of ${describe(frame).replace(/ ".*$/, "")}`,
-        });
-      }
-    }
-  }
+    return Math.max(
+      0,
+      ...CORNERS.map((corner) => {
+        const frameRadius = Math.max(usedRadius(computed[corner.radius], inner) - border, 0);
+        const rowInset = usedRadius(style(row)[corner.radius], box) * (1 - Math.SQRT1_2);
+        const dx =
+          corner.sx *
+          (box[corner.x] + corner.sx * rowInset - (inner[corner.x] + corner.sx * frameRadius));
+        const dy =
+          corner.sy *
+          (box[corner.y] + corner.sy * rowInset - (inner[corner.y] + corner.sy * frameRadius));
+        return dx < 0 && dy < 0 ? Math.hypot(dx, dy) - frameRadius : 0;
+      }),
+    );
+  };
+  const tintFinding = (frame: Element, row: Element): Finding[] => {
+    const inner = innerBox(frame);
+    const box = row.getBoundingClientRect();
+    if (box.width < inner.width / 2) return [];
+    const outside = Math.max(
+      inner.left - box.left,
+      box.right - inner.right,
+      inner.top - box.top,
+      box.bottom - inner.bottom,
+    );
+    const corner = pastCorner(frame, row, box);
+    if (outside <= TOLERANCE && corner <= TOLERANCE) return [];
+    const frameName = describe(frame).replace(/ ".*$/, "");
+    return [
+      {
+        rule: "tint",
+        selector: describe(row).replace(/ ".*$/, ""),
+        detail:
+          outside > TOLERANCE
+            ? `tint crosses ${frameName} by ${round(outside)}px`
+            : `tint corner pokes ${round(corner)}px past the rounded corner of ${frameName}`,
+      },
+    ];
+  };
+  const tintFrames = [...document.body.querySelectorAll("*")].filter(
+    (frame) =>
+      isFrame(frame) &&
+      style(frame).overflowX === "visible" &&
+      style(frame).overflowY === "visible",
+  );
+  findings.push(
+    ...tintFrames.flatMap((frame) =>
+      [...frame.querySelectorAll("*")]
+        .filter((row) => isTintRow(row, frame))
+        .flatMap((row) => tintFinding(frame, row)),
+    ),
+  );
 
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const clipped = new Set<Element>();
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (!(node instanceof Text)) continue;
-    const rects = textRects(node);
-    const owner = node.parentElement;
-    if (rects.length === 0 || !owner || clipped.has(owner)) continue;
+  const cuts = (overflow: string) => ["hidden", "clip"].includes(overflow);
+  const scrolls = (computed: CSSStyleDeclaration) =>
+    ["auto", "scroll"].includes(computed.overflowX) ||
+    ["auto", "scroll"].includes(computed.overflowY);
+  const overlaps = (a: DOMRect, b: DOMRect) =>
+    a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
+  const cutOf = (computed: CSSStyleDeclaration, clip: DOMRect, text: DOMRect) => ({
+    x:
+      cuts(computed.overflowX) && computed.textOverflow !== "ellipsis"
+        ? Math.max(clip.left - text.left, text.right - clip.right)
+        : 0,
+    y:
+      cuts(computed.overflowY) && computed.webkitLineClamp === "none"
+        ? Math.max(clip.top - text.top, text.bottom - clip.bottom)
+        : 0,
+  });
+  // What an ellipsis or a line clamp shortened ends at this box for the boxes further out.
+  const shortened = (computed: CSSStyleDeclaration, clip: DOMRect, text: DOMRect) => {
+    const ellipsis = computed.textOverflow === "ellipsis";
+    const clamped = computed.webkitLineClamp !== "none";
+    const left = ellipsis ? Math.max(text.left, clip.left) : text.left;
+    const right = ellipsis ? Math.min(text.right, clip.right) : text.right;
+    const top = clamped ? Math.max(text.top, clip.top) : text.top;
+    const bottom = clamped ? Math.min(text.bottom, clip.bottom) : text.bottom;
+    return new DOMRect(left, top, right - left, bottom - top);
+  };
+  type ClipStep = { done: true; finding: Finding | null } | { done: false; text: DOMRect };
+  const clipAt = (owner: Element, box: Element, text: DOMRect): ClipStep => {
+    const computed = style(box);
+    if (scrolls(computed)) return { done: true, finding: null };
+    if (!cuts(computed.overflowX) && !cuts(computed.overflowY)) return { done: false, text };
+    const clip = innerBox(box);
+    // Wholly outside is hidden on purpose (a closed collapsible, an off-screen slide).
+    if (!overlaps(text, clip)) return { done: true, finding: null };
+    const cut = cutOf(computed, clip, text);
+    if (cut.x <= TOLERANCE && cut.y <= TOLERANCE) {
+      return { done: false, text: shortened(computed, clip, text) };
+    }
+    const finding: Finding = {
+      rule: "clip",
+      selector: describe(owner),
+      detail: `text cut ${round(Math.max(cut.x, cut.y))}px ${cut.x >= cut.y ? "horizontally" : "vertically"} by ${describe(box).replace(/ ".*$/, "")}`,
+    };
+    return { done: true, finding };
+  };
+  const clipFinding = (owner: Element, rects: DOMRect[]): Finding | null => {
     let text = union(rects) as DOMRect;
     for (let box: Element | null = owner; box && box !== document.body; box = box.parentElement) {
-      const computed = style(box);
-      const scrolls = ["auto", "scroll"];
-      if (scrolls.includes(computed.overflowX) || scrolls.includes(computed.overflowY)) break;
-      const cuts = (axis: string) => ["hidden", "clip"].includes(axis);
-      if (!cuts(computed.overflowX) && !cuts(computed.overflowY)) continue;
-      const clip = innerBox(box);
-      const overlaps =
-        text.right > clip.left &&
-        text.left < clip.right &&
-        text.bottom > clip.top &&
-        text.top < clip.bottom;
-      // Wholly outside is hidden on purpose (a closed collapsible, an off-screen slide).
-      if (!overlaps) break;
-      const ellipsis = computed.textOverflow === "ellipsis";
-      const clamped = computed.webkitLineClamp !== "none";
-      const cutX =
-        cuts(computed.overflowX) && !ellipsis
-          ? Math.max(clip.left - text.left, text.right - clip.right)
-          : 0;
-      const cutY =
-        cuts(computed.overflowY) && !clamped
-          ? Math.max(clip.top - text.top, text.bottom - clip.bottom)
-          : 0;
-      if (cutX > TOLERANCE || cutY > TOLERANCE) {
-        clipped.add(owner);
-        findings.push({
-          rule: "clip",
-          selector: describe(owner),
-          detail: `text cut ${round(Math.max(cutX, cutY))}px ${cutX >= cutY ? "horizontally" : "vertically"} by ${describe(box).replace(/ ".*$/, "")}`,
-        });
-        break;
-      }
-      // What an ellipsis or a line clamp shortened ends at this box for the boxes further out.
-      const left = ellipsis ? Math.max(text.left, clip.left) : text.left;
-      const right = ellipsis ? Math.min(text.right, clip.right) : text.right;
-      const top = clamped ? Math.max(text.top, clip.top) : text.top;
-      const bottom = clamped ? Math.min(text.bottom, clip.bottom) : text.bottom;
-      text = new DOMRect(left, top, right - left, bottom - top);
+      const step = clipAt(owner, box, text);
+      if (step.done) return step.finding;
+      text = step.text;
     }
-  }
+    return null;
+  };
+
+  const clipFindings = (): Finding[] => {
+    const found: Finding[] = [];
+    const clipped = new Set<Element>();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const owner = node.parentElement;
+      const rects = node instanceof Text ? textRects(node) : [];
+      if (rects.length === 0 || !owner || clipped.has(owner)) continue;
+      const finding = clipFinding(owner, rects);
+      if (finding) {
+        clipped.add(owner);
+        found.push(finding);
+      }
+    }
+    return found;
+  };
+  findings.push(...clipFindings());
 
   const unique = new Map(
     findings.map((finding) => [`${finding.rule}|${finding.selector}|${finding.detail}`, finding]),

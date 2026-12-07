@@ -156,6 +156,15 @@ UI is in exactly one of three layers:
 - Comments carry only what code cannot. A deliberate shortcut is marked `// shortcut: <ceiling>; <upgrade path>`.
 - Claude Code reads `AGENTS.md` only when the app has no `CLAUDE.md`; if one exists it must contain an `@AGENTS.md` line (`ft check` fails otherwise).
 
+### Before you finish
+
+- Run the `deslop` skill on your diff and fix what it finds.
+- For a change that adds a module, a feature or more than a few hundred lines, also review the
+  diff with the `thermo-nuclear-code-quality-review` skill and fix its blockers. Use the
+  `codebase-design` vocabulary (module, interface, depth, seam) when you restructure.
+- `bun run lint`, `bun run typecheck`, `bun run lint:arch`, `bun run test` and `bun run ft:check`
+  pass: lint errors are fixed, never silenced with an ignore comment.
+
 ### Tests and CI
 
 - Vitest colocated `*.test.ts` for every `server/` command, policy and `lib/` function;

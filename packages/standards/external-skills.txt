@@ -2,10 +2,11 @@
 # of each from GitHub into the project's .agents/skills/, linked into
 # .claude/skills/ for Claude Code (never committed).
 #
-# Only pattern references, checklists and the one shared design skill
-# (impeccable) belong here. Other taste, workflow and code-style skills
-# (frontend-design, taste-skill, emil-design-eng, code-simplifier, grill-me, ...)
-# are each developer's choice: install them in your own ~/.claude/skills.
+# Prefer a skill maintained by its authors over writing our own. What belongs
+# here: pattern references, checklists, the one shared design skill
+# (impeccable) and the code-quality skills every agent must apply. Taste and
+# personal workflow skills (frontend-design, taste-skill, emil-design-eng,
+# grill-me, ...) are each developer's choice: install them in ~/.claude/skills.
 #
 # <owner/repo>  <folder in the repo>  [installed name]
 #   folder/*    every skill folder inside folder
@@ -18,6 +19,12 @@ ibelick/ui-skills                      skills/fixing-metadata
 
 # Design quality: critique, audit and polish on top of @fieldtripagency/ui (owner, 2026-11-22)
 pbakaus/impeccable                     .agents/skills/impeccable
+
+# Code quality (owner, 2026-12-05): improve-codebase-architecture loads codebase-design
+mattpocock/skills                      skills/engineering/codebase-design
+mattpocock/skills                      skills/engineering/improve-codebase-architecture
+cursor/plugins                         cursor-team-kit/skills/deslop
+cursor/plugins                         cursor-team-kit/skills/thermo-nuclear-code-quality-review
 
 # Stack patterns
 PatternsDev/skills                     react/*

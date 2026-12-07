@@ -7,7 +7,6 @@ export const WIDTHS = [375, 768, 1280] as const;
 
 // Serialized into the page by page.evaluate, so it must not reference anything outside itself.
 export function inspectLayout(): Finding[] {
-  const findings: Finding[] = [];
   const label = (element: Element) => {
     const slot = element.getAttribute("data-slot");
     const text = (element.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
@@ -18,81 +17,93 @@ export function inspectLayout(): Finding[] {
     return box.width > 1 && box.height > 1 && getComputedStyle(element).visibility !== "hidden";
   };
 
-  const root = document.documentElement;
-  if (root.scrollWidth > window.innerWidth + 1) {
-    findings.push({ check: "page-overflow", detail: `page is ${root.scrollWidth}px wide` });
-  }
+  const pageOverflow = (): Finding[] => {
+    const root = document.documentElement;
+    return root.scrollWidth > window.innerWidth + 1
+      ? [{ check: "page-overflow", detail: `page is ${root.scrollWidth}px wide` }]
+      : [];
+  };
 
-  const elements = [...document.body.querySelectorAll("*")].filter(isVisible);
-
-  for (const element of elements) {
+  const isClipped = (element: Element) => {
     const style = getComputedStyle(element);
     const clips = ["hidden", "clip"].includes(style.overflowX);
     const truncatesOnPurpose =
       style.textOverflow === "ellipsis" || element.closest("[data-slot^='carousel']");
-    if (
+    return (
       clips &&
       !truncatesOnPurpose &&
       element.scrollWidth > element.clientWidth + 1 &&
-      (element.textContent ?? "").trim()
-    ) {
-      findings.push({ check: "clipped-content", detail: label(element) });
-    }
-  }
+      Boolean((element.textContent ?? "").trim())
+    );
+  };
 
   // WCAG 2.5.8: targets at least 24px, unless a label extends them or they are links in text.
-  const interactive = elements.filter((element) =>
-    element.matches(
-      "button, a[href], input:not([type=hidden]), select, textarea, [role=button], [role=checkbox], [role=switch], [role=tab], [role=menuitem]",
-    ),
-  );
-  for (const element of interactive) {
+  const smallTarget = (element: Element): Finding[] => {
     const box = element.getBoundingClientRect();
     const labelled =
       element.closest("label") ||
       (element.id && document.querySelector(`label[for="${element.id}"]`));
     const inlineLink = element.matches("a") && element.closest("p, li");
-    if ((box.width < 24 || box.height < 24) && !labelled && !inlineLink) {
-      findings.push({
+    if ((box.width >= 24 && box.height >= 24) || labelled || inlineLink) return [];
+    return [
+      {
         check: "small-target",
         detail: `${label(element)} ${Math.round(box.width)}x${Math.round(box.height)}`,
-      });
-    }
-  }
+      },
+    ];
+  };
 
   // Siblings that are the same component in the same variant should share their padding.
   const paddingOf = (element: Element) => {
     const style = getComputedStyle(element);
     return `${style.paddingTop} ${style.paddingRight} ${style.paddingBottom} ${style.paddingLeft}`;
   };
-  const firstOfKind = new Map<string, Map<Element, Element>>();
-  for (const element of elements) {
+  const kindOf = (element: Element) => {
     const slot = element.getAttribute("data-slot");
-    const parent = element.parentElement;
-    if (!slot || !parent || /table|cell|head/.test(slot)) continue;
-    const kind = [
-      slot,
-      element.getAttribute("data-variant"),
-      element.getAttribute("data-size"),
-    ].join("|");
-    const byParent = firstOfKind.get(kind) ?? new Map<Element, Element>();
-    firstOfKind.set(kind, byParent);
-    const seen = byParent.get(parent);
-    if (!seen) {
-      byParent.set(parent, element);
-      continue;
-    }
-    const padding = paddingOf(element);
-    const seenPadding = paddingOf(seen);
-    if (padding !== seenPadding) {
-      findings.push({
-        check: "inconsistent-padding",
-        detail: `${label(seen)} ${seenPadding} vs ${label(element)} ${padding}`,
-      });
-    }
-  }
+    if (!slot || !element.parentElement || /table|cell|head/.test(slot)) return null;
+    return [slot, element.getAttribute("data-variant"), element.getAttribute("data-size")].join(
+      "|",
+    );
+  };
+  const inconsistentPadding = (elements: Element[]): Finding[] => {
+    const firstOfKind = new Map<string, Map<Element | null, Element>>();
+    return elements.flatMap((element): Finding[] => {
+      const kind = kindOf(element);
+      if (!kind) return [];
+      const byParent = firstOfKind.get(kind) ?? new Map<Element | null, Element>();
+      firstOfKind.set(kind, byParent);
+      const seen = byParent.get(element.parentElement);
+      if (!seen) {
+        byParent.set(element.parentElement, element);
+        return [];
+      }
+      const padding = paddingOf(element);
+      const seenPadding = paddingOf(seen);
+      return padding === seenPadding
+        ? []
+        : [
+            {
+              check: "inconsistent-padding",
+              detail: `${label(seen)} ${seenPadding} vs ${label(element)} ${padding}`,
+            },
+          ];
+    });
+  };
 
-  return findings;
+  const elements = [...document.body.querySelectorAll("*")].filter(isVisible);
+  const interactive = elements.filter((element) =>
+    element.matches(
+      "button, a[href], input:not([type=hidden]), select, textarea, [role=button], [role=checkbox], [role=switch], [role=tab], [role=menuitem]",
+    ),
+  );
+  return [
+    ...pageOverflow(),
+    ...elements
+      .filter(isClipped)
+      .map((element) => ({ check: "clipped-content", detail: label(element) })),
+    ...interactive.flatMap(smallTarget),
+    ...inconsistentPadding(elements),
+  ];
 }
 
 export async function inspectPage(page: Page): Promise<Finding[]> {

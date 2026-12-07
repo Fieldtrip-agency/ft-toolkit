@@ -17,13 +17,29 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "complexity": {
+        "noExcessiveCognitiveComplexity": "error"
+      },
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error",
+        "useAwaitThenable": "error",
+        "useExhaustiveSwitchCases": "error"
+      },
       "suspicious": {
         "noConsole": {
           "level": "error",
           "options": { "allow": ["error", "warn", "info", "debug"] }
-        }
+        },
+        "noExplicitAny": "error"
       },
       "style": {
+        "noExcessiveLinesPerFile": {
+          "level": "error",
+          "options": { "maxLines": 1000, "skipBlankLines": true }
+        },
+        "noNonNullAssertion": "error",
+        "useImportType": "error",
         "noProcessEnv": "error",
         "useFilenamingConvention": {
           "level": "error",
