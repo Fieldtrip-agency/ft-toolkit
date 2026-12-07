@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.0](https://github.com/Fieldtrip-agency/ft-toolkit/compare/standards-v0.21.1...standards-v0.22.0) (2026-12-07)
+
+
+### Features
+
+* **standards:** let ft check --baseline allow today's ui-rule hits ([#115](https://github.com/Fieldtrip-agency/ft-toolkit/issues/115)) ([2e56041](https://github.com/Fieldtrip-agency/ft-toolkit/commit/2e56041d40b199e76f684f30df7e09a81e856529))
+
 ## [0.21.1](https://github.com/Fieldtrip-agency/ft-toolkit/compare/standards-v0.21.0...standards-v0.21.1) (2026-12-03)
 
 

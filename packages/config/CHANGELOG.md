@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.0](https://github.com/Fieldtrip-agency/ft-toolkit/compare/config-v0.21.1...config-v0.22.0) (2026-12-07)
+
+
+### Miscellaneous Chores
+
+* **config:** Synchronize fieldtrip versions
+
 ## [0.21.1](https://github.com/Fieldtrip-agency/ft-toolkit/compare/config-v0.21.0...config-v0.21.1) (2026-12-03)
 
 
