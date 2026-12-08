@@ -192,7 +192,7 @@ export const WarningTone: Story = {
           disabled={state === "disabled"}
           className={
             state === "hover"
-              ? "bg-warning/20"
+              ? "bg-tone-tint-hover"
               : state === "focus-visible"
                 ? SIMULATED_STATE_CLASS.focus
                 : undefined

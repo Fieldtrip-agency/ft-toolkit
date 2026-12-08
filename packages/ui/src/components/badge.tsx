@@ -4,6 +4,7 @@ import { Slot } from "radix-ui";
 
 import { controlHeightClassName } from "../internal/control-styles";
 import {
+  sharedTintCapClassName,
   toneColorClassName,
   toneSolidClassName,
   toneTextClassName,
@@ -52,8 +53,10 @@ const badgeVariants = cva(
     },
     compoundVariants: [
       { variant: TONE_VARIANTS, solid: false, class: TONED },
+      // A yellow solid dark enough for white text drifts 12.5° off its hue, so warning keeps its tint.
+      { variant: "warning", solid: true, class: TONED },
       { variant: "neutral", solid: false, class: NEUTRAL },
-      { variant: [...TONE_VARIANTS, "neutral"], solid: true, class: SOLID },
+      { variant: ["success", "info", "destructive", "neutral"], solid: true, class: SOLID },
     ],
     defaultVariants: {
       variant: "default",
@@ -63,16 +66,19 @@ const badgeVariants = cva(
   },
 );
 
-const NEUTRAL_DOT: Partial<Record<NonNullable<BadgeProps["variant"]>, string>> = {
+const VARIANT_DOT: Partial<Record<NonNullable<BadgeProps["variant"]>, string>> = {
   default: "bg-primary-foreground",
   secondary: "bg-subtle-foreground",
   outline: "bg-subtle-foreground",
+  // The yellow sinks into its own tint (1.01:1 on the hover step) and the solid drifts 12.5° off yellow,
+  // so the dot takes the ink, like its text.
+  warning: "bg-tone-ink",
 };
 
 type BadgeProps = React.ComponentProps<"span"> &
   Omit<VariantProps<typeof badgeVariants>, "solid"> & {
     asChild?: boolean;
-    /** With a status tone or `color`: a filled pill for the one item that stands out, such as the current cycle's "Now". Never with yellow: a yellow solid drifts 12.5° off its hue. */
+    /** With a status tone or `color`: a filled pill for the one item that stands out, such as the current cycle's "Now". Warning has no solid and keeps its tint; never pass a yellow `color` either: a yellow solid drifts 12.5° off its hue. */
     solid?: boolean;
     dot?: boolean;
     /** A CSS colour for an app's own category (`var(--color-turn-people)`): it sets the tint, the text and the dot, in place of the variant's. */
@@ -92,6 +98,7 @@ function Badge({
   ...props
 }: BadgeProps) {
   const Comp = asChild ? Slot.Root : "span";
+  const filled = solid && (Boolean(color) || variant !== "warning");
 
   return (
     <Comp
@@ -99,8 +106,8 @@ function Badge({
       data-variant={variant}
       data-size={size}
       className={cn(
-        badgeVariants({ variant: color ? null : variant, size, solid }),
-        color && (solid ? SOLID : TONED),
+        badgeVariants({ variant: color ? null : variant, size, solid: filled }),
+        color && cn(filled ? SOLID : TONED, sharedTintCapClassName),
         className,
       )}
       style={color ? ({ "--tone": color, ...style } as React.CSSProperties) : style}
@@ -112,7 +119,7 @@ function Badge({
           data-slot="badge-dot"
           className={cn(
             "size-1.5 shrink-0 rounded-full",
-            (!color && NEUTRAL_DOT[variant ?? "default"]) || (solid ? "bg-current" : "bg-(--tone)"),
+            (!color && VARIANT_DOT[variant ?? "default"]) || (filled ? "bg-current" : "bg-(--tone)"),
           )}
         />
       ) : null}

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type CSSProperties, type ReactNode, useState } from "react";
+import { type ReactNode, useState } from "react";
+import { toneColorClassName } from "../src/internal/tone-styles";
+import { cn } from "../src/lib/utils";
 
 type TokenPair = readonly [token: string, textToken?: string];
 
@@ -163,13 +165,14 @@ export const Colors: Story = {
       <Section title="Tones: a toned surface takes its tint, ink and dot from --tone; a tinted tile (surface-tone) takes more colour. Brand is decoration, never a status">
         <div className="flex flex-wrap gap-4">
           {TONES.map((tone) => (
-            <div
-              key={tone}
-              className="flex w-40 flex-col gap-1.5"
-              style={{ "--tone": `var(--color-${tone})` } as CSSProperties}
-            >
+            <div key={tone} className={cn("flex w-40 flex-col gap-1.5", toneColorClassName[tone])}>
               <div className="flex h-16 flex-col justify-end gap-1 rounded-lg bg-tone-tint p-2 text-sm font-medium text-tone-ink">
-                <span className="size-1.5 rounded-full bg-(--tone)" />
+                <span
+                  className={cn(
+                    "size-1.5 rounded-full",
+                    tone === "warning" ? "bg-tone-ink" : "bg-(--tone)",
+                  )}
+                />
                 {tone}
               </div>
               <div className="surface-tone flex min-h-16 flex-col justify-end rounded-2xl p-2">

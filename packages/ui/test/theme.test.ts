@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { toneColorClassName } from "../src/internal/tone-styles";
 
 const THEME = readFileSync(join(import.meta.dirname, "..", "theme.css"), "utf8");
 const component = (name: string) =>
@@ -96,6 +97,10 @@ const fromHex = (hex: string): Rgb =>
   [1, 3, 5].map((start) => decode(Number.parseInt(hex.slice(start, start + 2), 16) / 255)) as Rgb;
 
 const TONES = ["info", "success", "warning", "destructive", "neutral", "brand"] as const;
+const STATUS_TONES = ["info", "success", "warning", "destructive"] as const;
+// No warning solid renders: Badge keeps warning's tint when asked for a solid and paints its dot with the
+// ink (badge-and-icon-button.test.tsx), since a yellow dark enough for white text drifts 12.5° off its hue.
+const TONES_WITHOUT_SOLID: ReadonlySet<string> = new Set(["warning"]);
 const NEUTRAL_SURFACES = [
   "card",
   "background",
@@ -171,6 +176,25 @@ function toneNumbers(): ToneNumbers {
   ) as ToneNumbers;
 }
 
+// A tone's class in tone-styles.ts may set its own --tone-* numbers (warning raises its tint cap), so
+// each tone is checked with the numbers its components render with.
+function toneNumbersOf(tone: string, numbers: ToneNumbers): ToneNumbers {
+  const root = toneNumbersIn(block(":root"));
+  const toneClass = toneColorClassName[tone as keyof typeof toneColorClassName] ?? "";
+  const overrides: Record<string, number | undefined> = Object.fromEntries(
+    [...toneClass.matchAll(/\[--(tone-[a-z-]+):([^\]]+)\]/g)].map(([, token, value = ""]) => [
+      token,
+      value.startsWith("var(--") ? root[value.slice("var(--".length, -1)] : Number(value),
+    ]),
+  );
+  return Object.fromEntries(
+    Object.entries(TONE_TOKENS).map(([key, token]) => [
+      key,
+      overrides[token] ?? numbers[key as keyof ToneNumbers],
+    ]),
+  ) as ToneNumbers;
+}
+
 const groupTintL = () =>
   toneNumbersIn(block("@utility surface-muted"))["tone-tint-l"] ?? Number.NaN;
 
@@ -202,23 +226,29 @@ const hueDrift = (color: Rgb, toneH: number) => hueDistance(hueOf(oklabOf(color)
 
 function expectToneReadable(
   tone: string,
+  tintL: number,
   colors: ReturnType<typeof toneColors>,
   text: { page: Rgb; muted: Rgb },
 ) {
+  const label = `${tone} (tint at ${tintL})`;
   const { toneH, fills, ink, solid } = colors;
   for (const [index, fill] of fills.entries()) {
-    expect(ratio(ink, fill), `${tone} text on fill step ${index}`).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(ink, fill), `${label} text on fill step ${index}`).toBeGreaterThanOrEqual(4.5);
   }
   // Muted text holds on the rest and hover steps only; the pressed step never carries it.
   for (const [index, fill] of fills.slice(0, 2).entries()) {
     expect(
       ratio(text.muted, fill),
-      `muted-foreground on ${tone} fill step ${index}`,
+      `muted-foreground on ${label} fill step ${index}`,
     ).toBeGreaterThanOrEqual(4.5);
   }
-  expect(ratio(text.page, solid), `page colour on a solid ${tone}`).toBeGreaterThanOrEqual(4.5);
-  for (const [part, color] of Object.entries({ tint: fills[0] ?? text.page, ink, solid })) {
-    expect(hueDrift(color, toneH), `${tone} ${part} stays in its tone's hue`).toBeLessThanOrEqual(
+  const hasSolid = !TONES_WITHOUT_SOLID.has(tone);
+  if (hasSolid) {
+    expect(ratio(text.page, solid), `page colour on a solid ${label}`).toBeGreaterThanOrEqual(4.5);
+  }
+  const parts = { tint: fills[0] ?? text.page, ink, ...(hasSolid ? { solid } : {}) };
+  for (const [part, color] of Object.entries(parts)) {
+    expect(hueDrift(color, toneH), `${label} ${part} stays in its tone's hue`).toBeLessThanOrEqual(
       12,
     );
   }
@@ -317,8 +347,9 @@ describe("theme tokens", () => {
     const groupHover = linearRgb(theme.accent);
     for (const tone of TONES) {
       const toneColor = oklchOf(linearRgb(theme[tone]));
-      const [tint] = toneColors(toneColor, numbers, numbers.tintL).fills;
-      const [groupTint] = toneColors(toneColor, numbers, groupTintL()).fills;
+      const ownNumbers = toneNumbersOf(tone, numbers);
+      const [tint] = toneColors(toneColor, ownNumbers, numbers.tintL).fills;
+      const [groupTint] = toneColors(toneColor, ownNumbers, groupTintL()).fills;
       expect(
         ratio(tint ?? rowHover, rowHover),
         `${tone} tint on the row hover`,
@@ -365,9 +396,56 @@ describe("theme tokens", () => {
     for (const tintL of [numbers.tintL, groupTintL()]) {
       for (const tone of TONES) {
         expectToneReadable(
-          `${tone} (tint at ${tintL})`,
-          toneColors(oklchOf(linearRgb(theme[tone])), numbers, tintL),
+          tone,
+          tintL,
+          toneColors(oklchOf(linearRgb(theme[tone])), toneNumbersOf(tone, numbers), tintL),
           text,
+        );
+      }
+    }
+  });
+
+  it("sets each tone's own tint cap, so a tone inside a warning surface keeps the shared one", () => {
+    const numbers = toneNumbers();
+    for (const tone of TONES) {
+      expect(toneColorClassName[tone], `${tone} sets its tint cap`).toContain(
+        "[--tone-tint-chroma-max:",
+      );
+      const { tintChromaMax } = toneNumbersOf(tone, numbers);
+      if (tone === "warning") {
+        expect(tintChromaMax, "warning takes the tile's cap").toBe(numbers.tileChromaMax);
+      } else {
+        expect(tintChromaMax, `${tone} keeps :root's cap`).toBe(numbers.tintChromaMax);
+      }
+    }
+  });
+
+  // A warning badge's dot is the tone ink (badge.tsx): the yellow itself sinks into its tint.
+  it("keeps a warning badge's dot 1.1:1 or more on its tint and hover step, and in its tone's hue, on white and in a group", () => {
+    const theme = tokens();
+    const numbers = toneNumbersOf("warning", toneNumbers());
+    for (const tintL of [numbers.tintL, groupTintL()]) {
+      const { toneH, fills, ink } = toneColors(oklchOf(linearRgb(theme.warning)), numbers, tintL);
+      for (const [index, fill] of fills.slice(0, 2).entries()) {
+        expect(
+          ratio(ink, fill),
+          `warning dot on fill step ${index} (tint at ${tintL})`,
+        ).toBeGreaterThanOrEqual(1.1);
+      }
+      expect(
+        hueDrift(ink, toneH),
+        `warning dot (tint at ${tintL}) stays in its tone's hue`,
+      ).toBeLessThanOrEqual(12);
+    }
+  });
+
+  it("keeps the status hues apart, so a warning never reads as an error", () => {
+    const theme = tokens();
+    const hues = STATUS_TONES.map((tone) => [tone, oklchOf(linearRgb(theme[tone]))[2]] as const);
+    for (const [index, [tone, hue]] of hues.entries()) {
+      for (const [otherTone, otherHue] of hues.slice(index + 1)) {
+        expect(hueDistance(hue, otherHue), `${tone} and ${otherTone} hues`).toBeGreaterThanOrEqual(
+          30,
         );
       }
     }

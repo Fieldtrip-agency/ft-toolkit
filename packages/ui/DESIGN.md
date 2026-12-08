@@ -27,8 +27,8 @@ colors:
   destructive-foreground: "oklch(0.47 0.17 27)"
   success: "#157428"
   success-foreground: "color-mix(in oklab, #157428 55%, #191910)"
-  warning: "#ea4112"
-  warning-foreground: "color-mix(in oklab, #ea4112 55%, #191910)"
+  warning: "#f9d317"
+  warning-foreground: "color-mix(in oklab, #f9d317 32%, #191910)"
   info: "#46bdf0"
   info-foreground: "color-mix(in oklab, #46bdf0 50%, #191910)"
   neutral: "oklch(0.7128 0.0128 106.7)"
@@ -191,8 +191,8 @@ A warm grey ramp on the ink's hue carries the interface; colour means something 
 
 ### Status
 
-- **Success, Warning, Info, Destructive, Neutral**: Fieldtrip's status hues for every app, so "Pending" or "Approved" reads the same everywhere; Neutral (stone) is a status that is neither good nor bad, such as Closed or Untested. The base token marks dots and icons; its `-foreground` pair is readable text in that colour on any neutral fill.
-- **Toned surfaces** (badges, the badge select, alerts): each takes a pastel tint, a dark ink and a solid from one `--tone` at fixed lightnesses, with the chroma capped so every hue stays itself. A grey group lowers the tint a step so it still stands out there. A neutral badge rests on the chip fill in muted text with a stone dot, and hovers to the stone tint. `theme.test.ts` checks AA and hue for every tone, on white and in a group.
+- **Success, Warning, Info, Destructive, Neutral**: Fieldtrip's status hues for every app (green, yellow, sky and red), so "Pending" or "Approved" reads the same everywhere, and no two sit closer than 30° in hue; Neutral (stone) is a status that is neither good nor bad, such as Closed or Untested. The base token marks dots and icons; its `-foreground` pair is readable text in that colour on any neutral fill (olive for warning). Warning's yellow is too light to mark an icon, or a dot on its own tint, so warning icons are olive and a warning badge's dot takes the ink, like its text.
+- **Toned surfaces** (badges, the badge select, alerts): each takes a pastel tint, a dark ink and a solid from one `--tone` at fixed lightnesses, with the chroma capped so every hue stays itself. Warning's tint takes the tinted tile's cap, so yellow reads as yellow and not beige; warning has no solid, because a yellow dark enough for white text drifts off its hue, so a `solid` warning badge keeps its tint. A grey group lowers the tint a step so it still stands out there. A neutral badge rests on the chip fill in muted text with a stone dot, and hovers to the stone tint. `theme.test.ts` checks AA and hue for every tone, on white and in a group.
 - **Tinted tile** (`surface-tone`): a tile that takes its `--tone` with more colour than a tint, for the one figure that stands out. Its chroma stops where the bluest tone would drift toward cyan.
 
 ### Brand Accent

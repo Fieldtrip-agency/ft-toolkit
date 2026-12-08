@@ -89,15 +89,15 @@ export const Statuses: Story = {
   ),
 };
 
-const TONES = ["success", "warning", "info", "destructive", "neutral"] as const;
+const SOLID_TONES = ["success", "info", "destructive", "neutral"] as const;
 
-/** `solid` fills a tone badge with the tone itself, darkened only as far as the page colour on it needs for AA, for the one item that stands out, such as the current step's "Now"; the page colour on it passes AA in every theme. */
+/** `solid` fills a tone badge with the tone itself, darkened only as far as the page colour on it needs for AA, for the one item that stands out, such as the current step's "Now"; the page colour on it passes AA in every theme. Warning has no solid: it keeps its yellow tint. */
 export const Solid: Story = {
   render: () => (
     <div className="flex flex-col gap-3">
       {SIZES.map((size) => (
         <div key={size} className="flex flex-wrap items-center gap-2">
-          {TONES.map((tone) => (
+          {SOLID_TONES.map((tone) => (
             <Badge key={tone} variant={tone} size={size} solid>
               {VARIANT_LABELS[tone]}
             </Badge>

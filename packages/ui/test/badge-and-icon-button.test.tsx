@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Badge } from "../src/components/badge";
 import { IconButton } from "../src/components/icon-button";
 import { TooltipProvider } from "../src/components/tooltip";
+import { sharedTintCapClassName, toneColorClassName } from "../src/internal/tone-styles";
 
 describe("Badge asChild", () => {
   it("slots onto a link child", () => {
@@ -45,6 +46,48 @@ describe("Badge neutral", () => {
     expect(badgeClass).toContain("[--tone:var(--color-neutral)]");
     expect(badgeClass).toContain("[a&]:hover:bg-tone-tint-hover");
     expect(dotClass).toContain("bg-(--tone)");
+  });
+});
+
+const classesOf = (markup: string, slot: string) =>
+  (markup.match(new RegExp(`data-slot="${slot}"[^>]*class="([^"]*)"`))?.[1] ?? "")
+    .replaceAll("&amp;", "&")
+    .split(" ");
+
+describe("Badge solid", () => {
+  it("fills a status tone, but keeps warning on its tint with an ink dot", () => {
+    const success = renderToStaticMarkup(
+      <Badge variant="success" solid dot>
+        Now
+      </Badge>,
+    );
+    const warning = renderToStaticMarkup(
+      <Badge variant="warning" solid dot>
+        Due
+      </Badge>,
+    );
+
+    expect(classesOf(success, "badge")).toContain("bg-tone-solid");
+    expect(classesOf(warning, "badge")).toContain("bg-tone-tint");
+    expect(classesOf(warning, "badge")).toContain("text-tone-ink");
+    expect(classesOf(warning, "badge")).not.toContain("bg-tone-solid");
+    expect(classesOf(warning, "badge-dot")).toContain("bg-tone-ink");
+    expect(classesOf(warning, "badge-dot")).not.toContain("bg-tone-solid");
+  });
+});
+
+describe("Badge tint cap", () => {
+  it("gives a status or app colour badge the shared tint cap, so inside a warning alert it never takes warning's", () => {
+    const success = renderToStaticMarkup(<Badge variant="success">Approved</Badge>);
+    const custom = renderToStaticMarkup(<Badge color="var(--color-turn-people)">People</Badge>);
+    const warning = renderToStaticMarkup(<Badge variant="warning">Due</Badge>);
+
+    expect(classesOf(success, "badge")).toContain(sharedTintCapClassName);
+    expect(classesOf(custom, "badge")).toContain(sharedTintCapClassName);
+    expect(classesOf(warning, "badge")).not.toContain(sharedTintCapClassName);
+    expect(toneColorClassName.warning).toContain(
+      "[--tone-tint-chroma-max:var(--tone-tile-chroma-max)]",
+    );
   });
 });
 

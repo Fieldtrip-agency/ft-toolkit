@@ -64,7 +64,7 @@ The kit is enforced, not suggested. It ships as source, the `ft` CLI (`ft check`
 ## Accessibility & Inclusion
 
 - No text is smaller than 14px. Every text level passes WCAG AA (4.5:1) on every neutral surface (white, the canvas, grey fills, hover fills, chips); on a coloured fill (a tone tint, a tinted tile, the highlight) text is tone ink, foreground or muted-foreground, and the coloured surfaces raise subtle text to muted. `theme.test.ts` checks every pair.
-- Known gap, WCAG 1.4.11 (non-text contrast): resting control edges (checkbox, radio, the outline button), the unchecked switch track and its thumb, empty progress tracks, and the stone and sky status dots sit under 3:1. A status dot always sits next to its text label, so it never carries status alone.
+- Known gap, WCAG 1.4.11 (non-text contrast): resting control edges (checkbox, radio, the outline button), the unchecked switch track and its thumb, empty progress tracks, and the stone, sky and yellow (warning) status dots sit under 3:1. A status dot always sits next to its text label, so it never carries status alone.
 - Type scale is capped so browser zoom still reaches 200%.
 - All animation respects `prefers-reduced-motion`.
 - Icon-only buttons always carry a label (tooltip and `aria-label`).

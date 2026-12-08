@@ -355,8 +355,8 @@
   /* Fieldtrip's status hues for every app, so a "Pending" or "Approved" reads the same everywhere. */
   --success: #157428;
   --success-foreground: color-mix(in oklab, #157428 55%, var(--foreground));
-  --warning: #ea4112;
-  --warning-foreground: color-mix(in oklab, #ea4112 55%, var(--foreground));
+  --warning: #f9d317;
+  --warning-foreground: color-mix(in oklab, #f9d317 32%, var(--foreground));
   --info: #46bdf0;
   --info-foreground: color-mix(in oklab, #46bdf0 50%, var(--foreground));
   --neutral: oklch(0.7128 0.0128 106.7);
