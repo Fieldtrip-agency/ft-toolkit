@@ -28,7 +28,7 @@ export const controlHeightBySizeAttributeClassName =
 export const fieldRadiusClassName = "rounded-lg in-data-[slot=page-toolbar]:rounded-full";
 
 export const controlSurfaceClassName = [
-  "border border-input bg-card shadow-hairline outline-none",
+  "border border-input bg-card outline-none",
   "transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) ease-out-expo",
   "hover:border-ring/60",
   "focus-visible:focus-ring",
@@ -38,7 +38,7 @@ export const controlSurfaceClassName = [
 /** A read-only field keeps its value at full contrast on a muted surface; `:read-only` also matches
  * buttons and disabled fields, so only text fields use it. */
 export const fieldReadOnlyClassName =
-  "read-only:not-disabled:bg-muted/60 read-only:not-disabled:shadow-none read-only:not-disabled:hover:border-input";
+  "read-only:not-disabled:bg-muted/60 read-only:not-disabled:hover:border-input";
 
 /** Grows a small toggle's pointer target to at least 32px without moving the layout. */
 export const toggleHitAreaClassName = "relative after:absolute after:-inset-x-3 after:-inset-y-2";
