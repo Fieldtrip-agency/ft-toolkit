@@ -8,7 +8,7 @@ description: Build UI in an Fieldtrip app with @fieldtripagency/ui primitives an
 ## Before writing any UI
 
 1. Read "Look" under "This app" in `AGENTS.md`. If it is empty, settle it with the user first
-   (see [Look](#look-neutral-fieldtrip-or-product-specific)).
+   (see [Look](#look-the-fieldtrip-look-and-how-an-app-varies-it)).
 2. Name the layer of what you are about to build (the table is in the "UI" section of the
    standard):
    - **Plumbing** (controls, forms, dialogs, menus, tables, tabs, toasts, shell, page frame):
@@ -330,31 +330,24 @@ Every module of `@fieldtripagency/ui`, imported as `@fieldtripagency/ui/<path>`.
 @import "@fieldtripagency/ui/theme.css";
 ```
 
+`theme.css` is the only import the kit needs: it loads the faces.
 `next.config.ts`: `transpilePackages: ["@fieldtripagency/ui"]` (ui ships source; core and next ship compiled JS).
 The template installs every peer the catalog needs.
 
-## Look: neutral, Fieldtrip, or product-specific
+## Look: the Fieldtrip look, and how an app varies it
 
-Decide this when the app starts and record it under "Look" in the app's `AGENTS.md`, one line:
-the choice plus, for product-specific, which tokens it overrides and why (`product-specific:
---primary, --radius and font-sans for a playful game feel`). The components are the same in all
-three; only tokens and signature surfaces change.
+Every app gets the Fieldtrip look from `theme.css`: grey canvas, white panel, pill controls,
+SwissNow titles, the Fieldtrip palette. Record under "Look" in the app's `AGENTS.md` one line per
+override (the token, the value and why), or "Fieldtrip default".
 
-- **Neutral** (default; dashboards and internal tools): `theme.css` alone.
-- **Fieldtrip brand**: add `@import "@fieldtripagency/ui/fieldtrip.css";` after `theme.css`. It gives the
-  brand palette as `--color-fieldtrip-<name>` and `-light` (ink, olive, orange, mauve, brown,
-  green, spring, yellow, sky, pink, powder; utilities like `bg-fieldtrip-orange`) and maps
-  the faces: `font-serif` is Diplomat, for statements on a heading or page role, and `font-brand`
-  is SwissNow, for a wordmark or brand headline. Interface text stays Geist. The font files ship
-  with the package (`fonts.css`, which `fieldtrip.css` imports), so an app needs no font setup;
-  an app that loads them itself can set `--font-diplomat` and `--font-swiss-now` on `<html>`.
-- **Product-specific**: override tokens in the app's `globals.css` after the imports: colours and
-  `--radius` in `:root`, fonts as `--font-sans` in `@theme inline`, the way
-  `fieldtrip.css` does. Every toolkit component follows, so the plumbing takes
-  the product's look without a single override class. Colours the product adds get their own
-  tokens there (`--color-board: ...` in `@theme`), never hex in components. Signature surfaces
-  (a game card, a player) are built in the app on these tokens; they are not toolkit gaps and stay
-  in the app. Never copy a toolkit component into the app to edit it.
+- Allowed, in `globals.css` after the import: `--radius`; density (`--gap-*`, `--card-padding`,
+  `--item-padding-x|y`, `--page-padding`); `--brand`; `--font-display` only for a product that
+  cannot use SwissNow; the app's own category colours as `--color-<name>` in `@theme`, passed to
+  `color` props.
+- Never: classes that restyle a kit component, shadows, borders or radii beside the roles, a second
+  display face, a dark theme.
+- Signature surfaces (a game board, a canvas, a hero) stay free, built in the app on the tokens and
+  roles.
 
 ## Before you say it is done
 

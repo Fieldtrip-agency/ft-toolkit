@@ -41,12 +41,11 @@ export const STATUS_LABEL: Record<RequestStatus, string> = {
   closed: "Closed",
 };
 
-// I&R's --color-turn-* tokens are the Fieldtrip sky, yellow and mauve. The Fieldtrip brand layer
-// defines them; the neutral Storybook theme does not, so each falls back to the same value.
+// I&R's --color-turn-* tokens are the Fieldtrip sky, yellow and mauve.
 export const HOLDER_COLOR: Record<Holder, string | undefined> = {
-  people: "var(--color-fieldtrip-sky, #46bdf0)",
-  finance: "var(--color-fieldtrip-yellow, #f9d317)",
-  requester: "var(--color-fieldtrip-mauve, #b398ad)",
+  people: "var(--color-fieldtrip-sky)",
+  finance: "var(--color-fieldtrip-yellow)",
+  requester: "var(--color-fieldtrip-mauve)",
   none: undefined,
 };
 export type Pay = { amount: number; currency: string; frequency: "annual" | "hourly" };

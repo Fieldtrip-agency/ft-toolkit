@@ -56,7 +56,7 @@ export const Live: Story = { args: { tone: "info", label: "Rendering 3 of 12", p
 /** `description` adds a line that starts under the label, so the dot stands alone in its own column. */
 export const WithDescription: Story = {
   args: {
-    color: "var(--color-fieldtrip-mauve, #b398ad)",
+    color: "var(--color-fieldtrip-mauve)",
     label: "Promotion for Tomás",
     description: "Draft, effective Jul 1, 2027",
     className: "text-base font-medium",

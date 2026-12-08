@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const THEME = readFileSync(join(import.meta.dirname, "..", "theme.css"), "utf8");
-const FIELDTRIP = readFileSync(join(import.meta.dirname, "..", "fieldtrip.css"), "utf8");
 const component = (name: string) =>
   readFileSync(join(import.meta.dirname, "..", "src", "components", `${name}.tsx`), "utf8");
 const TONE_STYLES = readFileSync(
@@ -92,20 +91,6 @@ const contrast = (foreground: Oklch, background: Oklch) =>
 const fromHex = (hex: string): Rgb =>
   [1, 3, 5].map((start) => decode(Number.parseInt(hex.slice(start, start + 2), 16) / 255)) as Rgb;
 
-/** The tokens the Fieldtrip layer swaps in on light (`--warning: var(--color-fieldtrip-orange)`). */
-function fieldtripTokens(): Record<string, Rgb> {
-  const colors = Object.fromEntries(
-    [...FIELDTRIP.matchAll(/--(color-fieldtrip-[a-z-]+):\s*(#[0-9a-f]{6})/gi)].map(
-      ([, name, hex]) => [name, hex],
-    ),
-  );
-  return Object.fromEntries(
-    [...FIELDTRIP.matchAll(/--([a-z-]+):\s*var\(--(color-fieldtrip-[a-z-]+)\)/g)]
-      .filter(([, , name]) => colors[name ?? ""])
-      .map(([, token, name]) => [token, fromHex(colors[name ?? ""] ?? "")]),
-  );
-}
-
 const TONES = ["info", "success", "warning", "destructive"] as const;
 
 const hueOf = ([, a, b]: Oklab) => ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
@@ -138,7 +123,6 @@ const TONE_TOKENS = {
   solidMax: "tone-solid-l-max",
 } as const;
 
-/** The --tone-* numbers in a file's :root block; a brand layer's block holds only what it overrides. */
 function toneLightness(css: string): Record<keyof typeof TONE_TOKENS, number> {
   const start = css.indexOf(":root {");
   const block = start < 0 ? "" : css.slice(start, css.indexOf("\n}", start));
@@ -228,22 +212,13 @@ describe("theme tokens", () => {
     }
   });
 
-  it.each([false, true])(
-    "keeps every tone's text AA 4.5:1 on its tint, hover and pressed fills, the page colour AA on its solid, all in the tone's hue (Fieldtrip: %s)",
-    (fieldtrip) => {
-      const theme = tokens();
-      const brand = fieldtrip ? fieldtripTokens() : {};
-      if (fieldtrip) expect(Object.keys(brand).length).toBeGreaterThan(0);
-      const lightness = {
-        ...toneLightness(THEME),
-        ...(fieldtrip ? toneLightness(FIELDTRIP) : {}),
-      };
-      expect(Object.keys(lightness)).toHaveLength(Object.keys(TONE_TOKENS).length);
-      const page = brand.background ?? linearRgb(theme.background);
-      for (const tone of TONES) {
-        const colors = toneColors(oklchOf(brand[tone] ?? linearRgb(theme[tone])), lightness);
-        expectToneReadable(tone, colors, page);
-      }
-    },
-  );
+  it("keeps every tone's text AA 4.5:1 on its tint, hover and pressed fills, the page colour AA on its solid, all in the tone's hue", () => {
+    const theme = tokens();
+    const lightness = toneLightness(THEME);
+    expect(Object.keys(lightness)).toHaveLength(Object.keys(TONE_TOKENS).length);
+    const page = linearRgb(theme.background);
+    for (const tone of TONES) {
+      expectToneReadable(tone, toneColors(oklchOf(linearRgb(theme[tone])), lightness), page);
+    }
+  });
 });

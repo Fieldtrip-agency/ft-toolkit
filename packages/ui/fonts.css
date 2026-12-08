@@ -1,9 +1,7 @@
 /*
- * The Fieldtrip faces every app uses: Diplomat for sparing statements (`font-serif`) and SwissNow for a
- * wordmark or brand headline (`font-brand`). Import after theme.css:
- *   @import "@fieldtripagency/ui/fonts.css";
- * fieldtrip.css imports it, so an app on the full brand layer needs only that. An app that loads the
- * faces itself (next/font) can still set --font-swiss-now / --font-diplomat.
+ * The Fieldtrip faces: SwissNow for display titles (--font-display) and Diplomat for the app's
+ * wordmark (--font-serif). theme.css imports this file, so an app needs no font setup; an app that
+ * loads the faces itself (next/font) can set --font-swiss-now and --font-diplomat on <html>.
  */
 @font-face {
   font-family: "SwissNow";
@@ -29,15 +27,7 @@
 @font-face {
   font-family: "Diplomat";
   src: url("./fonts/DiplomatST_Regular.ttf") format("truetype");
-  /* Diplomat ships one weight. Claiming the whole range keeps the browser from faking a bold when a
-     serif statement sits on a role that sets 500 or 600 (title, display). */
+  /* Diplomat ships one weight. Claiming the whole range keeps the browser from faking a bold. */
   font-weight: 100 900;
   font-display: swap;
-}
-
-/* UI text stays Geist (theme.css): it is built for dense interfaces. Fieldtrip shows through Diplomat
- * statements, used sparingly, and SwissNow for a wordmark or brand headline (`font-brand`). */
-@theme inline {
-  --font-serif: var(--font-diplomat, "Diplomat"), ui-serif, Georgia, serif;
-  --font-brand: var(--font-swiss-now, "SwissNow"), ui-sans-serif, system-ui, sans-serif;
 }

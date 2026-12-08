@@ -1,5 +1,5 @@
 // A toned surface takes its tint, text, dot and solid fill from one colour, `--tone`, through the
-// tone colours in theme.css, so they stay one hue family whatever a brand layer swaps in.
+// tone colours in theme.css, so they stay one hue family whatever an app's token overrides swap in.
 export const toneTextClassName = "text-tone-ink";
 
 export const toneTintClassName = "bg-tone-tint";

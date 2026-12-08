@@ -56,12 +56,12 @@ function evaluateLength(expression: string): string {
   return `${pixels}px`;
 }
 
-function colorTokens(theme: string, fieldtrip: string): TokenGroup {
+function colorTokens(theme: string): TokenGroup {
   const scope = declarationsOf(theme, ":root");
   const interfaceColors = [...scope.entries()]
     .map(([name, value]) => [name, resolveVariables(value, scope)] as const)
     .filter(([, value]) => isColor(value));
-  const brand = [...declarationsOf(fieldtrip, "@theme static").entries()]
+  const brand = [...declarationsOf(theme, "@theme static").entries()]
     .filter(([name]) => name.startsWith("color-"))
     .map(([name, value]) => [name.replace(/^color-/, ""), value] as const);
   return Object.fromEntries([...interfaceColors, ...brand]);
@@ -126,18 +126,17 @@ function toYaml(value: TokenGroup, depth = 0): string {
 
 export function renderDesignFrontmatter(): string {
   const theme = readPackageFile("theme.css");
-  const fieldtrip = readPackageFile("fieldtrip.css");
   const tokens = {
     name: "Fieldtrip UI",
     description: "The tokens and components every Fieldtrip app is built from.",
-    colors: colorTokens(theme, fieldtrip),
+    colors: colorTokens(theme),
     typography: typographyTokens(theme),
     rounded: roundedTokens(theme),
     spacing: spacingTokens(theme),
   };
   return [
     "---",
-    "# Generated from theme.css and fieldtrip.css by `bun run design`. Edit those files, then rerun it.",
+    "# Generated from theme.css by `bun run design`. Edit it, then rerun it.",
     toYaml(tokens),
     "---",
   ].join("\n");

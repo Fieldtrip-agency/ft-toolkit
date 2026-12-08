@@ -83,7 +83,7 @@ Then:
 - `next.config.ts` has `transpilePackages: ["@fieldtripagency/ui"]` (core and next ship compiled JS), and `geist` is a dependency (`@fieldtripagency/next/fonts` loads it)
 - `vitest.config.ts` spreads `vitestPreset` from `@fieldtripagency/config/vitest`, which runs `@fieldtripagency/*` through Vite so mocks and aliases apply (alias `server-only` to a stub, see the template). Only code that runs outside Vite (e.g. workflow step bundles) needs `execArgv: ["--conditions=react-server"]`
 - `biome.json` extends `@fieldtripagency/config/biome`
-- `globals.css` imports `@fieldtripagency/ui/theme.css`, and `@fieldtripagency/ui/fieldtrip.css` after it when the app carries the Fieldtrip brand (palette and brand fonts; the app loads the licensed font files)
+- `globals.css` imports `@fieldtripagency/ui/theme.css`, which brings the Fieldtrip look and its faces
 - the root layout puts `fontVariables` from `@fieldtripagency/next/fonts` on `<html>`
 - `bunx ft sync` writes the shared agent rules and downloads the latest shared third-party skills; `bunx ft check` fails CI when the rules drift
 

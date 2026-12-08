@@ -11,8 +11,9 @@ file into the app; change it in ft-toolkit.
 
 - If "Product brief" under "This app" is empty, write the user's brief there first (problem,
   users, core flows), then build.
-- Before any UI, "Look" under "This app" names one of neutral, Fieldtrip or product-specific
-  (see "Look" in the `ft-ui` skill). If the heading is missing or empty, ask the user, then add it.
+- Before any UI, "Look" under "This app" lists the token overrides this app makes and why, or
+  "Fieldtrip default" (see "Look" in the `ft-ui` skill). If the heading is missing or empty, ask
+  the user, then add it.
 - Read the matching guide before the work, whatever tool you are: `.agents/skills/ft-ui/SKILL.md`
   (component catalog, UI rules) before any UI, `.agents/skills/ft-feature/SKILL.md` for a new
   feature, `.agents/skills/ft-toolkit/SKILL.md` for actions, routes, auth, env and rate limits.
@@ -97,7 +98,7 @@ UI is in exactly one of three layers:
 | Layer | What | Rule |
 |---|---|---|
 | Plumbing | buttons, inputs, forms, dialogs, menus, tables, toasts, tabs, the app shell, page frame, type scale, spacing | From `@fieldtripagency/ui` when it has the piece. Missing piece or variant: compose it in the app from `@fieldtripagency/ui` primitives and tokens, mark it `// toolkit-gap: <what is missing>` (`ft check` lists them). One another app could use gets a "Toolkit proposal" issue in Linear (FT Toolkit project) for the owner to review, and moves to ft-toolkit once approved. Never copy, fork or patch a toolkit file. |
-| Look | colours, fonts, radius, shadows, density | Tokens only, chosen under "Look": neutral `theme.css`, the Fieldtrip layer, or the app's own token overrides in `globals.css`. Never hex or one-off values in components. |
+| Look | colours, fonts, radius, shadows, density | Tokens only. `theme.css` is the Fieldtrip look every app shares; an app overrides a few tokens in `globals.css` (listed under "Look"). Never hex or one-off values in components. |
 | Signature surfaces | what makes this product itself: a game board, a canvas, a hero, a custom card or player | Free, built in the app on the tokens and plumbing; mark the file `// signature-surface: <what>` so it may space itself. They still take the kit's type, radius and shadow roles, and stay in the app. |
 
 - Pages follow the page patterns in the `ft-ui` skill (list, detail, form, overview). A page that
@@ -189,7 +190,7 @@ Never commit, push or open a PR unless explicitly asked.
 
 ### Look
 
-- 
+- Fieldtrip default
 
 ### Stack deltas
 

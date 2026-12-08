@@ -1,33 +1,33 @@
 ---
-# Generated from theme.css and fieldtrip.css by `bun run design`. Edit those files, then rerun it.
+# Generated from theme.css by `bun run design`. Edit it, then rerun it.
 name: "Fieldtrip UI"
 description: "The tokens and components every Fieldtrip app is built from."
 colors:
   background: "oklch(0.985 0.0015 95)"
-  foreground: "oklch(0.21 0.006 95)"
+  foreground: "#191910"
   card: "oklch(1 0 0)"
-  card-foreground: "oklch(0.21 0.006 95)"
+  card-foreground: "#191910"
   popover: "oklch(1 0 0)"
-  popover-foreground: "oklch(0.21 0.006 95)"
-  primary: "oklch(0.21 0.006 95)"
+  popover-foreground: "#191910"
+  primary: "#191910"
   primary-foreground: "oklch(0.99 0 0)"
   secondary: "oklch(0.955 0.002 95)"
-  secondary-foreground: "oklch(0.21 0.006 95)"
+  secondary-foreground: "#191910"
   muted: "oklch(0.955 0.002 95)"
   muted-foreground: "oklch(0.45 0.008 95)"
   subtle-foreground: "oklch(0.54 0.006 95)"
   accent: "oklch(0.945 0.002 95)"
-  accent-foreground: "oklch(0.21 0.006 95)"
+  accent-foreground: "#191910"
   destructive: "oklch(0.55 0.19 27)"
   destructive-foreground: "oklch(0.47 0.17 27)"
   success: "#157428"
-  success-foreground: "color-mix(in oklab, #157428 55%, oklch(0.21 0.006 95))"
+  success-foreground: "color-mix(in oklab, #157428 55%, #191910)"
   warning: "#ea4112"
-  warning-foreground: "color-mix(in oklab, #ea4112 55%, oklch(0.21 0.006 95))"
+  warning-foreground: "color-mix(in oklab, #ea4112 55%, #191910)"
   info: "#46bdf0"
-  info-foreground: "color-mix(in oklab, #46bdf0 55%, oklch(0.21 0.006 95))"
-  highlight: "oklch(0.86 0.045 262)"
-  highlight-foreground: "oklch(0.21 0.006 95)"
+  info-foreground: "color-mix(in oklab, #46bdf0 55%, #191910)"
+  highlight: "#bccfef"
+  highlight-foreground: "#191910"
   border: "oklch(0.915 0.003 95)"
   input: "oklch(0.895 0.004 95)"
   ring: "oklch(0.6 0.01 95)"
@@ -35,7 +35,7 @@ colors:
   sidebar: "oklch(0.97 0.002 95)"
   sidebar-foreground: "oklch(0.4 0.008 95)"
   sidebar-accent: "oklch(0.945 0.003 95)"
-  sidebar-accent-foreground: "oklch(0.21 0.006 95)"
+  sidebar-accent-foreground: "#191910"
   sidebar-border: "oklch(0.91 0.003 95)"
   sidebar-ring: "oklch(0.6 0.01 95)"
   fieldtrip-ink: "#191910"
@@ -152,22 +152,22 @@ spacing:
 
 # Design System: Fieldtrip UI
 
-The frontmatter above is generated from `theme.css` and `fieldtrip.css` and is the normative token list. This prose explains why the system looks the way it does; it names tokens and never restates their values. The rules for using the kit (which component, variant, page pattern and copy) live in [`packages/standards/skills/ft-ui/SKILL.md`](../standards/skills/ft-ui/SKILL.md), and `ft check` enforces them.
+The frontmatter above is generated from `theme.css` and is the normative token list. This prose explains why the system looks the way it does; it names tokens and never restates their values. The rules for using the kit (which component, variant, page pattern and copy) live in [`packages/standards/skills/ft-ui/SKILL.md`](../standards/skills/ft-ui/SKILL.md), and `ft check` enforces them.
 
 ## Overview
 
 **Creative North Star: "The Shared Workbench"**
 
-Fieldtrip UI is the plumbing every Fieldtrip app shares: shell, page frame, tables, forms, dialogs, states. It is meant to disappear into the work. Staff spend long stretches in these apps and creators drop in from a link, so the interface stays calm, legible and predictable, and the product's own identity (its signature surfaces, its look) carries the character.
+Fieldtrip UI is the one look every Fieldtrip app shares, and the plumbing it is built from: shell, page frame, tables, forms, dialogs, states. The look is bold, big and clean: a grey canvas around a white panel, pill controls, SwissNow titles, grey cards and groups holding white tiles.
 
-The canvas is a warm off-white, not a stark white, and the kit is light only, with no dark theme. It needs room to breathe: generous padding, a 13px floor for meta text, and type that never shrinks to fit. Hierarchy comes from tone, weight and spacing before it comes from lines or colour.
+It is light only, with no dark theme. Nothing is smaller than 14px. Hierarchy comes from tone, size and spacing before lines.
 
 **Key Characteristics:**
 
-- Warm, low-chroma neutrals on hue 95; colour is reserved for status and one highlight surface.
-- Surfaces separate by tone, not by borders.
+- One look for every app.
+- Warm ink-hue neutrals (106.5), with colour for status, brand moments and the one highlight.
+- Surfaces separate by tone and soft shadow, not borders.
 - Every value is a role token, so a scale change happens once in `theme.css`.
-- Three looks share the same components: neutral, Fieldtrip brand, product-specific.
 
 ## Colors
 
@@ -175,7 +175,7 @@ A warm grey ramp carries the interface; colour means something when it appears.
 
 ### Primary
 
-- **Ink** (`primary`, `foreground`): near-black warm grey. Primary buttons, body text and the caret. Under the Fieldtrip look it becomes `fieldtrip-ink`.
+- **Ink** (`primary`, `foreground`): Fieldtrip ink, a near-black warm grey. Primary buttons, body text and the caret.
 
 ### Neutral
 
@@ -188,15 +188,16 @@ A warm grey ramp carries the interface; colour means something when it appears.
 
 ### Status
 
-- **Success, Warning, Info, Destructive**: Fieldtrip's status hues for every app, so "Pending" or "Approved" reads the same everywhere. The base token marks dots and icons; its `-foreground` pair is readable text in that colour. Toned surfaces derive tint, ink and solid from `--tone` at fixed lightnesses per theme (`theme.test.ts` checks AA and hue).
+- **Success, Warning, Info, Destructive**: Fieldtrip's status hues for every app, so "Pending" or "Approved" reads the same everywhere. The base token marks dots and icons; its `-foreground` pair is readable text in that colour. Toned surfaces derive tint, ink and solid from `--tone` at fixed lightnesses (`theme.test.ts` checks AA and hue).
 
 ### Highlight
 
-- **Highlight** (`highlight`): the one coloured surface a page may use, for its hero figure. Powder blue under the Fieldtrip look. Also the text selection colour.
+- **Highlight** (`highlight`): the one coloured surface a page may use, for its hero figure. Fieldtrip powder blue. Also the text selection colour.
 
 ### Fieldtrip brand palette
 
-- `fieldtrip-*` and `fieldtrip-*-light` pairs (ink, olive, orange, mauve, brown, green, spring, yellow, sky, pink, powder) from the brand Figma palette. Available only when an app imports `fieldtrip.css`; for brand moments and signature surfaces, not for plumbing.
+- `fieldtrip-*` and `fieldtrip-*-light` pairs (ink, olive, orange, mauve, brown, green, spring, yellow, sky, pink, powder) from the brand Figma palette. Part of `theme.css`; for an app's own categories, not for plumbing.
+
 ### Named Rules
 
 **The Earned Colour Rule.** Interface chrome stays neutral. Colour appears as status, as the one highlight surface, or inside a product's signature surface.
@@ -204,8 +205,8 @@ A warm grey ramp carries the interface; colour means something when it appears.
 ## Typography
 
 **Interface Font:** Geist (with system sans fallback), for all interface text.
-**Statement Font:** Diplomat (`font-serif`, Fieldtrip look only), for sparing statements on a heading or page role.
-**Brand Font:** SwissNow (`font-brand`, Fieldtrip look only), for a wordmark or brand headline.
+**Statement Font:** Diplomat (`font-serif`), for sparing statements on a heading or page role.
+**Display Font:** SwissNow (`font-display`), for a brand headline.
 
 **Character:** a neutral, precise grotesk does the work; the serif appears rarely enough to mean something.
 
@@ -263,7 +264,7 @@ The catalog is `src/components`, shown in Storybook (atoms, molecules, organisms
 
 ### Do:
 
-- **Do** change a token in `theme.css` or `fieldtrip.css`, then run `bun run design` in `packages/ui`; the test fails until DESIGN.md matches.
+- **Do** change a token in `theme.css`, then run `bun run design` in `packages/ui`; the test fails until DESIGN.md matches.
 - **Do** give a product its look through token overrides in the app's `globals.css`, never through classes on kit components.
 - **Do** judge a kit change on the real app screens it lands in, not on an isolated story.
 

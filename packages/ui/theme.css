@@ -1,11 +1,13 @@
 /*
- * Import after tailwindcss in the app's globals.css:
+ * The Fieldtrip look, the one every app gets. Import after tailwindcss in the app's globals.css:
  *   @import "tailwindcss";
  *   @import "tw-animate-css";
  *   @import "shadcn/tailwind.css";
  *   @import "@fieldtripagency/ui/theme.css";
- * @source makes Tailwind scan this package; node_modules is skipped otherwise.
+ * It loads the faces (fonts.css). An app varies the look by overriding tokens after this import,
+ * never by restyling components. @source makes Tailwind scan this package; node_modules is skipped otherwise.
  */
+@import "./fonts.css";
 @source "./src";
 
 /* The kit is light only. Tailwind's own dark variant follows the OS setting, which would switch on stray
@@ -56,6 +58,9 @@
  * xs is 13px (Tailwind ships 12): meta lines must stay readable on a light canvas.
  */
 @theme {
+  --font-display:
+    var(--font-swiss-now, "SwissNow"), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-diplomat, "Diplomat"), ui-serif, Georgia, serif;
   --text-3xs: 0.5625rem;
   --text-3xs--line-height: 1;
   --text-2xs: 0.6875rem;
@@ -111,6 +116,34 @@
       opacity: 0;
     }
   }
+}
+
+/* static: apps read these through var(--color-fieldtrip-<name>) for their own categories (a Badge
+ * `color`), which Tailwind cannot see, so unused ones would be dropped. Base/light pairs from the
+ * "Fieldtrip - Brand" Figma palette; ink has no light pair there, so it takes grey-3. */
+@theme static {
+  --color-fieldtrip-ink: #191910;
+  --color-fieldtrip-ink-light: #e4e4df;
+  --color-fieldtrip-olive: #8e8003;
+  --color-fieldtrip-olive-light: #d2cc9a;
+  --color-fieldtrip-orange: #ea4112;
+  --color-fieldtrip-orange-light: #f6b3a0;
+  --color-fieldtrip-mauve: #b398ad;
+  --color-fieldtrip-mauve-light: #e1d6de;
+  --color-fieldtrip-brown: #ad7b53;
+  --color-fieldtrip-brown-light: #decaba;
+  --color-fieldtrip-green: #157428;
+  --color-fieldtrip-green-light: #a1c8a9;
+  --color-fieldtrip-spring: #46b832;
+  --color-fieldtrip-spring-light: #b5e3ad;
+  --color-fieldtrip-yellow: #f9d317;
+  --color-fieldtrip-yellow-light: #fdeda2;
+  --color-fieldtrip-sky: #46bdf0;
+  --color-fieldtrip-sky-light: #b5e5f9;
+  --color-fieldtrip-pink: #ff97ab;
+  --color-fieldtrip-pink-light: #ffd5dd;
+  --color-fieldtrip-powder: #bccfef;
+  --color-fieldtrip-powder-light: #e4ecf9;
 }
 
 @theme inline {
@@ -198,20 +231,20 @@
  */
 :root {
   --background: oklch(0.985 0.0015 95);
-  --foreground: oklch(0.21 0.006 95);
+  --foreground: #191910;
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.006 95);
+  --card-foreground: #191910;
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.006 95);
-  --primary: oklch(0.21 0.006 95);
+  --popover-foreground: #191910;
+  --primary: #191910;
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.955 0.002 95);
-  --secondary-foreground: oklch(0.21 0.006 95);
+  --secondary-foreground: #191910;
   --muted: oklch(0.955 0.002 95);
   --muted-foreground: oklch(0.45 0.008 95);
   --subtle-foreground: oklch(0.54 0.006 95);
   --accent: oklch(0.945 0.002 95);
-  --accent-foreground: oklch(0.21 0.006 95);
+  --accent-foreground: #191910;
   --destructive: oklch(0.55 0.19 27);
   --destructive-foreground: oklch(0.47 0.17 27);
   /* Fieldtrip's status hues for every app, so a "Pending" or "Approved" reads the same everywhere. */
@@ -229,8 +262,8 @@
   --tone-ink-chroma: 0.75;
   --tone-solid-l-min: 0;
   --tone-solid-l-max: 0.52;
-  --highlight: oklch(0.86 0.045 262);
-  --highlight-foreground: oklch(0.21 0.006 95);
+  --highlight: #bccfef;
+  --highlight-foreground: #191910;
   --border: oklch(0.915 0.003 95);
   --input: oklch(0.895 0.004 95);
   --ring: oklch(0.6 0.01 95);
@@ -252,7 +285,7 @@
   --sidebar: oklch(0.97 0.002 95);
   --sidebar-foreground: oklch(0.4 0.008 95);
   --sidebar-accent: oklch(0.945 0.003 95);
-  --sidebar-accent-foreground: oklch(0.21 0.006 95);
+  --sidebar-accent-foreground: #191910;
   --sidebar-border: oklch(0.91 0.003 95);
   --sidebar-ring: oklch(0.6 0.01 95);
 }

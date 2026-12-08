@@ -493,7 +493,7 @@ const TILES: ReactNode[] = [
 export const Cover: Story = {
   render: () => (
     <div className="relative flex h-[1115px] w-[2400px] overflow-hidden bg-background">
-      <div className="relative z-10 flex w-[880px] shrink-0 flex-col justify-between bg-[var(--color-fieldtrip-ink,#191910)] p-20 text-white">
+      <div className="relative z-10 flex w-[880px] shrink-0 flex-col justify-between bg-fieldtrip-ink p-20 text-white">
         <img src={fieldtripLogoLight} alt="Fieldtrip" className="h-7 w-auto self-start" />
         <div className="flex flex-col">
           <h1 className="font-serif text-[128px] leading-[0.95] tracking-tight">Toolkit</h1>

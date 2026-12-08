@@ -8,7 +8,6 @@
   ],
   "files": [
     "CHANGELOG.md",
-    "fieldtrip.css",
     "fonts",
     "fonts.css",
     "src",
@@ -16,7 +15,6 @@
   ],
   "exports": {
     "./theme.css": "./theme.css",
-    "./fieldtrip.css": "./fieldtrip.css",
     "./fonts.css": "./fonts.css",
     "./components/*": "./src/components/*.tsx",
     "./hooks/*": "./src/hooks/*.ts",

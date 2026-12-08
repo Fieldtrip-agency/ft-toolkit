@@ -2,7 +2,6 @@ import "./preview.css";
 import type { Decorator, Preview } from "@storybook/react-vite";
 import { Toaster } from "../src/components/sonner";
 import { TooltipProvider } from "../src/components/tooltip";
-import fieldtripCss from "./fieldtrip-preview.css?inline";
 import { GapsOverlay, InspectOverlay } from "./inspect-overlays";
 
 const withAppProviders: Decorator = (Story) => (
@@ -10,14 +9,6 @@ const withAppProviders: Decorator = (Story) => (
     <Story />
     <Toaster />
   </TooltipProvider>
-);
-
-// The brand layer is a stylesheet an app imports, so Storybook switches it by mounting it.
-const withBrand: Decorator = (Story, context) => (
-  <>
-    {context.globals.brand === "fieldtrip" ? <style>{fieldtripCss}</style> : null}
-    <Story />
-  </>
 );
 
 const withInspectTools: Decorator = (Story, context) => (
@@ -42,18 +33,6 @@ const onOffToolbar = (title: string, icon: string) => ({
 const preview: Preview = {
   tags: ["autodocs"],
   globalTypes: {
-    brand: {
-      description: "Brand layer",
-      toolbar: {
-        title: "Brand",
-        icon: "paintbrush",
-        items: [
-          { value: "neutral", title: "Neutral" },
-          { value: "fieldtrip", title: "Fieldtrip" },
-        ],
-        dynamicTitle: true,
-      },
-    },
     gaps: {
       description: "Spacing between neighbouring elements",
       ...onOffToolbar("Gaps", "ruler"),
@@ -61,7 +40,6 @@ const preview: Preview = {
     inspect: { description: "Component and type on hover", ...onOffToolbar("Inspect", "eye") },
   },
   initialGlobals: {
-    brand: "neutral",
     gaps: "off",
     inspect: "off",
     viewport: { value: "desktop", isRotated: false },
@@ -85,7 +63,7 @@ const preview: Preview = {
       },
     },
   },
-  decorators: [withAppProviders, withBrand, withInspectTools],
+  decorators: [withAppProviders, withInspectTools],
 };
 
 export default preview;
