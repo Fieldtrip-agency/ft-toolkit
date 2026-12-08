@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.1](https://github.com/Fieldtrip-agency/ft-toolkit/compare/core-v0.23.0...core-v0.23.1) (2026-12-08)
+
+
+### Miscellaneous Chores
+
+* **core:** Synchronize fieldtrip versions
+
 ## [0.23.0](https://github.com/Fieldtrip-agency/ft-toolkit/compare/core-v0.22.0...core-v0.23.0) (2026-12-07)
 
 

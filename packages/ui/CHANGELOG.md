@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.1](https://github.com/Fieldtrip-agency/ft-toolkit/compare/ui-v0.23.0...ui-v0.23.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **ui:** restore production's table, nav and field look ([#118](https://github.com/Fieldtrip-agency/ft-toolkit/issues/118)) ([0914336](https://github.com/Fieldtrip-agency/ft-toolkit/commit/091433638a09e875d13f813ccf6d2814e7499846))
+
 ## [0.23.0](https://github.com/Fieldtrip-agency/ft-toolkit/compare/ui-v0.22.0...ui-v0.23.0) (2026-12-07)
 
 
