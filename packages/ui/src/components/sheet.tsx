@@ -189,7 +189,7 @@ function SheetSection({ title, aside, className, children, ...props }: SheetSect
     >
       <div className="flex min-h-6 items-center justify-between gap-(--gap-md)">
         <h3 className="min-w-0 truncate text-sm font-semibold text-foreground">{title}</h3>
-        {aside ? <span className="shrink-0 text-xs text-muted-foreground">{aside}</span> : null}
+        {aside ? <span className="shrink-0 text-sm text-muted-foreground">{aside}</span> : null}
       </div>
       {children}
     </section>

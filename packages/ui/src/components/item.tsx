@@ -179,7 +179,7 @@ function ItemTitle({ className, ...props }: ComponentProps<"div">) {
         // a title holding one becomes a centred row. Plain titles stay inline so they truncate with "…".
         // A default-size badge outweighs the 14px title, so one in a title takes Badge's sm size.
         "truncate text-item font-medium has-[>[data-slot=badge]]:flex has-[>[data-slot=badge]]:items-center has-[>[data-slot=badge]]:gap-(--gap-sm)",
-        "[&>[data-slot=badge][data-size=md]]:h-5 [&>[data-slot=badge][data-size=md]]:px-2 [&>[data-slot=badge][data-size=md]]:text-2xs",
+        "[&>[data-slot=badge][data-size=md]]:h-6 [&>[data-slot=badge][data-size=md]]:px-2 [&>[data-slot=badge][data-size=md]]:text-sm",
         className,
       )}
       {...props}
@@ -191,7 +191,7 @@ function ItemDescription({ className, ...props }: ComponentProps<"p">) {
   return (
     <p
       data-slot="item-description"
-      className={cn("line-clamp-2 text-xs text-muted-foreground", className)}
+      className={cn("line-clamp-2 text-sm text-muted-foreground", className)}
       {...props}
     />
   );

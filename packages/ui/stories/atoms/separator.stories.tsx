@@ -20,10 +20,10 @@ export const InContext: Story = {
     <div className="w-80 rounded-xl border bg-card p-(--card-padding)">
       <div className="flex flex-col gap-1">
         <span className="text-sm font-medium">Spring launch</span>
-        <span className="text-xs text-muted-foreground">12 creators · 48 assets</span>
+        <span className="text-sm text-muted-foreground">12 creators · 48 assets</span>
       </div>
       <Separator className="my-4" />
-      <div className="flex h-5 items-center gap-3 text-xs text-muted-foreground">
+      <div className="flex h-5 items-center gap-3 text-sm text-muted-foreground">
         <span>Brief</span>
         <Separator orientation="vertical" />
         <span>Assets</span>

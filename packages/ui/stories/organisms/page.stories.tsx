@@ -53,7 +53,7 @@ const BACK = <PageBackLink href="#database">Database</PageBackLink>;
 const META = (
   <>
     <RatingBadge rating={creator.overallRating} />
-    <span className="text-xs text-subtle-foreground">
+    <span className="text-sm text-subtle-foreground">
       {creator.closedCollaborations.length} collaborations
     </span>
   </>
@@ -331,7 +331,7 @@ export const CenteredPage: Story = {
       asChild
       size="centered"
       footer={
-        <span className="text-xs text-subtle-foreground">© 2026 Fieldtrip · Help · Privacy</span>
+        <span className="text-sm text-subtle-foreground">© 2026 Fieldtrip · Help · Privacy</span>
       }
     >
       <main>

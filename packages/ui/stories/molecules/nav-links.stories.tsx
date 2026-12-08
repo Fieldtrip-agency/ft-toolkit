@@ -40,15 +40,15 @@ export const AllStates: Story = {
   render: () => (
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-3">
-        <code className="text-xs text-muted-foreground">variant="pill"</code>
+        <code className="text-sm text-muted-foreground">variant="pill"</code>
         <Links />
       </div>
       <div className="flex flex-col gap-3">
-        <code className="text-xs text-muted-foreground">variant="underline"</code>
+        <code className="text-sm text-muted-foreground">variant="underline"</code>
         <Links variant="underline" />
       </div>
       <div className="flex w-56 flex-col gap-3">
-        <code className="text-xs text-muted-foreground">orientation="vertical"</code>
+        <code className="text-sm text-muted-foreground">orientation="vertical"</code>
         <Links orientation="vertical" />
       </div>
     </div>

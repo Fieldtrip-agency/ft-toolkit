@@ -41,7 +41,7 @@ export const AllStates: Story = {
         {VIDEOS.map((video) => (
           <CarouselItem key={video.id} className="basis-auto">
             <div className="flex w-36 flex-col gap-2">
-              <div className="flex aspect-9/16 items-end rounded-lg bg-muted p-2 text-xs text-muted-foreground tabular-nums">
+              <div className="flex aspect-9/16 items-end rounded-lg bg-muted p-2 text-sm text-muted-foreground tabular-nums">
                 {video.views.toLocaleString("en-US")} views
               </div>
               <div className="flex flex-col gap-1">
@@ -62,7 +62,7 @@ export const WithoutControls: Story = {
       <CarouselContent>
         {VIDEOS.map((video) => (
           <CarouselItem key={video.id} className="basis-auto">
-            <div className="flex aspect-9/16 w-32 items-end rounded-lg bg-muted p-2 text-xs text-muted-foreground">
+            <div className="flex aspect-9/16 w-32 items-end rounded-lg bg-muted p-2 text-sm text-muted-foreground">
               {video.title}
             </div>
           </CarouselItem>

@@ -326,7 +326,7 @@ export const InsideCard: Story = {
     <Card className="max-w-3xl">
       <div className="flex items-baseline justify-between">
         <h2 className="text-base font-medium">Top creators this month</h2>
-        <span className="text-xs text-muted-foreground">By engagement</span>
+        <span className="text-sm text-muted-foreground">By engagement</span>
       </div>
       <DataTableShell>
         <CompactCreatorsTable creators={CREATORS.slice(0, 5)} />

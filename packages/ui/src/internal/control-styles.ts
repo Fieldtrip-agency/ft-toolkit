@@ -70,7 +70,7 @@ export const listboxItemClassName = [
 export const listboxIndicatorClassName =
   "pointer-events-none absolute right-2.5 flex size-4 items-center justify-center text-foreground";
 
-export const listboxLabelClassName = "px-2.5 pt-2 pb-1 text-xs text-subtle-foreground";
+export const listboxLabelClassName = "px-2.5 pt-2 pb-1 text-sm text-subtle-foreground";
 
 export const listboxSeparatorClassName = "pointer-events-none -mx-1 my-1 h-px bg-border";
 

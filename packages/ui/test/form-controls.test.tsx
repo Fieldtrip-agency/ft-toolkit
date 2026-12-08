@@ -36,7 +36,7 @@ describe("SelectTrigger", () => {
     const classes = classesOf(trigger("badge"), "select-trigger");
 
     expect(classes).toContain("bg-muted");
-    expect(classes).toContain("text-xs");
+    expect(classes).toContain("text-sm");
     expect(classes).not.toContain("border-input");
     expect(classes).not.toContain("min-w-36");
   });

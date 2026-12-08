@@ -122,7 +122,7 @@ function NavLinks<Item extends NavLinkItem>({
                     {isVertical && item.count != null ? (
                       <span
                         data-slot="nav-links-count"
-                        className="shrink-0 text-xs font-normal text-subtle-foreground tabular-nums"
+                        className="shrink-0 text-sm font-normal text-subtle-foreground tabular-nums"
                       >
                         {item.count}
                       </span>

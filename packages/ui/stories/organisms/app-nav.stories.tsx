@@ -228,7 +228,7 @@ export const Default: Story = { render: () => <PoolNav /> };
 /** Per-client settings: a row with `items` toggles a sub-menu instead of linking; it opens while a sub-item is active. */
 export const NestedGroups: Story = { render: () => <SettingsNav initialTitle="Nutramax" /> };
 
-/** One AppNav per group; `label` is the overline. */
+/** One AppNav per group; `label` is the group label. */
 export const Groups: Story = {
   render: () => {
     function GroupsPreview() {

@@ -79,7 +79,10 @@ function RecordCardHeader({
     >
       {media}
       <div className="flex min-w-0 flex-1 flex-col">
-        <CardTitle level={titleLevel} className="truncate">
+        <CardTitle
+          level={titleLevel}
+          className="overflow-x-clip text-title-sm text-ellipsis whitespace-nowrap"
+        >
           {title}
         </CardTitle>
         {description ? (
@@ -134,7 +137,7 @@ function RecordCardMeter({ label, value, valueLabel, className }: RecordCardMete
       data-slot="record-card-meter"
       className={cn("flex min-w-0 flex-col gap-(--gap-sm)", className)}
     >
-      <div className="flex min-w-0 items-baseline justify-between gap-(--gap-md) text-xs">
+      <div className="flex min-w-0 items-baseline justify-between gap-(--gap-md) text-sm">
         <span className="truncate text-subtle-foreground">{label}</span>
         {valueLabel ? (
           <span className="shrink-0 text-foreground tabular-nums">{valueLabel}</span>

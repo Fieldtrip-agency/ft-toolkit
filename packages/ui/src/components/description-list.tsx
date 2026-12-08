@@ -117,13 +117,13 @@ function itemClasses(layout: DescriptionLayout, list: ListContext, wide: boolean
         (wide || list.layout !== "stacked") && "col-span-full",
         list.divided && DIVIDED_ROW,
       ),
-      label: "text-xs leading-5 text-muted-foreground",
+      label: "text-sm leading-5 text-muted-foreground",
       value: "whitespace-pre-line",
       content: "",
     };
   return {
     row: cn("flex max-w-full min-w-28 flex-[1_1_auto] flex-col gap-1 px-3 py-2.5", panelClassName),
-    label: "truncate text-xs leading-5 text-muted-foreground",
+    label: "truncate text-sm leading-5 text-muted-foreground",
     value: "text-base font-medium",
     content: "truncate",
   };

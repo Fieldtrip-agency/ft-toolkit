@@ -46,7 +46,7 @@ function RunCard() {
     <ContextMenu>
       <ContextMenuTrigger className="flex w-md flex-col gap-1 rounded-xl border border-border bg-card px-5 py-4 transition-colors duration-(--duration-fast) data-[state=open]:border-ring/60">
         <span className="text-sm font-medium">{HOLIDAY_VIDEO_RUN.assetLabel}</span>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-sm text-muted-foreground">
           {HOLIDAY_VIDEO_RUN.language} · Last run {HOLIDAY_VIDEO_RUN.lastRun}
         </span>
       </ContextMenuTrigger>
@@ -57,7 +57,7 @@ function RunCard() {
             <ContextMenuItem>
               <Copy />
               {run.label}
-              <span className="ml-auto font-mono text-xs text-subtle-foreground">
+              <span className="ml-auto font-mono text-sm text-subtle-foreground">
                 {middleTruncate(run.id)}
               </span>
             </ContextMenuItem>

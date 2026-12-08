@@ -19,7 +19,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
           title="Something went wrong"
           action={{ label: "Try again", variant: "outline", onClick: reset }}
           meta={
-            error.digest ? <span className="font-mono text-xs">{error.digest}</span> : undefined
+            error.digest ? <span className="font-mono text-sm">{error.digest}</span> : undefined
           }
         />
       </main>

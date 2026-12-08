@@ -118,23 +118,24 @@ UI is in exactly one of three layers:
   (`ft check` fails on `text-[13px]`, `font-[510]`, `font-bold` and on Tailwind's in-between
   steps `text-lg` to `text-9xl`); with the colour, radius, shadow, motion and copy rules, an app
   moving onto `@fieldtripagency/ui` records today's hits with `ft check --baseline`
-  (`.ft-ui-baseline`) and fails only new ones. Each role carries its line height and tracking, and the heading
-  roles their weight. Interface roles are fixed: body `text-sm` (14px) for inputs, menu items,
-  detail values and person names; table cells `text-table` (13.5px), set by `Table`; column
-  headers `text-xs`, set by `TableHead`; a list row's title `text-item` (15px); reading text and a
-  page description `text-base` (16px); the card, dialog, sheet and section title `text-heading`
-  (16px semibold), set by `CardTitle`, `DialogTitle`, `SheetTitle` and `PageSection`; the
-  paragraph under a hero `text-lead` (18px); a secondary figure `text-stat-sm` (20px). Body
-  strong `text-sm font-medium`: a row's identifying cell, form labels, buttons, tabs. Caption
-  `text-xs` in `text-subtle-foreground`: meta lines, timestamps, hints. Tag `text-xs font-medium`:
-  pills and count badges. Overline `text-2xs` uppercase: nav group labels only, never above a
-  heading. Page roles are fluid between a 360px and a 1280px window: page title `text-title`
-  (28 to 36px), set by `PageHeader`, which takes `text-title-sm` (24 to 28px) on forms and
-  settings; a card figure `text-stat` (28 to 32px); the one hero figure or statement on a page
-  `text-display` (40 to 56px). Secondary information is `text-muted-foreground`, meta
-  `text-subtle-foreground`, never smaller. Weights are regular, medium and semibold. A brand
-  statement sets `font-serif` (Diplomat) on a heading or page role, never on an interface role
-  below `text-heading`. To change the scale, change it in ft-toolkit.
+  (`.ft-ui-baseline`) and fails only new ones. Each role carries its line height, tracking and
+  weight. Interface roles are fixed: body `text-sm` (14px) for inputs, menu items, detail values
+  and person names; table cells `text-table` (14px), set by `Table`; column headers `text-sm` in
+  `text-subtle-foreground`, set by `TableHead`; a list row's or nav item's title `text-item`
+  (15px); reading text `text-base` (16px); the paragraph under a hero `text-lead` (18px). The
+  display roles, all SwissNow regular and carrying their face: `text-heading` (24px) a card,
+  sheet or collapsible title, set by `CardTitle`, `SheetTitle` and `CollapsibleHeader`;
+  `text-title-sm` (28 to 34px) a section or dialog title, set by `PageSection` and
+  `DialogTitle`, and the page title of forms and settings; `text-title` (36 to 54px) the page
+  title, set by `PageHeader`; `text-stat-sm`, `text-stat` and `text-display` the figures, set by
+  `StatValue`. Body strong `text-sm font-medium`: a row's identifying cell, form labels,
+  buttons, tabs. Caption `text-sm` in `text-subtle-foreground`. Tag `text-sm font-medium`. No
+  overlines. Nothing smaller than 14px: `ft check` fails on `text-xs`, `text-2xs` and
+  `text-3xs`. Secondary information is `text-muted-foreground`, meta `text-subtle-foreground`.
+  Weights are regular, medium and semibold. Never override a kit title's size; truncate a
+  display role with `overflow-x-clip text-ellipsis whitespace-nowrap`, not `truncate`. Diplomat
+  is the app's wordmark only (`AppShellTitle`); never set a face on a role. To change the scale,
+  change it in ft-toolkit.
 - Control heights: anything that sits in a row with a control takes one of the
   `--spacing-control-*` heights, never a number of its own: `control-xs` 32px, `control-sm`
   36px, `control-default` 40px (forms and the page toolbar), `control-lg` 44px. The topbar row is

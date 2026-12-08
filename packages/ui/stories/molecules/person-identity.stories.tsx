@@ -34,7 +34,7 @@ export const AllStates: Story = {
       renderCell={(size, content) => {
         const person = content === "no image" ? personWithoutImage : personWithImage;
         if (size === "lg" && content === "badge")
-          return <span className="text-xs text-subtle-foreground">In PageHeader meta</span>;
+          return <span className="text-sm text-subtle-foreground">In PageHeader meta</span>;
         return (
           <PersonIdentity
             size={size}

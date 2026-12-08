@@ -24,7 +24,7 @@ const alertVariants = cva(
     "relative grid w-full grid-cols-[0_1fr] items-start gap-y-1 rounded-xl border px-5 py-4 text-sm has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:text-current",
     // The icon centres on the first text line: the title's, or the smaller description's when there
     // is no title (the icon takes that text size so 1lh is that line).
-    "[&>svg]:mt-[calc(0.5lh-0.5rem)] not-has-[>[data-slot=alert-title]]:[&>svg]:text-xs",
+    "[&>svg]:mt-[calc(0.5lh-0.5rem)] not-has-[>[data-slot=alert-title]]:[&>svg]:text-sm",
     "has-[>[data-slot=alert-description]]:*:data-[slot=alert-action]:row-[1/span_2]",
     "has-[>[data-slot=alert-action]]:not-has-[>[data-slot=alert-description]]:items-center has-[>[data-slot=alert-action]]:not-has-[>[data-slot=alert-description]]:[&>svg]:mt-0",
   ],
@@ -102,7 +102,7 @@ function AlertDescription({ className, ...props }: React.ComponentProps<"div">) 
     <div
       data-slot="alert-description"
       className={cn(
-        "col-start-2 grid justify-items-start gap-1 text-xs text-muted-foreground [&_p]:leading-relaxed",
+        "col-start-2 grid justify-items-start gap-1 text-sm text-muted-foreground [&_p]:leading-relaxed",
         className,
       )}
       {...props}

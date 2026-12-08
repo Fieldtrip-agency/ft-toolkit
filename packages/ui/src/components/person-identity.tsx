@@ -57,13 +57,13 @@ const IDENTITY_SIZE = {
     root: "gap-1.5",
     avatar: "xs",
     name: "text-table",
-    description: "text-xs text-subtle-foreground",
+    description: "text-sm text-subtle-foreground",
   },
   md: {
     root: "gap-(--gap-md)",
     avatar: "md",
     name: "text-table font-medium text-foreground",
-    description: "text-xs text-subtle-foreground",
+    description: "text-sm text-subtle-foreground",
   },
   lg: {
     root: "gap-(--gap-md)",

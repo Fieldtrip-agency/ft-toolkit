@@ -122,7 +122,7 @@ export const RuledSections: Story = {
         <CardSection>
           <CardHeader>
             <CardTitle>Policy</CardTitle>
-            <CardAction className="text-xs text-muted-foreground">2 of 3 met</CardAction>
+            <CardAction className="text-sm text-muted-foreground">2 of 3 met</CardAction>
           </CardHeader>
           {CHECKS.map((check) => (
             <div key={check.label} className="flex items-center justify-between gap-4">

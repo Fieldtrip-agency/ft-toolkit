@@ -373,7 +373,7 @@ function SidebarGroupLabel({
       data-slot="sidebar-group-label"
       data-sidebar="group-label"
       className={cn(
-        "text-subtle-foreground mb-1 flex h-8 shrink-0 items-center rounded-lg px-2.5 text-2xs font-medium tracking-wider uppercase outline-hidden transition-[margin,opacity] duration-(--duration-slow) ease-out-expo focus-visible:focus-ring-inset [&>svg]:size-2 [&>svg]:shrink-0",
+        "text-subtle-foreground mb-1 flex h-8 shrink-0 items-center rounded-lg px-2.5 text-sm font-medium outline-hidden transition-[margin,opacity] duration-(--duration-slow) ease-out-expo focus-visible:focus-ring-inset [&>svg]:size-2 [&>svg]:shrink-0",
         "group-data-[collapsible=icon]:-mt-9 group-data-[collapsible=icon]:opacity-0",
         className,
       )}

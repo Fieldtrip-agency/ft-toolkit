@@ -24,7 +24,7 @@ export const AllStates: Story = {
     <div className="flex flex-col gap-4">
       {[0, 24, 62, 100].map((value) => (
         <div key={value} className="flex flex-col gap-1.5">
-          <div className="flex justify-between text-xs text-muted-foreground">
+          <div className="flex justify-between text-sm text-muted-foreground">
             <span>Uploading assets</span>
             <span className="tabular-nums">{value}%</span>
           </div>
@@ -46,7 +46,7 @@ function UploadProgress() {
   }, []);
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex justify-between text-xs text-muted-foreground">
+      <div className="flex justify-between text-sm text-muted-foreground">
         <span>Rendering 4 videos</span>
         <span className="tabular-nums">{value}%</span>
       </div>

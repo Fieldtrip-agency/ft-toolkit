@@ -4,9 +4,9 @@ import { cn } from "../src/lib/utils";
 describe("cn", () => {
   it("keeps a type role next to a text colour", () => {
     for (const role of [
-      "text-3xs",
-      "text-2xs",
       "text-table",
+      "text-heading",
+      "text-wordmark",
       "text-title",
       "text-stat",
       "text-display",

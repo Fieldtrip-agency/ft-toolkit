@@ -90,7 +90,7 @@ function Pagination({
       data-slot="pagination"
       className={cn("flex min-w-0 flex-wrap items-center justify-between gap-(--gap-md)", className)}
     >
-      <p className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
+      <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
         {total === 0
           ? "No results"
           : `Showing ${formatCount(firstRow)}–${formatCount(lastRow)} of ${formatCount(total)}`}
@@ -124,7 +124,7 @@ function Pagination({
               </li>
             ))}
           </ul>
-          <span className="px-2 text-xs text-muted-foreground tabular-nums sm:hidden">
+          <span className="px-2 text-sm text-muted-foreground tabular-nums sm:hidden">
             Page {formatCount(currentPage)} of {formatCount(pageCount)}
           </span>
           {pageControl(currentPage + 1, <ChevronRight />, {
@@ -183,7 +183,7 @@ function PaginationLoadMore({
           {label}
         </Button>
       ) : null}
-      <p className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
+      <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
         Showing {formatCount(Math.min(shown, total))} of {formatCount(total)}
       </p>
     </div>

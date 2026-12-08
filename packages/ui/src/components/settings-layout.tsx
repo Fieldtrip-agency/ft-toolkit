@@ -39,7 +39,7 @@ function SettingsNavGroupList<Item extends NavLinkItem>({
       className="flex flex-col gap-(--gap-xs)"
     >
       {group.label ? (
-        <div id={labelId} className="px-3 text-xs font-medium text-subtle-foreground">
+        <div id={labelId} className="px-3 text-sm font-medium text-subtle-foreground">
           {group.label}
         </div>
       ) : null}

@@ -31,7 +31,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           icon: "!mt-0.5 !ml-0 !size-4 !self-start",
           content: "!gap-0.5",
           title: "!text-sm !leading-5 !font-medium",
-          description: "!text-xs !text-muted-foreground",
+          description: "!text-sm !text-muted-foreground",
           actionButton:
             "!h-8 !self-center !rounded-full !bg-primary !px-3.5 !text-sm !font-medium !text-primary-foreground hover:!bg-primary/90",
           cancelButton:

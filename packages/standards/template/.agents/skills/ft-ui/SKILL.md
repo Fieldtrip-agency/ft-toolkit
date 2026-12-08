@@ -57,18 +57,21 @@ every marker. Then sort it:
   On a coloured fill, text is tone ink, foreground or muted, never subtle. Status text sits on
   neutral fills; `text-destructive` only on white or muted. Apps are light only: no `dark:`
   variants (`ft check` fails on them) and no theme switch.
-- Type by role, never a pixel size; each role carries its line height and tracking, and the heading
-  roles their weight, so never add `font-semibold` or `leading-*` to them. Fixed: `text-3xs`
-  initials in an xs avatar, `text-2xs` overlines and avatar overflow counts, `text-xs` meta and
-  captions, `text-table` table cells, `text-sm` body and controls, `text-item` (15px) a list
-  row's title (ItemTitle), `text-base` reading text, `text-heading` (16px semibold) a card,
-  dialog, sheet or section title, `text-lead` (18px) the paragraph under a hero, `text-stat-sm`
-  (20px) a secondary figure. Fluid
-  from a 360px to a 1280px window, each at most 2.5x its floor so browser zoom still reaches 200%:
-  `text-title-sm` (24 to 28px) and `text-title` (28 to 36px) the page title (PageHeader picks by
-  page size), `text-stat` (28 to 32px) a card figure, `text-display` (40 to 56px) the one hero
-  figure or statement (StatValue picks the figures). `text-lg` to `text-9xl` are off the scale and
-  `ft check` fails on them.
+- Type by role, never a pixel size; each role carries its line height, tracking and weight, and a
+  display role its face, so never add `font-*` or `leading-*` to one, and never override a kit
+  title's size. Nothing is smaller than 14px: `ft check` fails on `text-xs`, `text-2xs` and
+  `text-3xs`, and on `text-lg` to `text-9xl`, which are off the scale. Interface roles (Geist,
+  fixed): `text-sm` (14px) body, controls, captions, tags and column headers, `text-table` (14px)
+  table cells, `text-item` (15px) a list row's title (ItemTitle) or a nav item, `text-base` (16px)
+  reading text, `text-lead` (18px) the paragraph under a hero. Display roles (SwissNow, regular):
+  `text-heading` (24px) a card, sheet or collapsible title, `text-title-sm` (28 to 34px) a section
+  or dialog title and the page title of forms and settings, `text-title` (36 to 54px) the page title
+  (PageHeader picks by page size), `text-stat-sm` (28 to 34px), `text-stat` (32 to 40px) and
+  `text-display` (44 to 64px) the figures and the one hero statement (StatValue picks the figures).
+  The fluid roles run from a 360px to a 1280px window, each at most 2.5x its floor so browser zoom
+  still reaches 200%. `text-wordmark` (Diplomat) is the app's name, set only by `AppShellTitle`.
+  Truncate a display role with `overflow-x-clip text-ellipsis whitespace-nowrap`: `truncate` clips
+  its descenders.
 - Radius by role: `rounded-sm` checkbox, `rounded-lg` menu item and every
   field in a form or dialog (Input, SearchInput, Select, Combobox, DatePicker, InputGroup, Textarea),
   `rounded-xl` menu, popover, card or table frame, `rounded-2xl` dialog or hero, `rounded-full`
@@ -89,14 +92,14 @@ every marker. Then sort it:
   once in `globals.css` by overriding `--gap-xs` … `--gap-xl`, `--card-padding` and
   `--item-padding-x|y`.
 - App shells: `AppShell` + `AppNav`, never Sidebar primitives. Links come in via `renderLink`;
-  app sidebar content goes in the `sidebar` slot: one `AppNav` per group (`label` is its overline,
-  `count` on an item a right-aligned number). Even a
+  app sidebar content goes in the `sidebar` slot: one `AppNav` per group (`label` is the group
+  label, `count` on an item a right-aligned number). Even a
   one- or two-page app uses the shell. Products differ only through `AppShell` props
   (`variant`, `collapsible`, `sidebarWidth`, `headerVariant`), never classes or local shell markup.
-- App identity is the same in every app: the top-left of the shell is the app's name only,
-  `<AppShellTitle>Pool</AppShellTitle>` in `sidebarHeader` or `topbarBrand` (`asChild` to make it the
-  link home). No logo tile, no version, no serif or brand wordmark; `AppShellWorkspace` and
-  `AppShellLogo` are deprecated.
+- App identity is the same in every app: the top-left of the shell is the app's name as a Diplomat
+  wordmark, `<AppShellTitle>Pool</AppShellTitle>` in `sidebarHeader` or `topbarBrand` (`asChild` to
+  make it the link home), which shows its monogram when the sidebar collapses. No logo tile, no
+  version; `AppShellWorkspace` and `AppShellLogo` are deprecated.
 - Control heights: a row lines up by sharing one `--spacing-control-*` height, never a number of
   its own. The topbar row is `control-sm` (36px): nav pills, the account avatar, a count badge
   (`Badge size="lg"`), and any app pill or avatar beside them (`h-control-sm`, `size-control-sm`).
@@ -286,7 +289,7 @@ Every module of `@fieldtripagency/ui`, imported as `@fieldtripagency/ui/<path>`.
 - `components/platform-disclaimer`: dismissible notice whose dismissal is stored in a cookie.
 
 ### Navigation
-- `components/app-nav`: sidebar navigation list driven by `items` and `renderLink`; `label` is the group overline, `count` on an item a right-aligned number, `items` on an item a collapsible sub-menu (`defaultOpen`), `trailing` a status (Spinner, StatusDot) and `actions` a row menu revealed on hover; on the group, `collapsible` + `defaultOpen` and `action` (a control beside the label). One AppNav per group.
+- `components/app-nav`: sidebar navigation list driven by `items` and `renderLink`; `label` is the group label, `count` on an item a right-aligned number, `items` on an item a collapsible sub-menu (`defaultOpen`), `trailing` a status (Spinner, StatusDot) and `actions` a row menu revealed on hover; on the group, `collapsible` + `defaultOpen` and `action` (a control beside the label). One AppNav per group.
 - `components/nav-links`: NavLinks, the top bar's links (`items`, `renderLink`, `variant` pill or underline, `orientation`); a sliding indicator marks the active link.
 - `components/nav-user`: user menu with name, email, avatar and dropdown; `onSignOut` adds the sign-out item; `variant` sidebar (collapses to the avatar) or avatar (top bar; `showName` adds the name and a chevron from md). The account menu holds account items only, never app content; NavUserMenu is its items, to open it from another trigger.
 - `components/breadcrumb`: Breadcrumb from `links` + `page` (pass `renderLink` for the router Link); renderLink must return an element that forwards props and ref, which `next/link` does. It truncates the page title and collapses links into a … menu below `lg` and when there are more than 2 links.

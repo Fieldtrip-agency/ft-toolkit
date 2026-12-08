@@ -32,7 +32,7 @@ export const AllStates: Story = {
       rows={["beside a label"] as const}
       columns={STATES}
       renderCell={(_, state) => (
-        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
           Proposed in band
           <InfoHint label="What band position means" className={SIMULATED_STATE[state]}>
             {POSITION_HINT}
@@ -48,7 +48,7 @@ export const Open: Story = {
   parameters: { layout: "padded" },
   render: (args) => (
     <div className="pt-24 pl-40">
-      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+      <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
         Proposed in band
         <InfoHint {...args} />
       </span>

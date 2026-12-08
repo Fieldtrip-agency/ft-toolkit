@@ -17,7 +17,7 @@ export const AllStates: Story = {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <AnnotationCaption>inline, beside its words · Proof autosave</AnnotationCaption>
-        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Spinner className="size-3" />
           Saving…
         </p>

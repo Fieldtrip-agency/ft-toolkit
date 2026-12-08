@@ -188,7 +188,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="field-description"
       className={cn(
-        "text-xs font-normal text-muted-foreground group-has-[[data-orientation=horizontal]]/field:text-balance group-data-[disabled=true]/field:opacity-50",
+        "text-sm font-normal text-muted-foreground group-has-[[data-orientation=horizontal]]/field:text-balance group-data-[disabled=true]/field:opacity-50",
         "-mt-0.5 [[data-variant=legend]+&]:-mt-1.5",
         "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
         className
@@ -210,7 +210,7 @@ function FieldSeparator({
       data-slot="field-separator"
       data-content={!!children}
       className={cn(
-        "relative -my-2 h-5 text-xs group-data-[variant=outline]/field-group:-mb-2",
+        "relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
         className
       )}
       {...props}
@@ -272,7 +272,7 @@ function FieldError({
       role="alert"
       data-slot="field-error"
       className={cn(
-        "-mt-0.5 flex items-start gap-1.5 text-xs font-normal text-destructive",
+        "-mt-0.5 flex items-start gap-1.5 text-sm font-normal text-destructive",
         className
       )}
       {...props}

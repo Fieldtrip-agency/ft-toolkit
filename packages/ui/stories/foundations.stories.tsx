@@ -60,20 +60,39 @@ const ELEVATIONS = [
 ] as const;
 
 const TYPE_ROLES = [
-  ["text-display", "2,184", "Fluid 40–56px. The one hero figure or statement on a page"],
-  ["text-title", "Creators", "Fluid 28–36px. Page title"],
-  ["text-stat", "1,412", "Fluid 28–32px. A card figure"],
-  ["text-title-sm", "Account settings", "Fluid 24–28px. Form and settings page title"],
-  ["text-stat-sm", "$4,200", "20px. A secondary figure"],
+  ["text-display", "2,184", "SwissNow, fluid 44–64px. The one hero statement on a page"],
+  ["text-title", "Creators", "SwissNow, fluid 36–54px. Page title"],
+  ["text-stat", "1,412", "SwissNow, fluid 32–40px. A card figure"],
+  ["text-wordmark", "Pool", "Diplomat, 38px. The app's name in the shell (AppShellTitle)"],
+  ["text-title-sm", "Account settings", "SwissNow, fluid 28–34px. Section and dialog title"],
+  ["text-stat-sm", "$4,200", "SwissNow, fluid 28–34px. A secondary figure"],
+  ["text-heading", "Card and sheet title", "SwissNow, 24px. Card, sheet and collapsible title"],
   ["text-lead", "The paragraph under a hero", "18px. The paragraph under a hero"],
-  ["text-heading", "Card, dialog and section title", "16px semibold. Card, dialog, sheet, section"],
   ["text-base", "Reading text and a page description", "16px. Reading text"],
-  ["text-item", "A list row's title", "15px. A list row's title"],
-  ["text-sm", "Body, controls and menu items", "14px. Default"],
-  ["text-table", "Table cells", "13.5px. Rows in a table"],
-  ["text-xs", "Meta, captions, badges, table head", "13px. Secondary"],
-  ["text-2xs", "Workspace", "11px. Nav group overline (uppercase)"],
-  ["text-3xs", "AM", "9px. Initials in an xs avatar"],
+  ["text-item", "A list row's title", "15px. A list row's title or a nav item"],
+  ["text-sm", "Body, controls, captions and badges", "14px. Default, and the floor"],
+  ["text-table", "Table cells", "14px. Rows in a table"],
+] as const;
+
+const FACES = [
+  {
+    name: "SwissNow",
+    className: "text-title",
+    token: "--font-display",
+    use: "Every display role: heading, stat-sm, title-sm, title, stat and display, at weight 400.",
+  },
+  {
+    name: "Diplomat",
+    className: "text-wordmark",
+    token: "--font-serif",
+    use: "The app's wordmark in the shell (text-wordmark, AppShellTitle) and nothing else.",
+  },
+  {
+    name: "Geist",
+    className: "text-lead font-medium",
+    token: "--font-sans",
+    use: "All interface text: body, labels, controls, tables and menus, at 400, 500 and 600.",
+  },
 ] as const;
 
 const GAPS = [
@@ -103,7 +122,7 @@ function Swatch({ token, textToken }: { token: string; textToken?: string }) {
   return (
     <div className="flex flex-col gap-1.5">
       <div
-        className="flex h-16 w-40 items-end rounded-lg border p-2 text-xs font-medium"
+        className="flex h-16 w-40 items-end rounded-lg border p-2 text-sm font-medium"
         style={{
           background: `var(--${token})`,
           color: textToken ? `var(--${textToken})` : undefined,
@@ -111,7 +130,7 @@ function Swatch({ token, textToken }: { token: string; textToken?: string }) {
       >
         {textToken ? "Aa" : null}
       </div>
-      <code className="text-xs text-muted-foreground">--{token}</code>
+      <code className="text-sm text-muted-foreground">--{token}</code>
     </div>
   );
 }
@@ -144,15 +163,15 @@ export const Colors: Story = {
               className="flex w-40 flex-col gap-1.5"
               style={{ "--tone": `var(--color-${tone})` } as CSSProperties}
             >
-              <div className="flex h-16 flex-col justify-end gap-1 rounded-lg bg-tone-tint p-2 text-xs font-medium text-tone-ink">
+              <div className="flex h-16 flex-col justify-end gap-1 rounded-lg bg-tone-tint p-2 text-sm font-medium text-tone-ink">
                 <span className="size-1.5 rounded-full bg-(--tone)" />
                 {tone}
               </div>
               <div className="surface-tone flex h-16 flex-col justify-end rounded-2xl p-2">
                 <span className="text-sm font-medium text-tone-ink">Tile</span>
-                <span className="text-xs text-subtle-foreground">Subtle reads as muted</span>
+                <span className="text-sm text-subtle-foreground">Subtle reads as muted</span>
               </div>
-              <code className="text-xs text-muted-foreground">--{tone}</code>
+              <code className="text-sm text-muted-foreground">--{tone}</code>
             </div>
           ))}
         </div>
@@ -166,13 +185,23 @@ export const Typography: Story = {
     <div className="flex flex-col divide-y">
       {TYPE_ROLES.map(([role, sample, use]) => (
         <div key={role} className="grid grid-cols-[8rem_1fr_14rem] items-baseline gap-6 py-4">
-          <code className="text-xs text-muted-foreground">{role}</code>
-          <span
-            className={`${role} tabular-nums ${role === "text-2xs" ? "tracking-wider text-subtle-foreground uppercase" : ""}`}
-          >
-            {sample}
-          </span>
-          <span className="text-xs text-subtle-foreground">{use}</span>
+          <code className="text-sm text-muted-foreground">{role}</code>
+          <span className={`${role} tabular-nums`}>{sample}</span>
+          <span className="text-sm text-subtle-foreground">{use}</span>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export const Faces: Story = {
+  render: () => (
+    <div className="flex flex-col divide-y">
+      {FACES.map(({ name, className, token, use }) => (
+        <div key={name} className="grid grid-cols-[8rem_1fr_20rem] items-baseline gap-6 py-6">
+          <code className="text-sm text-muted-foreground">{token}</code>
+          <span className={className}>{name}</span>
+          <span className="text-sm text-subtle-foreground">{use}</span>
         </div>
       ))}
     </div>
@@ -186,8 +215,8 @@ export const Radius: Story = {
         {RADII.map(([radius, use]) => (
           <div key={radius} className="flex w-32 flex-col items-center gap-2 text-center">
             <div className={`size-20 border border-border bg-card ${radius}`} />
-            <code className="text-xs text-muted-foreground">{radius}</code>
-            <span className="text-xs text-subtle-foreground">{use}</span>
+            <code className="text-sm text-muted-foreground">{radius}</code>
+            <span className="text-sm text-subtle-foreground">{use}</span>
           </div>
         ))}
       </div>
@@ -215,8 +244,8 @@ export const Elevation: Story = {
           <div
             className={`size-24 rounded-xl bg-card ${elevation === "border" ? "border border-border" : elevation}`}
           />
-          <code className="text-xs text-muted-foreground">{elevation}</code>
-          <span className="text-xs text-subtle-foreground">{use}</span>
+          <code className="text-sm text-muted-foreground">{elevation}</code>
+          <span className="text-sm text-subtle-foreground">{use}</span>
         </div>
       ))}
     </div>
@@ -228,9 +257,9 @@ export const Spacing: Story = {
     <div className="flex flex-col gap-4">
       {GAPS.map(([gap, use]) => (
         <div key={gap} className="grid grid-cols-[8rem_6rem_1fr] items-center gap-6">
-          <code className="text-xs text-muted-foreground">{gap}</code>
+          <code className="text-sm text-muted-foreground">{gap}</code>
           <div className="h-4 rounded-sm bg-highlight" style={{ width: `var(${gap})` }} />
-          <span className="text-xs text-subtle-foreground">{use}</span>
+          <span className="text-sm text-subtle-foreground">{use}</span>
         </div>
       ))}
     </div>
@@ -251,7 +280,7 @@ export const Motion: Story = {
         </button>
         {DURATIONS.map(([duration, use]) => (
           <div key={duration} className="grid grid-cols-[9rem_20rem_1fr] items-center gap-6">
-            <code className="text-xs text-muted-foreground">{duration}</code>
+            <code className="text-sm text-muted-foreground">{duration}</code>
             <div className="h-8 rounded-full bg-muted p-1">
               <div
                 className="size-6 rounded-full bg-card shadow-raised transition-transform ease-out-expo"
@@ -261,10 +290,10 @@ export const Motion: Story = {
                 }}
               />
             </div>
-            <span className="text-xs text-subtle-foreground">{use}</span>
+            <span className="text-sm text-subtle-foreground">{use}</span>
           </div>
         ))}
-        <p className="max-w-prose text-xs text-subtle-foreground">
+        <p className="max-w-prose text-sm text-subtle-foreground">
           Easing is ease-out-expo: fast start, soft landing. Elements enter from an already-visible
           state (fade with a 2–4px shift or a 0.97 scale), never a bounce. Reduced motion clamps
           every duration.

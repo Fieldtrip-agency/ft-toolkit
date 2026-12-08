@@ -109,7 +109,7 @@ function AppShellTitle({ asChild = false, className, ...props }: AppShellTitlePr
     <Comp
       data-slot="app-shell-title"
       className={cn(
-        "block truncate rounded-md font-serif text-xl leading-8 text-foreground outline-none focus-visible:focus-ring",
+        "block overflow-x-clip rounded-md text-wordmark text-ellipsis whitespace-nowrap text-foreground outline-none focus-visible:focus-ring",
         "in-data-[sidebar=header]:px-2 group-data-[collapsible=icon]:invisible",
         className,
       )}
@@ -149,7 +149,7 @@ function AppShellWorkspace({ logo, name, description }: AppShellWorkspaceProps) 
       <div className="grid min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
         <span className="truncate text-sm font-medium text-foreground">{name}</span>
         {description ? (
-          <span className="truncate text-xs text-subtle-foreground">{description}</span>
+          <span className="truncate text-sm text-subtle-foreground">{description}</span>
         ) : null}
       </div>
     </div>

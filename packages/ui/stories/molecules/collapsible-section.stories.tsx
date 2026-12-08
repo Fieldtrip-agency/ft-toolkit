@@ -54,7 +54,7 @@ export const AllStates: Story = {
           CHEVRONS.flatMap((chevron) =>
             [true, false].map((open) => (
               <div key={`${size}-${divider}-${chevron}-${open}`} className="flex flex-col gap-2">
-                <code className="text-xs text-muted-foreground">
+                <code className="text-sm text-muted-foreground">
                   {size} · {divider ? "divider" : "no divider"} · {chevron} ·{" "}
                   {open ? "open" : "closed"}
                 </code>
@@ -93,7 +93,7 @@ export const CardSurface: Story = {
     <div className="grid w-3xl grid-cols-2 items-start gap-4">
       {(["card", "default"] as const).map((variant) => (
         <div key={variant} className="flex flex-col gap-2">
-          <code className="text-xs text-muted-foreground">{variant}</code>
+          <code className="text-sm text-muted-foreground">{variant}</code>
           <CollapsibleSection variant={variant} defaultOpen>
             <CollapsibleHeader meta={HISTORY.length}>History</CollapsibleHeader>
             <CollapsibleBody>
@@ -101,7 +101,7 @@ export const CardSurface: Story = {
                 {HISTORY.map((event) => (
                   <li key={event.id} className="flex justify-between gap-4">
                     <span>{event.text}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                    <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
                       {event.date}
                     </span>
                   </li>
@@ -138,7 +138,7 @@ export const WithActions: Story = {
           {["Hook", "Demo", "Call to action"].map((clip) => (
             <div
               key={clip}
-              className="flex aspect-9/16 items-end rounded-md bg-muted p-2 text-xs text-muted-foreground"
+              className="flex aspect-9/16 items-end rounded-md bg-muted p-2 text-sm text-muted-foreground"
             >
               {clip}
             </div>

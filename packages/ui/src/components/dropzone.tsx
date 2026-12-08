@@ -161,7 +161,7 @@ function Dropzone({
           id={messageId}
           role={error ? "alert" : undefined}
           className={cn(
-            "text-xs",
+            "text-sm",
             error ? "text-destructive-foreground" : "text-muted-foreground",
           )}
         >

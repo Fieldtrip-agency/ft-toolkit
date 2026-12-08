@@ -74,7 +74,7 @@ function StatusDot({
           <span className="min-w-0">{label}</span>
           <span
             data-slot="status-dot-description"
-            className="col-start-2 min-w-0 text-xs font-normal text-muted-foreground"
+            className="col-start-2 min-w-0 text-sm font-normal text-muted-foreground"
           >
             {description}
           </span>

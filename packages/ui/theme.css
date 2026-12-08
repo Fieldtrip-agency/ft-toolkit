@@ -78,6 +78,36 @@
   --subtle-foreground: var(--muted-foreground);
 }
 
+/* A display role carries its face (Tailwind's text-* cannot): SwissNow for titles and figures,
+ * Diplomat for the wordmark. A font-* class next to one of these roles does not change it. */
+@utility text-heading {
+  font-family: var(--font-display);
+}
+
+@utility text-stat-sm {
+  font-family: var(--font-display);
+}
+
+@utility text-title-sm {
+  font-family: var(--font-display);
+}
+
+@utility text-title {
+  font-family: var(--font-display);
+}
+
+@utility text-stat {
+  font-family: var(--font-display);
+}
+
+@utility text-display {
+  font-family: var(--font-display);
+}
+
+@utility text-wordmark {
+  font-family: var(--font-serif);
+}
+
 /*
  * Control heights. Every single-line control, and anything that sits in a row with one (the topbar's
  * nav pills, avatar and badges), takes its height from these, so a row lines up by construction.
@@ -91,31 +121,23 @@
 }
 
 /*
- * Type roles. Every text picks a role, never a size: each role carries its size, line height and
- * tracking, and the heading roles their weight, so a change of scale happens once, here.
- *
- * Interface roles stay fixed, because controls and dense rows must not grow with the window:
- *   3xs initials in an xs avatar, 2xs overlines and avatar overflow counts, xs meta and captions,
- *   table table cells, sm body and controls, item a list row's title, base reading text and a page
- *   description,
- *   heading a card, dialog, sheet or section title, lead the paragraph under a hero, stat-sm a
- *   secondary figure.
- * Page roles are fluid from a 360px to a 1280px window: title-sm a form or settings page title,
- * title a page title, stat a card figure, display the one hero figure or statement on a page.
- * Each fluid role tops out at no more than 2.5x its floor, so text still reaches 200% under browser
- * zoom (WCAG 1.4.4; smashingmagazine.com/2023/11/addressing-accessibility-concerns-fluid-type).
- * xs is 13px (Tailwind ships 12): meta lines must stay readable on a light canvas.
+ * Type roles. Every text picks a role, never a size: each role carries its size, line height,
+ * tracking and weight, and the display roles their face, so a change of scale happens once, here.
+ * Nothing is smaller than 14px. Interface roles (Geist, fixed): sm body and controls, table cells,
+ * item a list row's title or a nav item, base reading text, lead the paragraph under a hero; xs is a
+ * deprecated alias of sm, kept because removing it would bring back Tailwind's 12px.
+ * Display roles (SwissNow, weight 400): heading a card, sheet or collapsible title or a value,
+ * stat-sm a secondary figure, title-sm a section or dialog title, title the page title, stat a card
+ * figure, display the one hero statement; wordmark (Diplomat) is the app's name in the shell.
+ * Fluid roles run from a 360px to a 1280px window and top out at no more than 2.5x their floor, so
+ * text still reaches 200% under browser zoom (WCAG 1.4.4).
  */
 @theme {
   --font-display:
     var(--font-swiss-now, "SwissNow"), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-diplomat, "Diplomat"), ui-serif, Georgia, serif;
-  --text-3xs: 0.5625rem;
-  --text-3xs--line-height: 1;
-  --text-2xs: 0.6875rem;
-  --text-2xs--line-height: 1rem;
-  --text-xs: 0.8125rem;
-  --text-xs--line-height: 1.125rem;
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
   --text-table: 0.875rem;
   --text-table--line-height: 1.25rem;
   --text-sm: 0.875rem;
@@ -124,32 +146,36 @@
   --text-item--line-height: 1.25rem;
   --text-base: 1rem;
   --text-base--line-height: 1.5rem;
-  --text-heading: 1rem;
-  --text-heading--line-height: 1.5rem;
-  --text-heading--letter-spacing: -0.01em;
-  --text-heading--font-weight: 600;
   --text-lead: 1.125rem;
   --text-lead--line-height: 1.75rem;
-  --text-stat-sm: 1.25rem;
-  --text-stat-sm--line-height: 1.75rem;
-  --text-stat-sm--letter-spacing: -0.015em;
-  --text-stat-sm--font-weight: 600;
-  --text-title-sm: clamp(1.5rem, 1.4022rem + 0.4348vw, 1.75rem);
-  --text-title-sm--line-height: 1.25;
-  --text-title-sm--letter-spacing: -0.02em;
-  --text-title-sm--font-weight: 600;
-  --text-title: clamp(1.75rem, 1.5543rem + 0.8696vw, 2.25rem);
-  --text-title--line-height: 1.15;
-  --text-title--letter-spacing: -0.025em;
-  --text-title--font-weight: 600;
-  --text-stat: clamp(1.75rem, 1.6522rem + 0.4348vw, 2rem);
-  --text-stat--line-height: 1.25;
-  --text-stat--letter-spacing: -0.025em;
-  --text-stat--font-weight: 500;
-  --text-display: clamp(2.5rem, 2.1087rem + 1.7391vw, 3.5rem);
-  --text-display--line-height: 1.05;
-  --text-display--letter-spacing: -0.035em;
-  --text-display--font-weight: 500;
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 1.1;
+  --text-heading--letter-spacing: -0.025em;
+  --text-heading--font-weight: 400;
+  --text-stat-sm: clamp(1.75rem, 1.6033rem + 0.6522vw, 2.125rem);
+  --text-stat-sm--line-height: 1;
+  --text-stat-sm--letter-spacing: -0.045em;
+  --text-stat-sm--font-weight: 400;
+  --text-title-sm: clamp(1.75rem, 1.6033rem + 0.6522vw, 2.125rem);
+  --text-title-sm--line-height: 1;
+  --text-title-sm--letter-spacing: -0.035em;
+  --text-title-sm--font-weight: 400;
+  --text-title: clamp(2.25rem, 1.8098rem + 1.9565vw, 3.375rem);
+  --text-title--line-height: 0.95;
+  --text-title--letter-spacing: -0.045em;
+  --text-title--font-weight: 400;
+  --text-stat: clamp(2rem, 1.8043rem + 0.8696vw, 2.5rem);
+  --text-stat--line-height: 1;
+  --text-stat--letter-spacing: -0.045em;
+  --text-stat--font-weight: 400;
+  --text-display: clamp(2.75rem, 2.2609rem + 2.1739vw, 4rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.045em;
+  --text-display--font-weight: 400;
+  --text-wordmark: 2.375rem;
+  --text-wordmark--line-height: 1;
+  --text-wordmark--letter-spacing: -0.01em;
+  --text-wordmark--font-weight: 400;
   /* Motion: exponential ease-out from an already-visible state; fast for hover and press, base for menus and popovers, slow for sheets and height changes. */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.78, 0, 0.22, 1);

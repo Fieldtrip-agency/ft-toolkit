@@ -70,7 +70,7 @@ export function MemberAvatarStack({
   if (visibleMembers.length === 0)
     return (
       <div className={cn("flex w-full items-center justify-start", className)}>
-        <p className="rounded-md bg-foreground/8 px-1.5 py-0.5 text-xs leading-4 text-muted-foreground">
+        <p className="rounded-md bg-foreground/8 px-1.5 py-0.5 text-sm leading-4 text-muted-foreground">
           {emptyLabel}
         </p>
       </div>
@@ -89,7 +89,7 @@ export function MemberAvatarStack({
         <PersonAvatar key={m.id} imageUrl={m.imageUrl} name={displayName(m) ?? ""} decorative />
       ))}
       {extra > 0 ? (
-        <AvatarGroupCount className="size-5 text-2xs">+{extra}</AvatarGroupCount>
+        <AvatarGroupCount className="size-6.5 text-sm">+{extra}</AvatarGroupCount>
       ) : null}
     </AvatarGroup>
   );

@@ -38,4 +38,4 @@ export const menuSeparatorClassName = listboxSeparatorClassName;
 
 // The extra `kbd` keeps this selector more specific than the item's `[&_svg]:size-4`.
 export const menuShortcutClassName =
-  "ml-auto inline-flex items-center gap-0.5 ps-4 text-xs tracking-wide text-subtle-foreground tabular-nums [&_kbd_svg:not([class*='size-'])]:size-3";
+  "ml-auto inline-flex items-center gap-0.5 ps-4 text-sm tracking-wide text-subtle-foreground tabular-nums [&_kbd_svg:not([class*='size-'])]:size-3";

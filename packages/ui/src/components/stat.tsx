@@ -82,7 +82,7 @@ function StatMeta({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="stat-meta"
-      className={cn("text-xs text-subtle-foreground tabular-nums", SKELETON_ON_LINE, className)}
+      className={cn("text-sm text-subtle-foreground tabular-nums", SKELETON_ON_LINE, className)}
       {...props}
     />
   );

@@ -54,7 +54,7 @@ function GeneralSection({ codeError }: { codeError?: string }) {
         title="General"
         description="How this client appears in settings and session selection."
         actions={
-          <span className="text-xs text-muted-foreground">Last updated {CLIENT.updated}</span>
+          <span className="text-sm text-muted-foreground">Last updated {CLIENT.updated}</span>
         }
       >
         <FieldGroup>

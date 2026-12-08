@@ -52,7 +52,7 @@ function UserSummary({ name, email, avatarUrl }: NavUserProfile) {
       <UserAvatar name={name} avatarUrl={avatarUrl} />
       <div className="grid min-w-0 flex-1 text-left">
         <span className="truncate text-sm font-medium text-foreground">{name}</span>
-        <span className="truncate text-xs font-normal text-subtle-foreground">{email}</span>
+        <span className="truncate text-sm font-normal text-subtle-foreground">{email}</span>
       </div>
     </>
   );

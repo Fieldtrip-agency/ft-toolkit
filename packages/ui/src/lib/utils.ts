@@ -14,8 +14,6 @@ const twMerge = extendTailwindMerge<"surface">({
       "font-size": [
         {
           text: [
-            "3xs",
-            "2xs",
             "table",
             "item",
             "heading",
@@ -25,6 +23,7 @@ const twMerge = extendTailwindMerge<"surface">({
             "title-sm",
             "stat",
             "display",
+            "wordmark",
           ],
         },
       ],

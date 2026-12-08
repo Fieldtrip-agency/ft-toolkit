@@ -36,12 +36,12 @@ export const AllStates: Story = {
     <div className="flex flex-col gap-4">
       {LEVELS.map((level, index) => (
         <div key={level.href} className="flex items-center gap-4">
-          <code className="w-16 shrink-0 text-xs text-muted-foreground">depth {index + 1}</code>
+          <code className="w-16 shrink-0 text-sm text-muted-foreground">depth {index + 1}</code>
           <Trail depth={index + 1} />
         </div>
       ))}
       <div className="flex items-center gap-4">
-        <code className="w-16 shrink-0 text-xs text-muted-foreground">narrow</code>
+        <code className="w-16 shrink-0 text-sm text-muted-foreground">narrow</code>
         <div className="w-72 rounded-lg border px-2 py-1">
           <Trail depth={3} />
         </div>

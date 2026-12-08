@@ -36,7 +36,7 @@ function Meter({ value, label, "aria-label": ariaLabel, fill = false, className 
         className={cn("h-1 shrink-0", fill ? "flex-1" : "w-16")}
       />
       {hasLabel ? (
-        <span id={labelId} className="shrink-0 text-xs text-muted-foreground tabular-nums">
+        <span id={labelId} className="shrink-0 text-sm text-muted-foreground tabular-nums">
           {label}
         </span>
       ) : null}

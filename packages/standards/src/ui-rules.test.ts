@@ -92,7 +92,7 @@ describe("uiRuleProblems", () => {
   it("accepts the roles of the scale", () => {
     const appDir = appWith({
       "src/page.tsx":
-        '<h1 className="text-title">Title</h1>\n<p className="text-sm text-[var(--brand)]">Body</p>\n<p className="text-display font-serif">Hero</p>\n<h2 className="text-heading">Card</h2>\n<code className="text-[0.85em]">x</code>\n<p className="text-lead text-left">Lead</p>',
+        '<h1 className="text-title">Title</h1>\n<p className="text-sm text-[var(--brand)]">Body</p>\n<p className="text-display">Hero</p>\n<h2 className="text-heading">Card</h2>\n<code className="text-[0.85em]">x</code>\n<p className="text-lead text-left">Lead</p>',
     });
 
     expect(uiRuleProblems(appDir)).toEqual([]);
@@ -108,6 +108,19 @@ describe("uiRuleProblems", () => {
       "src/hero.tsx:1 text-3xl (size outside the type roles (heading, lead, stat-sm, title-sm, title, stat, display))",
       "src/hero.tsx:1 text-xl (size outside the type roles (heading, lead, stat-sm, title-sm, title, stat, display))",
       "src/hero.tsx:2 text-lg (size outside the type roles (heading, lead, stat-sm, title-sm, title, stat, display))",
+    ]);
+  });
+
+  it("reports text under the 14px floor", () => {
+    const appDir = appWith({
+      "src/meta.tsx":
+        '<span className="text-xs md:text-2xs">Meta</span>\n<span className="text-3xs">AM</span>',
+    });
+
+    expect(uiRuleProblems(appDir).sort()).toEqual([
+      "src/meta.tsx:1 text-2xs (below the 14px floor, use text-sm)",
+      "src/meta.tsx:1 text-xs (below the 14px floor, use text-sm)",
+      "src/meta.tsx:2 text-3xs (below the 14px floor, use text-sm)",
     ]);
   });
 
@@ -165,11 +178,13 @@ describe("uiRuleProblems", () => {
     ]);
   });
 
-  it("keeps @fieldtripagency/ui itself to the weights apps may use", () => {
+  it("keeps @fieldtripagency/ui itself to the weights and type floor apps follow", () => {
     const uiDir = join(import.meta.dirname, "..", "..", "ui");
-    const weightProblems = uiRuleProblems(uiDir).filter((problem) => problem.includes("weight"));
+    const kitProblems = uiRuleProblems(uiDir).filter((problem) =>
+      ["weight", "14px floor"].some((rule) => problem.includes(rule)),
+    );
 
-    expect(weightProblems).toEqual([]);
+    expect(kitProblems).toEqual([]);
   });
 
   it("ignores files that are not code and apps without a src folder", () => {

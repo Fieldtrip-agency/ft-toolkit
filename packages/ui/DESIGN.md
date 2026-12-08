@@ -68,18 +68,6 @@ colors:
   fieldtrip-powder: "#bccfef"
   fieldtrip-powder-light: "#e4ecf9"
 typography:
-  3xs:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.5625rem"
-    lineHeight: "1"
-  2xs:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.6875rem"
-    lineHeight: "1rem"
-  xs:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.8125rem"
-    lineHeight: "1.125rem"
   table:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
@@ -96,46 +84,52 @@ typography:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     lineHeight: "1.5rem"
-  heading:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 600
-    lineHeight: "1.5rem"
-    letterSpacing: "-0.01em"
   lead:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.125rem"
     lineHeight: "1.75rem"
+  heading:
+    fontFamily: "SwissNow, Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 400
+    lineHeight: "1.1"
+    letterSpacing: "-0.025em"
   stat-sm:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 600
-    lineHeight: "1.75rem"
-    letterSpacing: "-0.015em"
+    fontFamily: "SwissNow, Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1.75rem, 1.6033rem + 0.6522vw, 2.125rem)"
+    fontWeight: 400
+    lineHeight: "1"
+    letterSpacing: "-0.045em"
   title-sm:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(1.5rem, 1.4022rem + 0.4348vw, 1.75rem)"
-    fontWeight: 600
-    lineHeight: "1.25"
-    letterSpacing: "-0.02em"
-  title:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(1.75rem, 1.5543rem + 0.8696vw, 2.25rem)"
-    fontWeight: 600
-    lineHeight: "1.15"
-    letterSpacing: "-0.025em"
-  stat:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(1.75rem, 1.6522rem + 0.4348vw, 2rem)"
-    fontWeight: 500
-    lineHeight: "1.25"
-    letterSpacing: "-0.025em"
-  display:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(2.5rem, 2.1087rem + 1.7391vw, 3.5rem)"
-    fontWeight: 500
-    lineHeight: "1.05"
+    fontFamily: "SwissNow, Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1.75rem, 1.6033rem + 0.6522vw, 2.125rem)"
+    fontWeight: 400
+    lineHeight: "1"
     letterSpacing: "-0.035em"
+  title:
+    fontFamily: "SwissNow, Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.25rem, 1.8098rem + 1.9565vw, 3.375rem)"
+    fontWeight: 400
+    lineHeight: "0.95"
+    letterSpacing: "-0.045em"
+  stat:
+    fontFamily: "SwissNow, Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2rem, 1.8043rem + 0.8696vw, 2.5rem)"
+    fontWeight: 400
+    lineHeight: "1"
+    letterSpacing: "-0.045em"
+  display:
+    fontFamily: "SwissNow, Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.75rem, 2.2609rem + 2.1739vw, 4rem)"
+    fontWeight: 400
+    lineHeight: "0.95"
+    letterSpacing: "-0.045em"
+  wordmark:
+    fontFamily: "Diplomat, ui-serif, Georgia, serif"
+    fontSize: "2.375rem"
+    fontWeight: 400
+    lineHeight: "1"
+    letterSpacing: "-0.01em"
 rounded:
   sm: "6px"
   md: "8px"
@@ -244,20 +238,23 @@ A group of tiles pads its tiles by its radius minus theirs, so nested corners st
 
 ## Typography
 
-**Interface Font:** Geist (with system sans fallback), for all interface text.
-**Statement Font:** Diplomat (`font-serif`), for sparing statements on a heading or page role.
-**Display Font:** SwissNow (`font-display`), for a brand headline.
+**Display Font:** SwissNow (`--font-display`), carried by the display roles at weight 400: page, section, dialog, sheet and card titles, and figures.
+**Interface Font:** Geist (with system sans fallback), for all interface text: body, labels, controls, tables and menus.
+**Wordmark Font:** Diplomat (`text-wordmark`), for the app's name in the shell (`AppShellTitle`) and nothing else.
 
-**Character:** a neutral, precise grotesk does the work; the serif appears rarely enough to mean something.
+**Character:** big, quiet SwissNow titles over a neutral, precise grotesk; the serif is the app's name and appears nowhere else.
 
 ### Hierarchy
 
-- **Interface roles** (`3xs` to `stat-sm`): fixed sizes, because controls and dense rows must not grow with the window. `table` for cells, `sm` for body and controls, `item` for a list row's title, `base` for reading text, `heading` for card, dialog, sheet and section titles, `lead` under a hero.
-- **Page roles** (`title-sm`, `title`, `stat`, `display`): fluid from a 360px to a 1280px window, each capped at 2.5x its floor so browser zoom still reaches 200% (WCAG 1.4.4).
+- **Interface roles** (Geist, fixed, because controls and dense rows must not grow with the window): `sm` for body, controls, captions, tags and column headers; `table` for cells; `item` for a list row's title or a nav item; `base` for reading text; `lead` under a hero. `xs` is a deprecated alias of `sm`, kept only so Tailwind's 12px does not return.
+- **Display roles** (SwissNow): `heading` for card, sheet and collapsible titles; `title-sm` for section and dialog titles and the title of a form or settings page; `title` for the page title; `stat-sm`, `stat` and `display` for figures and the one hero statement. All but `heading` are fluid from a 360px to a 1280px window, each capped at 2.5x its floor so browser zoom still reaches 200% (WCAG 1.4.4).
+- **Wordmark** (Diplomat): the app's name at the top-left of the shell.
 
 ### Named Rules
 
-**The Role Not Size Rule.** Text picks a role, never a pixel size. Each role carries its line height and tracking, and the heading roles their weight, so nothing adds `font-semibold` or `leading-*` on top.
+**The Role Not Size Rule.** Text picks a role, never a pixel size. Each role carries its line height, tracking and weight, and a display role its face, so nothing adds `font-*` or `leading-*` on top, and an app never overrides a kit title's size. A display role truncates with `overflow-x-clip text-ellipsis whitespace-nowrap`, because `truncate` clips the descenders of its tight line height.
+
+**The 14px Floor.** No text is smaller than 14px. `ft check` fails on `text-xs`, `text-2xs` and `text-3xs`.
 
 ## Layout
 

@@ -29,8 +29,8 @@ function useCollapsible() {
 // without a divider, between them stays equal.
 const PAD = { sm: "[--collapsible-pad:--spacing(3.5)]", md: "[--collapsible-pad:--spacing(5)]" };
 
-// `card` stands beside Cards, so it takes their radius and padding (after PAD, which it overrides)
-// and its title the CardTitle size: a History card under titled cards lines up with them.
+// `card` stands beside Cards, so it takes their radius and padding (after PAD, which it overrides):
+// a History card under titled cards lines up with them.
 const SURFACE = {
   default: "rounded-lg",
   card: "rounded-xl [--collapsible-pad:var(--card-padding)]",
@@ -48,7 +48,7 @@ interface CollapsibleSectionProps {
   divider?: boolean;
   chevron?: "start" | "end";
   size?: keyof typeof PAD;
-  /** `card` takes a Card's radius, padding and title size, for a section standing on the page canvas beside cards; `size` then has no effect. */
+  /** `card` takes a Card's radius and padding, for a section standing on the page canvas beside cards; `size` then has no effect. */
   variant?: keyof typeof SURFACE;
   className?: string;
 }
@@ -155,8 +155,8 @@ export function CollapsibleHeader({ children, meta, actions, className }: Collap
       >
         <div className="flex min-w-0 basis-full items-center gap-2 @sm/collapsible-header:contents">
           {chevron === "start" && <CollapsibleChevron />}
-          <CollapsibleTrigger className="min-w-0 flex-1 text-left text-sm font-medium outline-none group-data-[variant=card]/collapsible-section:text-base after:absolute after:inset-0 after:rounded-lg group-data-[variant=card]/collapsible-section:after:rounded-xl focus-visible:after:focus-ring-inset">
-            <span className="block truncate">{children}</span>
+          <CollapsibleTrigger className="min-w-0 flex-1 text-left text-heading outline-none after:absolute after:inset-0 after:rounded-lg group-data-[variant=card]/collapsible-section:after:rounded-xl focus-visible:after:focus-ring-inset">
+            <span className="block overflow-x-clip text-ellipsis whitespace-nowrap">{children}</span>
           </CollapsibleTrigger>
           {chevron === "end" && (
             <span className="flex @sm/collapsible-header:order-2">
@@ -172,7 +172,7 @@ export function CollapsibleHeader({ children, meta, actions, className }: Collap
             )}
           >
             {meta && (
-              <span className="min-w-0 truncate text-xs text-muted-foreground @sm/collapsible-header:order-1 @sm/collapsible-header:shrink-0">
+              <span className="min-w-0 truncate text-sm text-muted-foreground @sm/collapsible-header:order-1 @sm/collapsible-header:shrink-0">
                 {meta}
               </span>
             )}

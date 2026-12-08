@@ -33,7 +33,7 @@ export const AllStates: Story = {
     <div className="flex flex-col gap-6">
       {CASES.map((example) => (
         <div key={example.label} className="flex flex-col gap-2">
-          <code className="text-xs text-muted-foreground">{example.label}</code>
+          <code className="text-sm text-muted-foreground">{example.label}</code>
           <Pagination
             page={example.page}
             pageSize={25}

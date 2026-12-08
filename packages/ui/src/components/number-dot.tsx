@@ -12,7 +12,7 @@ export function NumberDot({ count, className }: NumberDotProps) {
     <span
       data-slot="number-dot"
       className={cn(
-        "ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-muted-foreground/10 px-1 text-2xs font-medium text-muted-foreground tabular-nums",
+        "ml-1.5 inline-flex h-5.5 min-w-5.5 items-center justify-center rounded-full bg-muted-foreground/10 px-1 text-sm font-medium text-muted-foreground tabular-nums",
         className,
       )}
     >

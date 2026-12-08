@@ -269,7 +269,7 @@ function TableHead({
       data-numeric={numeric || undefined}
       data-sticky={sticky}
       className={cn(
-        "px-2 pt-0 pb-2 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5",
+        "px-2 pt-0 pb-2 text-left align-middle text-sm font-medium whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5",
         edgeInsetClassName,
         stickyCellClassName,
         scrollEdgeClassName,

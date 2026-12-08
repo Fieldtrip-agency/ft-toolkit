@@ -199,7 +199,7 @@ function PagePager({
       className={cn("flex items-center gap-(--gap-xs)", className)}
       {...props}
     >
-      <span className="px-1 text-xs text-muted-foreground tabular-nums">
+      <span className="px-1 text-sm text-muted-foreground tabular-nums">
         {position} of {total}
       </span>
       <IconButton
@@ -256,7 +256,7 @@ function PageSection({ title, meta, description, actions, className, children, .
           <div className="flex min-w-0 flex-col gap-1">
             {title ? (
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                <h2 className="text-heading">{title}</h2>
+                <h2 className="text-title-sm">{title}</h2>
                 {meta ? (
                   <span data-slot="page-section-meta" className="text-sm text-muted-foreground tabular-nums">
                     {meta}

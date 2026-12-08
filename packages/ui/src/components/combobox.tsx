@@ -330,7 +330,7 @@ function ComboboxChip({
       data-slot="combobox-chip"
       className={cn(
         chipClassName,
-        "h-7 w-fit justify-center gap-0.5 px-3 text-xs has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0.5",
+        "h-7 w-fit justify-center gap-0.5 px-3 text-sm has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0.5",
         className
       )}
       {...props}

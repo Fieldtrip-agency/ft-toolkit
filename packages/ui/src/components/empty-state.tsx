@@ -59,7 +59,7 @@ const SIZE_CLASS = {
     header: "max-w-sm gap-2",
     title: "text-heading",
     description: "text-sm/5.5",
-    meta: "text-xs text-subtle-foreground",
+    meta: "text-sm text-subtle-foreground",
     button: "default",
   },
   page: {

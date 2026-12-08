@@ -49,7 +49,7 @@ type RenderAppNavLink<Item, SubItem> = (
 type AppNavProps<Item extends AppNavItem, SubItem extends AppNavSubItem> = {
   items: AppNavParent<Item, SubItem>[];
   renderLink: RenderAppNavLink<Item, SubItem>;
-  /** The group's overline. Render one AppNav per group. */
+  /** The group's label. Render one AppNav per group. */
   label?: ReactNode;
   /** Lets the label fold the group away. Needs `label`. */
   collapsible?: boolean;
@@ -73,7 +73,7 @@ const TRAILING_MAKES_WAY_CLASS =
 function AppNavCount({ count }: { count?: number }) {
   if (count == null) return null;
   return (
-    <span data-slot="app-nav-count" className="text-xs text-subtle-foreground tabular-nums">
+    <span data-slot="app-nav-count" className="text-sm text-subtle-foreground tabular-nums">
       {count}
     </span>
   );

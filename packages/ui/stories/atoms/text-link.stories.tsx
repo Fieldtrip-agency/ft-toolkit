@@ -49,7 +49,7 @@ export const Playground: Story = {};
 /** `muted` for quiet footer links. */
 export const Footer: Story = {
   render: () => (
-    <div className="flex items-center gap-3 text-xs">
+    <div className="flex items-center gap-3 text-sm">
       <span className="text-subtle-foreground">© 2026 Fieldtrip</span>
       <TextLink href="#help">Help</TextLink>
       <TextLink href="#privacy">Privacy</TextLink>

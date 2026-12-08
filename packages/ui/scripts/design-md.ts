@@ -67,11 +67,33 @@ function colorTokens(theme: string): TokenGroup {
   return Object.fromEntries([...interfaceColors, ...brand]);
 }
 
+function faceName(stack: string): string {
+  return stack
+    .replace(/var\(--font-geist-sans\)/g, "Geist")
+    .replace(/var\(--[a-z0-9-]+, "([^"]+)"\)/g, "$1")
+    .replaceAll('"', "");
+}
+
+function roleFaces(theme: string): Map<string, string> {
+  const faces = declarationsOf(theme, "@theme");
+  const bindings = theme.matchAll(
+    /^@utility text-([a-z0-9-]+) \{\n\s*font-family: var\(--(font-[a-z0-9-]+)\);\n\}/gm,
+  );
+  return new Map(
+    [...bindings].map(([, role = "", face = ""]) => [role, faceName(faces.get(face) ?? "")]),
+  );
+}
+
+// text-xs is kept only so Tailwind's 12px default does not return; delete it with --text-xs once Pool has no text-xs.
+const DEPRECATED_ROLES = new Set(["xs"]);
+
 function typographyTokens(theme: string): TokenGroup {
   const scale = declarationsOf(theme, "@theme");
+  const faces = roleFaces(theme);
   const roles = [...scale.keys()]
     .filter((name) => /^text-[a-z0-9-]+$/.test(name) && !name.includes("--"))
-    .map((name) => name.replace(/^text-/, ""));
+    .map((name) => name.replace(/^text-/, ""))
+    .filter((role) => !DEPRECATED_ROLES.has(role));
   return Object.fromEntries(
     roles.map((role) => {
       const property = (suffix: string) => scale.get(`text-${role}--${suffix}`);
@@ -80,7 +102,7 @@ function typographyTokens(theme: string): TokenGroup {
       return [
         role,
         {
-          fontFamily: INTERFACE_FONT_FAMILY,
+          fontFamily: faces.get(role) ?? INTERFACE_FONT_FAMILY,
           fontSize: scale.get(`text-${role}`) ?? "",
           ...(fontWeight ? { fontWeight: Number(fontWeight) } : {}),
           lineHeight: property("line-height") ?? "",

@@ -192,8 +192,7 @@ function EligibilitySheet() {
           <Inline gap="md" wrap={false}>
             <PersonAvatar name="Aisha Grant" size="xl" decorative />
             <Stack gap="xs">
-              {/* The person's name is the sheet's Diplomat statement, as on I&R's request page. */}
-              <SheetTitle className="font-serif text-2xl font-normal">Aisha Grant</SheetTitle>
+              <SheetTitle>Aisha Grant</SheetTitle>
               <SheetDescription>Senior Designer, IC3, Creative</SheetDescription>
             </Stack>
           </Inline>

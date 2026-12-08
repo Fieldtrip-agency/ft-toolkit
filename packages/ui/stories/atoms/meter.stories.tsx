@@ -27,7 +27,7 @@ export const Fill: Story = {
     <div className="flex w-60 flex-col gap-2 rounded-xl border bg-card p-4">
       <div className="flex items-baseline justify-between">
         <span className="text-sm font-medium">Seats</span>
-        <span className="text-xs text-muted-foreground tabular-nums">14 of 20</span>
+        <span className="text-sm text-muted-foreground tabular-nums">14 of 20</span>
       </div>
       <Meter value={70} fill />
       <Meter value={70} fill label="70%" />

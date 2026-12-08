@@ -16,6 +16,10 @@ const RULES = [
     pattern: /(?<![\w-])text-(?:lg|xl|[2-9]xl)\b/g,
     reason: "size outside the type roles (heading, lead, stat-sm, title-sm, title, stat, display)",
   },
+  {
+    pattern: /(?<![\w-])text-(?:xs|2xs|3xs)\b/g,
+    reason: "below the 14px floor, use text-sm",
+  },
   { pattern: /\bfont-\[\d+\]/g, reason: "hand-set font weight" },
   {
     pattern: /\bfont-(?:bold|extrabold|black)\b/g,

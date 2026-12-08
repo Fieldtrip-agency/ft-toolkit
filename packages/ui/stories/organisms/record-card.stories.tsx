@@ -171,7 +171,7 @@ export const Loading: Story = {
 export const InAGrid: Story = {
   render: () => (
     <Stack gap="md" className="w-5xl">
-      <span className="text-xs text-muted-foreground tabular-nums">
+      <span className="text-sm text-muted-foreground tabular-nums">
         {campaignCount(CLIENT_PROJECTS.length)}
       </span>
       <Grid cols={2} gap="md" className="xl:grid-cols-3">
@@ -208,7 +208,7 @@ function CampaignsTable() {
                   <Stack gap="none" className="min-w-0">
                     <span className="truncate font-medium">{project.name}</span>
                     {project.description ? (
-                      <span className="truncate text-xs text-subtle-foreground">
+                      <span className="truncate text-sm text-subtle-foreground">
                         {project.description}
                       </span>
                     ) : null}
@@ -238,7 +238,7 @@ export const ViewSwitch: Story = {
     <Tabs defaultValue="cards" className="w-5xl">
       <Stack gap="md">
         <Inline justify="between">
-          <span className="text-xs text-muted-foreground tabular-nums">
+          <span className="text-sm text-muted-foreground tabular-nums">
             {campaignCount(CLIENT_PROJECTS.length)}
           </span>
           <TabsList

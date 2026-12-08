@@ -194,7 +194,7 @@ export const PageSizes: Story = {
             title="Something went wrong"
             action={{ label: "Try again", variant: "outline", onClick: fn() }}
             secondaryAction={{ label: "Contact us", variant: "default", href: "#support" }}
-            meta={<span className="font-mono text-xs">3871502946</span>}
+            meta={<span className="font-mono text-sm">3871502946</span>}
           />
         </CenteredPage>
       </div>

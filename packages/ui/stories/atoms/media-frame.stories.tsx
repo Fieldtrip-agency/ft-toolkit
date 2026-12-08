@@ -134,7 +134,7 @@ export const TopScrim: Story = {
       src={photo(16)}
     >
       <MediaFrameOverlay placement="top" className="items-center p-1 pl-3">
-        <span className="truncate text-xs">Oura - morning routine.mp4</span>
+        <span className="truncate text-sm">Oura - morning routine.mp4</span>
         <Badge variant="secondary" size="sm">
           0:34
         </Badge>

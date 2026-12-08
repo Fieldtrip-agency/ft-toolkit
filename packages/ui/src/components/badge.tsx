@@ -38,8 +38,8 @@ const badgeVariants = cva(
         neutral: toneColorClassName.neutral,
       },
       size: {
-        sm: "h-5 gap-1 px-2 text-2xs [&>svg]:size-3",
-        md: "h-6 gap-1.5 px-2.5 text-xs [&>svg]:size-3.5",
+        sm: "h-6 gap-1 px-2 text-sm [&>svg]:size-3",
+        md: "h-6.5 gap-1.5 px-2.5 text-sm [&>svg]:size-3.5",
         lg: cn(controlHeightClassName.sm, "gap-1.5 px-3.5 text-sm [&>svg]:size-4"),
       },
       solid: {

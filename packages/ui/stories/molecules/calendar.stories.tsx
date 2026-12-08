@@ -21,7 +21,7 @@ export const AllStates: Story = {
   render: () => (
     <div className="flex items-start gap-6">
       <div className="flex flex-col gap-2">
-        <code className="text-xs text-muted-foreground">single, today, disabled weekends</code>
+        <code className="text-sm text-muted-foreground">single, today, disabled weekends</code>
         <Calendar
           mode="single"
           today={TODAY}
@@ -31,7 +31,7 @@ export const AllStates: Story = {
         />
       </div>
       <div className="flex flex-col gap-2">
-        <code className="text-xs text-muted-foreground">range</code>
+        <code className="text-sm text-muted-foreground">range</code>
         <Calendar
           mode="range"
           today={TODAY}
@@ -40,7 +40,7 @@ export const AllStates: Story = {
         />
       </div>
       <div className="flex flex-col gap-2">
-        <code className="text-xs text-muted-foreground">month and year dropdowns</code>
+        <code className="text-sm text-muted-foreground">month and year dropdowns</code>
         <Calendar
           mode="single"
           captionLayout="dropdown"

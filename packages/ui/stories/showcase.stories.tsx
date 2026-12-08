@@ -479,7 +479,7 @@ const TILES: ReactNode[] = [
           {["Hook", "Demo", "Call to action"].map((clip) => (
             <div
               key={clip}
-              className="flex aspect-[9/16] items-end rounded-md bg-muted p-2 text-2xs text-muted-foreground"
+              className="flex aspect-[9/16] items-end rounded-md bg-muted p-2 text-sm text-muted-foreground"
             >
               {clip}
             </div>

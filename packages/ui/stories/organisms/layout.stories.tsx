@@ -108,7 +108,7 @@ export const FixedColumns: Story = {
     <Stack gap="xl">
       {([2, 3, 4] as const).map((cols) => (
         <Stack key={cols} gap="sm">
-          <code className="text-xs text-muted-foreground">cols={cols}</code>
+          <code className="text-sm text-muted-foreground">cols={cols}</code>
           <Grid cols={cols}>
             {STATS.slice(0, cols).map(([label, value, meta]) => (
               <StatTile key={label} label={label} value={value} meta={meta} />

@@ -30,7 +30,7 @@ export function AnnotationCaption({
   return (
     <span
       data-annotation
-      className={cn("font-mono text-2xs tracking-wide text-subtle-foreground", className)}
+      className={cn("font-mono text-sm tracking-wide text-subtle-foreground", className)}
     >
       {children}
     </span>
