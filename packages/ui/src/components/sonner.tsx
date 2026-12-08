@@ -21,7 +21,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-bg": "var(--popover)",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "color-mix(in oklab, var(--foreground) 5%, transparent)",
-          "--border-radius": "calc(var(--radius) + 4px)",
+          "--border-radius": "var(--radius-xl)",
         } as React.CSSProperties
       }
       toastOptions={{

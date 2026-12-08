@@ -35,8 +35,8 @@ const RULES = [
     reason: "hand-set colour, use a token",
   },
   {
-    pattern: /(?<![\w-])rounded(?:-[trblse]{1,2})?-(?:\[[^\]]+\]|3xl|4xl)/g,
-    reason: "radius outside the roles (sm, md, lg, xl, 2xl, full)",
+    pattern: /(?<![\w-])rounded(?:-[trblse]{1,2})?-(?:\[[^\]]+\]|4xl)/g,
+    reason: "radius outside the roles (sm, md, lg, xl, 2xl, 3xl, full)",
   },
   { pattern: /(?<![\w-])shadow-\[[^\]]+\]/g, reason: "hand-set shadow, use a shadow token" },
   {

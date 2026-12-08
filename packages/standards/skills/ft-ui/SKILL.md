@@ -72,12 +72,17 @@ every marker. Then sort it:
   still reaches 200%. `text-wordmark` (Diplomat) is the app's name, set only by `AppShellTitle`.
   Truncate a display role with `overflow-x-clip text-ellipsis whitespace-nowrap`: `truncate` clips
   its descenders.
-- Radius by role: `rounded-sm` checkbox, `rounded-lg` menu item and every
-  field in a form or dialog (Input, SearchInput, Select, Combobox, DatePicker, InputGroup, Textarea),
-  `rounded-xl` menu, popover, card or table frame, `rounded-2xl` dialog or hero, `rounded-full`
-  buttons, badges, chips, tabs, avatars, and fields inside a `PageToolbar` (the shell's search and
-  filters; automatic, no class needed). Shadows
-  `shadow-hairline|raised|subtle|elevated`.
+- Radius by role, all from one `--radius`: `rounded-sm` (6px) a checkbox or key, `rounded-md`
+  (12px) a menu or listbox row, a list row, an entity tile, a tooltip or a skeleton, `rounded-lg`
+  (18px) a menu, popover or calendar panel, a white tile in a group or a table row, `rounded-xl`
+  (20px) a photo card, a table frame, an alert, a side sheet or a textarea, `rounded-2xl` (26px) a
+  card, a tinted tile, a collapsible or a wrapped tab track, `rounded-3xl` (28px) the shell panel,
+  a dialog or a group of tiles. Every single-line field and control is `rounded-full`: buttons,
+  Input, SearchInput, Select, Combobox, DatePicker, a single-line InputGroup, badges, chips, tabs,
+  avatars and nav items. A textarea, a block InputGroup or a wrapping chips field
+  (`ComboboxChips`) is `rounded-xl`. A group of tiles is `rounded-3xl` and pads and spaces its
+  `rounded-lg` tiles by the step between the two (10px), so their corners stay concentric for any
+  `--radius`. Shadows `shadow-hairline|raised|subtle|elevated|floating|overlay`.
 - Card is the container for any custom content; Stat parts give a figure its look; there is no
   stat card component. `CardTitle` is an `h2` so screen readers can jump between cards; inside a
   titled `PageSection` give it `level={3}` (`RecordCardHeader titleLevel={3}`).

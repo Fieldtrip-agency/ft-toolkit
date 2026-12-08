@@ -15,8 +15,9 @@ describe("cn", () => {
     }
   });
 
-  it("lets a later type role or shadow replace an earlier one", () => {
+  it("lets a later type role, radius or shadow replace an earlier one", () => {
     expect(cn("text-sm", "text-table")).toBe("text-table");
+    expect(cn("rounded-lg", "rounded-3xl")).toBe("rounded-3xl");
     expect(cn("shadow-hairline", "shadow-none")).toBe("shadow-none");
     expect(cn("shadow-raised", "shadow-elevated")).toBe("shadow-elevated");
     expect(cn("ease-out", "ease-out-expo")).toBe("ease-out-expo");

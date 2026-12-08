@@ -373,7 +373,7 @@ function SidebarGroupLabel({
       data-slot="sidebar-group-label"
       data-sidebar="group-label"
       className={cn(
-        "text-subtle-foreground mb-1 flex h-8 shrink-0 items-center rounded-lg px-2.5 text-sm font-medium outline-hidden transition-[margin,opacity] duration-(--duration-slow) ease-out-expo focus-visible:focus-ring-inset [&>svg]:size-2 [&>svg]:shrink-0",
+        "text-subtle-foreground mb-1 flex h-8 shrink-0 items-center rounded-full px-2.5 text-sm font-medium outline-hidden transition-[margin,opacity] duration-(--duration-slow) ease-out-expo focus-visible:focus-ring-inset [&>svg]:size-2 [&>svg]:shrink-0",
         "group-data-[collapsible=icon]:-mt-9 group-data-[collapsible=icon]:opacity-0",
         className,
       )}
@@ -417,7 +417,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 const sidebarMenuButtonClassName =
-  "peer/menu-button flex h-9 w-full items-center gap-2.5 overflow-hidden rounded-lg px-2.5 py-2 text-left text-sm text-sidebar-foreground outline-hidden transition-[width,height,padding,color,background-color,box-shadow] duration-(--duration-fast) ease-out-expo hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:focus-ring-inset active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-card data-[active=true]:font-medium data-[active=true]:text-foreground data-[active=true]:shadow-raised data-[active=true]:hover:bg-card data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:p-2.5! [&>span:last-child]:truncate [&_svg]:size-4 [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground data-[active=true]:[&_svg:not([class*='text-'])]:text-foreground";
+  "peer/menu-button flex h-9 w-full items-center gap-2.5 overflow-hidden rounded-full px-2.5 py-2 text-left text-sm text-sidebar-foreground outline-hidden transition-[width,height,padding,color,background-color,box-shadow] duration-(--duration-fast) ease-out-expo hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:focus-ring-inset active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-card data-[active=true]:font-medium data-[active=true]:text-foreground data-[active=true]:shadow-raised data-[active=true]:hover:bg-card data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:p-2.5! [&>span:last-child]:truncate [&_svg]:size-4 [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground data-[active=true]:[&_svg:not([class*='text-'])]:text-foreground";
 
 // Only tooltip rows subscribe to the sidebar state: a toggle would otherwise re-render every row
 // while the collapse animation starts, which stutters on long lists.
@@ -512,7 +512,7 @@ function SidebarMenuSubButton({
       data-sidebar="menu-sub-button"
       data-active={isActive}
       className={cn(
-        "flex h-8 min-w-0 items-center gap-2 overflow-hidden rounded-lg px-2.5 text-sm text-sidebar-foreground outline-hidden transition-[color,background-color] duration-(--duration-fast) ease-out-expo",
+        "flex h-8 min-w-0 items-center gap-2 overflow-hidden rounded-full px-2.5 text-sm text-sidebar-foreground outline-hidden transition-[color,background-color] duration-(--duration-fast) ease-out-expo",
         "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:focus-ring-inset active:bg-sidebar-accent",
         "aria-disabled:pointer-events-none aria-disabled:opacity-50",
         "data-[active=true]:bg-card data-[active=true]:font-medium data-[active=true]:text-foreground data-[active=true]:shadow-raised data-[active=true]:hover:bg-card",

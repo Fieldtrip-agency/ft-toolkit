@@ -33,7 +33,7 @@ const PAD = { sm: "[--collapsible-pad:--spacing(3.5)]", md: "[--collapsible-pad:
 // a History card under titled cards lines up with them.
 const SURFACE = {
   default: "rounded-lg",
-  card: "rounded-xl [--collapsible-pad:var(--card-padding)]",
+  card: "rounded-2xl [--collapsible-pad:var(--card-padding)]",
 } as const;
 
 // --duration-slow in seconds: motion/react takes a number, not a CSS variable.
@@ -155,7 +155,7 @@ export function CollapsibleHeader({ children, meta, actions, className }: Collap
       >
         <div className="flex min-w-0 basis-full items-center gap-2 @sm/collapsible-header:contents">
           {chevron === "start" && <CollapsibleChevron />}
-          <CollapsibleTrigger className="min-w-0 flex-1 text-left text-heading outline-none after:absolute after:inset-0 after:rounded-lg group-data-[variant=card]/collapsible-section:after:rounded-xl focus-visible:after:focus-ring-inset">
+          <CollapsibleTrigger className="min-w-0 flex-1 text-left text-heading outline-none after:absolute after:inset-0 after:rounded-lg group-data-[variant=card]/collapsible-section:after:rounded-2xl focus-visible:after:focus-ring-inset">
             <span className="block overflow-x-clip text-ellipsis whitespace-nowrap">{children}</span>
           </CollapsibleTrigger>
           {chevron === "end" && (

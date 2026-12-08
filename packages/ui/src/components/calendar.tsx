@@ -33,7 +33,7 @@ function Calendar({
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
-        "group/calendar rounded-xl bg-card p-4 [--cell-size:--spacing(9)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
+        "group/calendar rounded-lg bg-card p-4 [--cell-size:--spacing(9)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
         className
@@ -74,7 +74,7 @@ function Calendar({
           defaultClassNames.dropdowns
         ),
         dropdown_root: cn(
-          "relative rounded-lg border border-input bg-card shadow-hairline has-focus-visible:focus-ring",
+          "relative rounded-full border border-input bg-card shadow-hairline has-focus-visible:focus-ring",
           defaultClassNames.dropdown_root
         ),
         dropdown: cn(
@@ -85,7 +85,7 @@ function Calendar({
           "font-medium select-none",
           captionLayout === "label"
             ? "text-sm"
-            : "flex h-8 items-center gap-1 rounded-lg pr-2.5 pl-3.5 text-sm [&>svg]:size-3.5 [&>svg]:text-subtle-foreground",
+            : "flex h-8 items-center gap-1 rounded-full pr-2.5 pl-3.5 text-sm [&>svg]:size-3.5 [&>svg]:text-subtle-foreground",
           defaultClassNames.caption_label
         ),
         table: "w-full border-collapse",

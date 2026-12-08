@@ -132,10 +132,11 @@ typography:
     letterSpacing: "-0.01em"
 rounded:
   sm: "6px"
-  md: "8px"
-  lg: "10px"
-  xl: "14px"
-  2xl: "18px"
+  md: "12px"
+  lg: "18px"
+  xl: "20px"
+  2xl: "26px"
+  3xl: "28px"
 spacing:
   control-xs: "2rem"
   control-sm: "2.25rem"
@@ -283,9 +284,22 @@ Values live in `theme.css` (`@theme inline`); the DESIGN.md token schema has no 
 
 ## Shapes
 
-Soft, consistent corners from one `--radius`: the `rounded` scale steps down for small controls and up for large containers. Single-line controls (buttons, badges, chips, tabs, avatars, toolbar fields) are fully rounded pills; fields in a form or dialog take the smaller field radius. The exact role-to-radius mapping is in the ft-ui skill.
+Soft, generous corners from one `--radius`: six roles sit fixed steps from it, so an app retunes every corner with that one token.
+
+- **`sm`**: a checkbox or a key.
+- **`md`**: a menu or listbox row, a list row, an entity tile, a tooltip, a skeleton.
+- **`lg`** (`--radius` itself): a menu, popover or calendar panel, a white tile in a group, a table row.
+- **`xl`**: a photo card, a table frame, an alert, a side sheet, a textarea.
+- **`2xl`**: a card, a tinted tile, a collapsible, a wrapped tab track.
+- **`3xl`**: the shell panel, a dialog, a group of tiles.
+
+Every single-line field and control (buttons, fields, badges, chips, tabs, avatars, nav items) is a fully rounded pill; a textarea, a block input group or a wrapping chips field is `xl`.
 
 Focus is one indicator everywhere: a solid 2px ring with a 2px gap (`focus-ring`), inset for rows and menu items in clipped containers.
+
+### Named Rules
+
+**The Concentric Corners Rule.** A nested corner is its container's radius minus the container's padding. A group of tiles is `3xl` and pads and spaces its `lg` tiles by the step between the two, which is the same for any `--radius`, so their corners stay concentric; a menu panel is `lg` and its rows `md` for the same reason.
 
 ## Components
 
@@ -293,7 +307,7 @@ The catalog is `src/components`, shown in Storybook (atoms, molecules, organisms
 
 - **Buttons:** fully rounded at the `control-*` heights; `default` (ink) is the one primary action, the rest `secondary`, `outline`, `ghost` or an icon. `destructive` only confirms a delete.
 - **Cards:** white on the canvas, `rounded-xl`, padded by `card-padding`. The container for any custom content. `CardTitle` is an `h2`; inside a titled `PageSection` it takes `level={3}`.
-- **Inputs:** field radius in forms and dialogs, pill inside a `PageToolbar`; `input` border, focus ring on focus.
+- **Inputs:** pills like the buttons beside them, a textarea `xl`; `input` border, focus ring on focus.
 - **Navigation:** `AppShell` + `AppNav`; the shell shows the app's name only.
 - **Tables:** `DataTableShell` + `DataTable` in a framed container; people appear as avatar stacks.
 

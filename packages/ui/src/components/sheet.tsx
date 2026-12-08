@@ -47,8 +47,8 @@ const sheetSideClassName = {
     "inset-y-0 right-0 h-full w-3/4 data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right",
   left: "inset-y-0 left-0 h-full w-3/4 data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left",
   bottom:
-    "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
-  top: "inset-x-0 top-0 max-h-[85dvh] rounded-b-2xl data-[state=open]:slide-in-from-top data-[state=closed]:slide-out-to-top",
+    "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-xl data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
+  top: "inset-x-0 top-0 max-h-[85dvh] rounded-b-xl data-[state=open]:slide-in-from-top data-[state=closed]:slide-out-to-top",
 } as const;
 
 const sheetSizeClassName = {

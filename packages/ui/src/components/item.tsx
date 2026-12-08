@@ -34,7 +34,7 @@ function ItemGroup({ asChild = false, frame = true, className, ...props }: ItemG
           ? "divide-y divide-border overflow-hidden rounded-xl border border-border bg-card"
           : // A tint that bled past the content edge read as misaligned next to a search field above
             // the list, so the row box, not its text, lines up with the surrounding content.
-            "[--item-padding-y:var(--gap-sm)] *:data-[slot=item]:rounded-lg",
+            "[--item-padding-y:var(--gap-sm)] *:data-[slot=item]:rounded-md",
         className,
       )}
       {...props}

@@ -32,8 +32,8 @@ const LOOKS = {
   },
   vertical: {
     list: "flex flex-col gap-1",
-    link: "h-9 w-full rounded-lg px-3 hover:bg-muted aria-[current=page]:font-medium",
-    indicator: "inset-0 rounded-lg bg-card shadow-raised",
+    link: "h-9 w-full rounded-full px-3 hover:bg-muted aria-[current=page]:font-medium",
+    indicator: "inset-0 rounded-full bg-card shadow-raised",
   },
 } as const;
 

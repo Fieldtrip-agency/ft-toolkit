@@ -24,8 +24,8 @@ export const controlSquareClassName = {
 export const controlHeightBySizeAttributeClassName =
   "data-[size=sm]:h-control-sm data-[size=default]:h-control-default";
 
-/** Fields are rounded-lg in forms and dialogs; in the page toolbar (search and filters on the shell) they are pills like the buttons beside them. */
-export const fieldRadiusClassName = "rounded-lg in-data-[slot=page-toolbar]:rounded-full";
+/** Single-line fields are pills, like the buttons beside them; a textarea, a block InputGroup and the wrapping ComboboxChips field are rounded-xl instead. */
+export const fieldRadiusClassName = "rounded-full";
 
 export const controlSurfaceClassName = [
   "border border-input bg-card shadow-hairline outline-none",
@@ -56,13 +56,13 @@ export const chipRemoveClassName =
   "text-muted-foreground hover:bg-foreground/8 hover:text-foreground";
 
 export const listboxPanelClassName =
-  "rounded-xl bg-popover text-popover-foreground shadow-elevated ring-1 ring-foreground/5";
+  "rounded-lg bg-popover text-popover-foreground shadow-elevated ring-1 ring-foreground/5";
 
-// Panel rounded-xl (16px) with p-1 (4px) leaves 12px for the items, so they are rounded-lg (12px).
-export const listboxPanelPaddingClassName = "p-1";
+// Panel rounded-lg (18px) with p-1.5 (6px) leaves 12px for the items, so they are rounded-md.
+export const listboxPanelPaddingClassName = "p-1.5";
 
 export const listboxItemClassName = [
-  "relative flex min-h-9 w-full cursor-default items-center gap-2 rounded-lg px-2.5 py-2 text-sm outline-hidden select-none focus-visible:focus-ring-inset pointer-coarse:min-h-10",
+  "relative flex min-h-9 w-full cursor-default items-center gap-2 rounded-md px-2.5 py-2 text-sm outline-hidden select-none focus-visible:focus-ring-inset pointer-coarse:min-h-10",
   "data-disabled:pointer-events-none data-disabled:opacity-50",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
 ].join(" ");
@@ -72,7 +72,7 @@ export const listboxIndicatorClassName =
 
 export const listboxLabelClassName = "px-2.5 pt-2 pb-1 text-sm text-subtle-foreground";
 
-export const listboxSeparatorClassName = "pointer-events-none -mx-1 my-1 h-px bg-border";
+export const listboxSeparatorClassName = "pointer-events-none my-1.5 h-px shrink-0 bg-border";
 
 const panelSlide =
   "data-[side=bottom]:slide-in-from-top-1 data-[side=top]:slide-in-from-bottom-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1";

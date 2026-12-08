@@ -43,12 +43,13 @@ const COLOR_GROUPS: ReadonlyArray<{ title: string; tokens: readonly TokenPair[] 
 const TONES = ["success", "warning", "info", "destructive", "neutral", "brand"] as const;
 
 const RADII = [
-  ["rounded-sm", "Checkbox"],
-  ["rounded-md", "Small chip, table row"],
-  ["rounded-lg", "Menu item, textarea, tooltip"],
-  ["rounded-xl", "Card, menu panel, table frame"],
-  ["rounded-2xl", "Dialog, hero card"],
-  ["rounded-full", "Controls, badges, avatars"],
+  ["rounded-sm", "6px. Checkbox, key"],
+  ["rounded-md", "12px. Menu row, entity tile, tooltip"],
+  ["rounded-lg", "18px. Menu, popover, a white tile in a group"],
+  ["rounded-xl", "20px. Photo card, sheet, textarea, frame"],
+  ["rounded-2xl", "26px. Card, collapsible"],
+  ["rounded-3xl", "28px. Shell panel, dialog, a group of tiles"],
+  ["rounded-full", "Controls, fields, badges, avatars"],
 ] as const;
 
 const ELEVATIONS = [
@@ -220,13 +221,22 @@ export const Radius: Story = {
           </div>
         ))}
       </div>
-      <Section title="Nesting: inner radius = outer radius − padding (rounded-xl panel, p-1, rounded-lg items)">
-        <div className="flex w-56 flex-col rounded-xl border border-border bg-popover p-1 shadow-elevated">
+      <Section title="Nesting: inner radius = outer radius − padding (rounded-lg panel, p-1.5, rounded-md items)">
+        <div className="flex w-56 flex-col rounded-lg border border-border bg-popover p-1.5 shadow-elevated">
           {["Edit", "Duplicate", "Archive"].map((label, index) => (
             <div
               key={label}
-              className={`rounded-lg px-3 py-2 text-sm ${index === 0 ? "bg-muted" : ""}`}
+              className={`rounded-md px-3 py-2 text-sm ${index === 0 ? "bg-muted" : ""}`}
             >
+              {label}
+            </div>
+          ))}
+        </div>
+      </Section>
+      <Section title="A group of tiles: rounded-3xl, p-2.5 and gap-2.5, so its rounded-lg tiles stay concentric">
+        <div className="surface-muted grid w-md grid-cols-2 gap-2.5 rounded-3xl p-2.5">
+          {["Followers", "Engagement", "Posts", "Reach"].map((label) => (
+            <div key={label} className="surface-card rounded-lg p-(--item-padding-x) text-sm">
               {label}
             </div>
           ))}

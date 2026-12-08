@@ -293,12 +293,20 @@
   --color-surface: var(--surface);
   --color-hover: var(--hover);
   --color-track: var(--track);
-  /* Radius roles: sm a checkbox, md a row or menu item, lg a menu, popover or textarea, xl a card or table frame, 2xl a dialog or hero. Single-line controls are rounded-full. */
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  /*
+   * Radius roles, one --radius (18px) apart by fixed steps: sm 6 a checkbox or key, md 12 a menu row, an
+   * entity tile or a tooltip, lg 18 a menu, popover or a white tile in a group, xl 20 a photo card, a
+   * sheet, a textarea or a frame, 2xl 26 a card or a collapsible, 3xl 28 the shell panel, a dialog or a
+   * group of tiles. A group pads by 10px, the 3xl - lg step, so its tiles' corners stay concentric.
+   * Every single-line control and field is rounded-full. An app tunes --radius between 0.875rem and
+   * 1.375rem; below 0.75rem sm reaches 0.
+   */
+  --radius-sm: calc(var(--radius) - 12px);
+  --radius-md: calc(var(--radius) - 6px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 2px);
   --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 10px);
   --shadow-hairline: 0px 1px 2px 0px rgb(20 20 16 / 0.04);
   --shadow-raised: 0px 1px 2px 0px rgb(20 20 16 / 0.06), 0px 0px 0px 1px rgb(20 20 16 / 0.04);
   --shadow-subtle: 0px 4px 8px -2px rgb(20 20 16 / 0.06), 0px 2px 4px -2px rgb(20 20 16 / 0.04);
@@ -364,7 +372,7 @@
   --border: oklch(0.9447 0.001 106.4);
   --input: oklch(0.8523 0.0109 106.6);
   --ring: #191910;
-  --radius: 0.625rem;
+  --radius: 1.125rem;
   /* Spacing roles. Layout components read these; an app changes its density by overriding them. */
   --gap-xs: 0.375rem;
   --gap-sm: 0.5rem;

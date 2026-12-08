@@ -54,7 +54,7 @@ function InlineSelectionBar({
       data-slot="data-table-selection-bar"
       data-variant="inline"
       className={cn(
-        "flex min-w-0 flex-wrap items-center gap-x-(--gap-md) gap-y-(--gap-sm) rounded-xl border border-border bg-card px-5 py-3.5",
+        "flex min-w-0 flex-wrap items-center gap-x-(--gap-md) gap-y-(--gap-sm) rounded-full border border-border bg-card px-5 py-3.5",
         className,
       )}
     >

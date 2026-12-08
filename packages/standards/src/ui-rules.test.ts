@@ -67,13 +67,13 @@ describe("uiRuleProblems", () => {
   it("reports hand-set radius, shadows, style colours and transition-all", () => {
     const appDir = appWith({
       "src/tile.tsx":
-        '<div className="rounded-[10px] rounded-t-3xl shadow-[0_2px_4px_#000] transition-all" style={{ color: "#ff0000" }} />\n<div className="rounded-xl rounded-full shadow-elevated transition-colors" style={{ color: "var(--brand)" }} />',
+        '<div className="rounded-[10px] rounded-t-4xl shadow-[0_2px_4px_#000] transition-all" style={{ color: "#ff0000" }} />\n<div className="rounded-xl rounded-full shadow-elevated transition-colors" style={{ color: "var(--brand)" }} />',
     });
 
     expect(uiRuleProblems(appDir).sort()).toEqual([
       'src/tile.tsx:1 color: "# (hand-set colour in a style, use a token)',
-      "src/tile.tsx:1 rounded-[10px] (radius outside the roles (sm, md, lg, xl, 2xl, full))",
-      "src/tile.tsx:1 rounded-t-3xl (radius outside the roles (sm, md, lg, xl, 2xl, full))",
+      "src/tile.tsx:1 rounded-[10px] (radius outside the roles (sm, md, lg, xl, 2xl, 3xl, full))",
+      "src/tile.tsx:1 rounded-t-4xl (radius outside the roles (sm, md, lg, xl, 2xl, 3xl, full))",
       "src/tile.tsx:1 shadow-[0_2px_4px_#000] (hand-set shadow, use a shadow token)",
       "src/tile.tsx:1 transition-all (transition-all, animate only what changes)",
     ]);
@@ -92,7 +92,7 @@ describe("uiRuleProblems", () => {
   it("accepts the roles of the scale", () => {
     const appDir = appWith({
       "src/page.tsx":
-        '<h1 className="text-title">Title</h1>\n<p className="text-sm text-[var(--brand)]">Body</p>\n<p className="text-display">Hero</p>\n<h2 className="text-heading">Card</h2>\n<code className="text-[0.85em]">x</code>\n<p className="text-lead text-left">Lead</p>',
+        '<h1 className="text-title">Title</h1>\n<p className="text-sm text-[var(--brand)]">Body</p>\n<p className="text-display">Hero</p>\n<h2 className="text-heading">Card</h2>\n<code className="text-[0.85em]">x</code>\n<p className="text-lead text-left">Lead</p>\n<section className="rounded-3xl p-2.5">Group</section>',
     });
 
     expect(uiRuleProblems(appDir)).toEqual([]);
@@ -178,10 +178,10 @@ describe("uiRuleProblems", () => {
     ]);
   });
 
-  it("keeps @fieldtripagency/ui itself to the weights and type floor apps follow", () => {
+  it("keeps @fieldtripagency/ui itself to the weights, type floor and radius roles apps follow", () => {
     const uiDir = join(import.meta.dirname, "..", "..", "ui");
     const kitProblems = uiRuleProblems(uiDir).filter((problem) =>
-      ["weight", "14px floor"].some((rule) => problem.includes(rule)),
+      ["weight", "14px floor", "radius outside the roles"].some((rule) => problem.includes(rule)),
     );
 
     expect(kitProblems).toEqual([]);

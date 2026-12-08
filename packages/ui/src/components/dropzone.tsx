@@ -206,7 +206,7 @@ function DropzoneFile({
       <ItemMedia>
         <span
           className={cn(
-            "flex size-8 items-center justify-center rounded-lg",
+            "flex size-8 items-center justify-center rounded-md",
             error ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground",
           )}
         >

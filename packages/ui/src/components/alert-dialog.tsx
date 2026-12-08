@@ -100,7 +100,7 @@ function AlertDialogContent({
                 forceMount
                 className={cn(
                   overlayPanelClassName,
-                  "group/alert-dialog-content grid w-full gap-6 rounded-2xl p-7 outline-none data-[size=sm]:gap-5 data-[size=sm]:p-6",
+                  "group/alert-dialog-content grid w-full gap-6 rounded-3xl p-7 outline-none data-[size=sm]:gap-5 data-[size=sm]:p-6",
                   className
                 )}
                 {...props}
@@ -153,7 +153,7 @@ function AlertDialogMedia({
     <div
       data-slot="alert-dialog-media"
       data-variant={variant}
-      className={cn("bg-muted mb-2 inline-flex size-10 items-center justify-center rounded-lg text-foreground data-[variant=destructive]:bg-destructive/10 data-[variant=destructive]:text-destructive sm:group-data-[size=default]/alert-dialog-content:row-span-2 sm:group-data-[size=default]/alert-dialog-content:mb-0 sm:group-data-[size=default]/alert-dialog-content:self-center *:[svg:not([class*='size-'])]:size-5", className)}
+      className={cn("bg-muted mb-2 inline-flex size-10 items-center justify-center rounded-md text-foreground data-[variant=destructive]:bg-destructive/10 data-[variant=destructive]:text-destructive sm:group-data-[size=default]/alert-dialog-content:row-span-2 sm:group-data-[size=default]/alert-dialog-content:mb-0 sm:group-data-[size=default]/alert-dialog-content:self-center *:[svg:not([class*='size-'])]:size-5", className)}
       {...props}
     />
   )
