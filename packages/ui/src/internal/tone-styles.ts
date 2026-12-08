@@ -11,4 +11,6 @@ export const toneColorClassName = {
   warning: "[--tone:var(--color-warning)]",
   info: "[--tone:var(--color-info)]",
   destructive: "[--tone:var(--color-destructive)]",
+  neutral: "[--tone:var(--color-neutral)]",
+  brand: "[--tone:var(--color-brand)]",
 } as const;

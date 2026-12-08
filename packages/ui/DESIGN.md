@@ -31,7 +31,7 @@ colors:
   warning-foreground: "color-mix(in oklab, #ea4112 55%, #191910)"
   info: "#46bdf0"
   info-foreground: "color-mix(in oklab, #46bdf0 50%, #191910)"
-  neutral: "#a3a39a"
+  neutral: "oklch(0.7128 0.0128 106.7)"
   brand: "#ea4112"
   highlight: "#bccfef"
   highlight-foreground: "#191910"
@@ -196,11 +196,13 @@ A warm grey ramp on the ink's hue carries the interface; colour means something 
 
 ### Status
 
-- **Success, Warning, Info, Destructive, Neutral**: Fieldtrip's status hues for every app, so "Pending" or "Approved" reads the same everywhere; Neutral (stone) is a status that is neither good nor bad, such as Closed. The base token marks dots and icons; its `-foreground` pair is readable text in that colour on any neutral fill. Toned surfaces derive tint, ink and solid from `--tone` at fixed lightnesses (`theme.test.ts` checks AA and hue).
+- **Success, Warning, Info, Destructive, Neutral**: Fieldtrip's status hues for every app, so "Pending" or "Approved" reads the same everywhere; Neutral (stone) is a status that is neither good nor bad, such as Closed or Untested. The base token marks dots and icons; its `-foreground` pair is readable text in that colour on any neutral fill.
+- **Toned surfaces** (badges, the badge select, alerts): each takes a pastel tint, a dark ink and a solid from one `--tone` at fixed lightnesses, with the chroma capped so every hue stays itself. A grey group lowers the tint a step so it still stands out there. A neutral badge rests on the chip fill in muted text with a stone dot, and hovers to the stone tint. `theme.test.ts` checks AA and hue for every tone, on white and in a group.
+- **Tinted tile** (`surface-tone`): a tile that takes its `--tone` with more colour than a tint, for the one figure that stands out. Its chroma stops where the bluest tone would drift toward cyan.
 
 ### Brand Accent
 
-- **Brand** (`brand`): Fieldtrip orange, for decoration only (the verified seal, a count, a tinted tile), never a status. It is its own token, so an app can retune its accent without touching status.
+- **Brand** (`brand`): Fieldtrip orange, for decoration only (the verified seal, a count, a tinted tile), never a status. It is its own token, so an app can retune its accent without touching status. As a `--tone` it tints a tile like any status hue.
 
 ### Highlight
 
@@ -218,9 +220,10 @@ A warm grey ramp on the ink's hue carries the interface; colour means something 
 
 A surface changes what its neutral children look like through CSS variables, so a control, a chip or a row works on any surface without a usage rule, and server components need no React context. The defaults are the values on white; a surface utility switches them.
 
-- **`surface-muted`**: a grey group or card. Its controls and chips turn white, its hover steps to `accent` so nothing inside sinks, and its cutouts match the grey.
+- **`surface-muted`**: a grey group or card. Its controls and chips turn white, its hover and its tone tints step a shade deeper so nothing inside sinks, and its cutouts match the grey.
 - **`surface-card`**: a white tile inside a grey group; it switches every fill back to the values on white.
 - **`surface-highlight`**: the hero figure's highlight. It raises subtle text to muted, the lightest level that holds AA on it.
+- **`surface-tone`**: a tinted tile in the colour of the `--tone` set on it. Like the highlight, it raises subtle text to muted.
 
 | Variable | What reads it | On white | In a grey group | In the sidebar | In a table cell | On a hovered or selected row |
 |---|---|---|---|---|---|---|
@@ -229,6 +232,7 @@ A surface changes what its neutral children look like through CSS variables, so 
 | `hover` | ghost buttons, menu items, table row hover and selection | `muted` | `accent` | `sidebar-accent` | inherited | unchanged |
 | `chip` | tags, the neutral badge, chips, avatar fallbacks, entity tiles, keys, number dots | `chip` | `card` | `card` | inherited | unchanged |
 | `track` | progress dots, meters, progress tracks | ink, faint | ink, a step stronger | inherited | inherited | unchanged |
+| `tone-tint-l` | tone tints and the tinted tile | the base tint | a step deeper | the base tint | inherited | unchanged |
 
 A group of tiles pads its tiles by its radius minus theirs, so nested corners stay concentric for any `--radius` an app picks. A control in a table cell rests on the context's chip, so a row's actions never match the row's hover fill.
 

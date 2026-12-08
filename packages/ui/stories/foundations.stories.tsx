@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 
 type TokenPair = readonly [token: string, textToken?: string];
 
@@ -40,7 +40,7 @@ const COLOR_GROUPS: ReadonlyArray<{ title: string; tokens: readonly TokenPair[] 
   },
 ];
 
-const STATUS_TONES = ["success", "warning", "info", "destructive"] as const;
+const TONES = ["success", "warning", "info", "destructive", "neutral", "brand"] as const;
 
 const RADII = [
   ["rounded-sm", "Checkbox"],
@@ -136,23 +136,23 @@ export const Colors: Story = {
           </div>
         </Section>
       ))}
-      <Section title="Status: the base marks dots and icons, -foreground is text on a tint">
+      <Section title="Tones: a toned surface takes its tint, ink and dot from --tone; a tinted tile (surface-tone) takes more colour. Brand is decoration, never a status">
         <div className="flex flex-wrap gap-4">
-          {STATUS_TONES.map((tone) => (
-            <div key={tone} className="flex w-40 flex-col gap-1.5">
-              <div
-                className="flex h-16 flex-col justify-end gap-1 rounded-lg p-2 text-xs font-medium"
-                style={{
-                  background: `color-mix(in oklch, var(--${tone}) 12%, transparent)`,
-                  color: `var(--${tone}-foreground)`,
-                }}
-              >
-                <span className="size-1.5 rounded-full" style={{ background: `var(--${tone})` }} />
+          {TONES.map((tone) => (
+            <div
+              key={tone}
+              className="flex w-40 flex-col gap-1.5"
+              style={{ "--tone": `var(--color-${tone})` } as CSSProperties}
+            >
+              <div className="flex h-16 flex-col justify-end gap-1 rounded-lg bg-tone-tint p-2 text-xs font-medium text-tone-ink">
+                <span className="size-1.5 rounded-full bg-(--tone)" />
                 {tone}
               </div>
-              <code className="text-xs text-muted-foreground">
-                --{tone} · --{tone}-foreground
-              </code>
+              <div className="surface-tone flex h-16 flex-col justify-end rounded-2xl p-2">
+                <span className="text-sm font-medium text-tone-ink">Tile</span>
+                <span className="text-xs text-subtle-foreground">Subtle reads as muted</span>
+              </div>
+              <code className="text-xs text-muted-foreground">--{tone}</code>
             </div>
           ))}
         </div>

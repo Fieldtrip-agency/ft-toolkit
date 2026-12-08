@@ -27,6 +27,27 @@ describe("Badge asChild", () => {
   });
 });
 
+describe("Badge neutral", () => {
+  it("rests on the chip fill in muted text with a stone dot, and hovers to the stone tint as a link", () => {
+    const markup = renderToStaticMarkup(
+      <Badge variant="neutral" dot>
+        Closed
+      </Badge>,
+    );
+    const badgeClass = (markup.match(/^<span[^>]*class="([^"]*)"/)?.[1] ?? "").replaceAll(
+      "&amp;",
+      "&",
+    );
+    const dotClass = markup.match(/data-slot="badge-dot"[^>]*class="([^"]*)"/)?.[1] ?? "";
+
+    expect(badgeClass).toContain("bg-chip");
+    expect(badgeClass).toContain("text-muted-foreground");
+    expect(badgeClass).toContain("[--tone:var(--color-neutral)]");
+    expect(badgeClass).toContain("[a&]:hover:bg-tone-tint-hover");
+    expect(dotClass).toContain("bg-(--tone)");
+  });
+});
+
 describe("IconButton", () => {
   const render = (node: React.ReactElement) =>
     renderToStaticMarkup(<TooltipProvider>{node}</TooltipProvider>);

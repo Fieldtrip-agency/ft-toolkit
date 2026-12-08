@@ -95,7 +95,7 @@ const contrast = (foreground: Oklch, background: Oklch) =>
 const fromHex = (hex: string): Rgb =>
   [1, 3, 5].map((start) => decode(Number.parseInt(hex.slice(start, start + 2), 16) / 255)) as Rgb;
 
-const TONES = ["info", "success", "warning", "destructive"] as const;
+const TONES = ["info", "success", "warning", "destructive", "neutral", "brand"] as const;
 const NEUTRAL_SURFACES = [
   "card",
   "background",
@@ -121,66 +121,108 @@ const oklchOf = (color: Rgb): Oklch => {
   return [lab[0], Math.hypot(lab[1], lab[2]), hueOf(lab)];
 };
 
-const CHROMA = "min(calc(c * var(--tone-tint-chroma)), var(--tone-tint-chroma-max))";
+const TINT_CHROMA = "min(calc(c * var(--tone-tint-chroma)), var(--tone-tint-chroma-max))";
 const TONE_RECIPES = {
-  "tone-tint": `oklch(from var(--tone) var(--tone-tint-l) ${CHROMA} h)`,
-  "tone-tint-hover": `oklch(from var(--tone) calc(var(--tone-tint-l) + var(--tone-tint-step)) ${CHROMA} h)`,
-  "tone-tint-strong": `oklch(from var(--tone) calc(var(--tone-tint-l) + 2 * var(--tone-tint-step)) ${CHROMA} h)`,
-  "tone-ink": "oklch(from var(--tone) var(--tone-ink-l) calc(c * var(--tone-ink-chroma)) h)",
+  "tone-tint": `oklch(from var(--tone) var(--tone-tint-l) ${TINT_CHROMA} h)`,
+  "tone-tint-hover": `oklch(from var(--tone) calc(var(--tone-tint-l) + var(--tone-tint-step)) ${TINT_CHROMA} h)`,
+  "tone-tint-strong": `oklch(from var(--tone) calc(var(--tone-tint-l) + 2 * var(--tone-tint-step)) ${TINT_CHROMA} h)`,
+  "tone-ink":
+    "oklch(from var(--tone) var(--tone-ink-l) min(calc(c * var(--tone-ink-chroma)), var(--tone-ink-chroma-max)) h)",
   "tone-solid":
     "oklch(from var(--tone) clamp(var(--tone-solid-l-min), l, var(--tone-solid-l-max)) c h)",
 };
+const TILE_RECIPE =
+  "oklch(from var(--tone) var(--tone-tint-l) min(calc(c * var(--tone-tint-chroma)), var(--tone-tile-chroma-max)) h)";
 
 const TONE_TOKENS = {
   tintL: "tone-tint-l",
   tintChroma: "tone-tint-chroma",
   tintChromaMax: "tone-tint-chroma-max",
   tintStep: "tone-tint-step",
+  tileChromaMax: "tone-tile-chroma-max",
   inkL: "tone-ink-l",
   inkChroma: "tone-ink-chroma",
+  inkChromaMax: "tone-ink-chroma-max",
   solidMin: "tone-solid-l-min",
   solidMax: "tone-solid-l-max",
 } as const;
 
-function toneLightness(css: string): Record<keyof typeof TONE_TOKENS, number> {
-  const start = css.indexOf(":root {");
-  const block = start < 0 ? "" : css.slice(start, css.indexOf("\n}", start));
-  const values = Object.fromEntries(
-    [...block.matchAll(/--(tone-[a-z-]+):\s*(-?[\d.]+);/g)].map(([, name, value]) => [
+type ToneNumbers = Record<keyof typeof TONE_TOKENS, number>;
+
+const flatten = (css: string) =>
+  css.replace(/\s+/g, " ").replaceAll("( ", "(").replaceAll(" )", ")");
+
+const toneNumbersIn = (body: string): Record<string, number> =>
+  Object.fromEntries(
+    [...body.matchAll(/--(tone-[a-z-]+):\s*(-?[\d.]+);/g)].map(([, name, value]) => [
       name,
       Number(value),
     ]),
   );
+
+function toneNumbers(): ToneNumbers {
+  const values = toneNumbersIn(block(":root"));
   return Object.fromEntries(
     Object.entries(TONE_TOKENS)
       .filter(([, token]) => values[token] !== undefined)
       .map(([key, token]) => [key, values[token]]),
-  ) as Record<keyof typeof TONE_TOKENS, number>;
+  ) as ToneNumbers;
 }
 
-function toneColors([toneL, toneC, toneH]: Oklch, lightness: ReturnType<typeof toneLightness>) {
-  const tintC = Math.min(toneC * lightness.tintChroma, lightness.tintChromaMax);
-  const fills = [0, 1, 2].map((steps) =>
-    rgbOf(toOklab([lightness.tintL + steps * lightness.tintStep, tintC, toneH])),
+const groupTintL = () =>
+  toneNumbersIn(block("@utility surface-muted"))["tone-tint-l"] ?? Number.NaN;
+
+// Chromium 159 drops the hue of an sRGB colour under 0.02 OKLCH chroma when `oklch(from …)` reads it,
+// and paints the recipe at hue 0 (a warm grey tint turns pink). An oklch colour keeps its hue.
+const SRGB_HUE_CHROMA_FLOOR = 0.02;
+
+const palette = (): Record<string, Oklch> =>
+  Object.fromEntries(
+    [...block("@theme static").matchAll(/--color-fieldtrip-([a-z]+):\s*(#[0-9a-f]{6});/gi)].map(
+      ([, name, hex]) => [`fieldtrip-${name}`, oklchOf(fromHex(hex ?? ""))],
+    ),
   );
-  const ink = rgbOf(toOklab([lightness.inkL, toneC * lightness.inkChroma, toneH]));
-  const solidL = Math.min(Math.max(toneL, lightness.solidMin), lightness.solidMax);
+
+function toneColors([toneL, toneC, toneH]: Oklch, numbers: ToneNumbers, tintL: number) {
+  const tintC = Math.min(toneC * numbers.tintChroma, numbers.tintChromaMax);
+  const fills = [0, 1, 2].map((steps) =>
+    rgbOf(toOklab([tintL + steps * numbers.tintStep, tintC, toneH])),
+  );
+  const tile = rgbOf(
+    toOklab([tintL, Math.min(toneC * numbers.tintChroma, numbers.tileChromaMax), toneH]),
+  );
+  const ink = rgbOf(
+    toOklab([numbers.inkL, Math.min(toneC * numbers.inkChroma, numbers.inkChromaMax), toneH]),
+  );
+  const solidL = Math.min(Math.max(toneL, numbers.solidMin), numbers.solidMax);
   const solid = rgbOf(toOklab([solidL, toneC, toneH]));
-  return { toneH, fills, ink, solid };
+  return { toneH, fills, tile, ink, solid };
 }
 
-function expectToneReadable(tone: string, colors: ReturnType<typeof toneColors>, page: Rgb) {
+// Measured after the sRGB clip a browser applies, so an out-of-gamut colour that drifts shows here.
+const hueDrift = (color: Rgb, toneH: number) => hueDistance(hueOf(oklabOf(color)), toneH);
+
+function expectToneReadable(
+  tone: string,
+  colors: ReturnType<typeof toneColors>,
+  text: { page: Rgb; muted: Rgb },
+) {
   const { toneH, fills, ink, solid } = colors;
   for (const [index, fill] of fills.entries()) {
     expect(ratio(ink, fill), `${tone} text on fill step ${index}`).toBeGreaterThanOrEqual(4.5);
   }
-  expect(ratio(page, solid), `page colour on a solid ${tone}`).toBeGreaterThanOrEqual(4.5);
-  // Measured after the sRGB clip a browser applies, so an out-of-gamut tint that drifts shows here.
-  for (const [part, color] of Object.entries({ tint: fills[0], ink, solid })) {
+  // Muted text holds on the rest and hover steps only; the pressed step never carries it.
+  for (const [index, fill] of fills.slice(0, 2).entries()) {
     expect(
-      hueDistance(hueOf(oklabOf(color ?? page)), toneH),
-      `${tone} ${part} stays in its tone's hue`,
-    ).toBeLessThanOrEqual(12);
+      ratio(text.muted, fill),
+      `muted-foreground on ${tone} fill step ${index}`,
+    ).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(ratio(text.page, solid), `page colour on a solid ${tone}`).toBeGreaterThanOrEqual(4.5);
+  for (const [part, color] of Object.entries({ tint: fills[0] ?? text.page, ink, solid })) {
+    expect(hueDrift(color, toneH), `${tone} ${part} stays in its tone's hue`).toBeLessThanOrEqual(
+      12,
+    );
   }
 }
 
@@ -209,16 +251,18 @@ describe("theme tokens", () => {
     }
   });
 
-  it("keeps foreground and muted text AA on the highlight, which raises subtle text to muted", () => {
+  it("keeps foreground and muted text AA on the highlight, and the coloured surfaces raise subtle text to muted", () => {
     const theme = tokens();
     for (const text of ["foreground", "muted-foreground"]) {
       expect(contrast(theme[text], theme.highlight), `${text} on highlight`).toBeGreaterThanOrEqual(
         4.5,
       );
     }
-    expect(block("@utility surface-highlight")).toMatch(
-      /--subtle-foreground:\s*var\(--muted-foreground\);/,
-    );
+    for (const utility of ["surface-highlight", "surface-tone"]) {
+      expect(block(`@utility ${utility}`), `${utility} raises subtle to muted`).toMatch(
+        /--subtle-foreground:\s*var\(--muted-foreground\);/,
+      );
+    }
   });
 
   it("keeps status text AA on the neutral fills it sits on", () => {
@@ -270,13 +314,38 @@ describe("theme tokens", () => {
       contrast(theme.card, theme.accent),
       "a white chip or control on a group's hover",
     ).toBeGreaterThanOrEqual(1.1);
+    const numbers = toneNumbers();
+    const rowHover = linearRgb(theme.muted);
+    const groupHover = linearRgb(theme.accent);
+    for (const tone of TONES) {
+      const toneColor = oklchOf(linearRgb(theme[tone]));
+      const [tint] = toneColors(toneColor, numbers, numbers.tintL).fills;
+      const [groupTint] = toneColors(toneColor, numbers, groupTintL()).fills;
+      expect(
+        ratio(tint ?? rowHover, rowHover),
+        `${tone} tint on the row hover`,
+      ).toBeGreaterThanOrEqual(1.1);
+      expect(
+        ratio(groupTint ?? groupHover, groupHover),
+        `${tone} group tint on a group's hover`,
+      ).toBeGreaterThanOrEqual(1.1);
+    }
   });
 
-  it("defines the tone colours as the recipe this test checks", () => {
-    const css = THEME.replace(/\s+/g, " ").replaceAll("( ", "(").replaceAll(" )", ")");
+  it("defines the tone colours and the tinted tile as the recipes this test checks", () => {
+    const css = flatten(THEME);
     for (const [name, recipe] of Object.entries(TONE_RECIPES)) {
       expect(css, `--color-${name} in theme.css`).toContain(`--color-${name}: ${recipe};`);
     }
+    expect(flatten(block("@utility surface-tone")), "the surface-tone fill").toContain(
+      `background-color: ${TILE_RECIPE};`,
+    );
+  });
+
+  it("lowers the tint in a grey group and puts it back on a white tile", () => {
+    const rootTintL = toneNumbers().tintL;
+    expect(groupTintL()).toBeLessThan(rootTintL);
+    expect(toneNumbersIn(block("@utility surface-card"))["tone-tint-l"]).toBe(rootTintL);
   });
 
   it("builds every toned surface from the tone colours, not a translucent tint", () => {
@@ -290,13 +359,68 @@ describe("theme tokens", () => {
     }
   });
 
-  it("keeps every tone's text AA 4.5:1 on its tint, hover and pressed fills, the page colour AA on its solid, all in the tone's hue", () => {
+  it("keeps every tone's text AA 4.5:1 on its tint, hover and pressed fills on white and in a grey group, the page colour AA on its solid, all in the tone's hue", () => {
     const theme = tokens();
-    const lightness = toneLightness(THEME);
-    expect(Object.keys(lightness)).toHaveLength(Object.keys(TONE_TOKENS).length);
-    const page = linearRgb(theme.background);
+    const numbers = toneNumbers();
+    expect(Object.keys(numbers)).toHaveLength(Object.keys(TONE_TOKENS).length);
+    const text = { page: linearRgb(theme.background), muted: linearRgb(theme["muted-foreground"]) };
+    for (const tintL of [numbers.tintL, groupTintL()]) {
+      for (const tone of TONES) {
+        expectToneReadable(
+          `${tone} (tint at ${tintL})`,
+          toneColors(oklchOf(linearRgb(theme[tone])), numbers, tintL),
+          text,
+        );
+      }
+    }
+  });
+
+  it("keeps each tone's hue when a tone recipe reads it in the browser", () => {
+    const theme = tokens();
+    const root = block(":root");
     for (const tone of TONES) {
-      expectToneReadable(tone, toneColors(oklchOf(linearRgb(theme[tone])), lightness), page);
+      const declaration = root.match(new RegExp(`--${tone}:\\s*([^;]+);`))?.[1] ?? "";
+      expect(
+        declaration.startsWith("oklch(") || theme[tone][1] >= SRGB_HUE_CHROMA_FLOOR,
+        `--${tone} is oklch, or sRGB with chroma ${SRGB_HUE_CHROMA_FLOOR} or more`,
+      ).toBe(true);
+    }
+  });
+
+  it("keeps tone ink, foreground and muted text AA on a tinted tile of every status and palette tone, in the tone's hue", () => {
+    const theme = tokens();
+    const numbers = toneNumbers();
+    const texts = {
+      foreground: linearRgb(theme.foreground),
+      "muted-foreground": linearRgb(theme["muted-foreground"]),
+    };
+    const paletteTones = palette();
+    const tones = {
+      ...Object.fromEntries(TONES.map((tone) => [tone, oklchOf(linearRgb(theme[tone]))])),
+      ...paletteTones,
+    };
+    // A near-grey palette colour (ink) has no hue left in the browser to drift from.
+    const huelessTones = new Set(
+      Object.entries(paletteTones)
+        .filter(([, color]) => color[1] < SRGB_HUE_CHROMA_FLOOR)
+        .map(([name]) => name),
+    );
+    expect(Object.keys(tones).length).toBeGreaterThan(TONES.length);
+    for (const tintL of [numbers.tintL, groupTintL()]) {
+      for (const [tone, toneColor] of Object.entries(tones)) {
+        const { toneH, tile, ink } = toneColors(toneColor, numbers, tintL);
+        for (const [label, color] of Object.entries({ "tone ink": ink, ...texts })) {
+          expect(
+            ratio(color, tile),
+            `${label} on the ${tone} tile (tint at ${tintL})`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+        if (huelessTones.has(tone)) continue;
+        expect(
+          hueDrift(tile, toneH),
+          `${tone} tile stays in its tone's hue (tint at ${tintL})`,
+        ).toBeLessThanOrEqual(12);
+      }
     }
   });
 });

@@ -12,6 +12,7 @@ import {
 import { cn } from "../lib/utils";
 
 const TONED = cn(toneTintClassName, "[a&]:hover:bg-tone-tint-hover", toneTextClassName);
+const NEUTRAL = "bg-chip text-muted-foreground [a&]:hover:bg-tone-tint-hover";
 const SOLID = cn(toneSolidClassName, "[a&]:hover:opacity-90");
 const TONE_VARIANTS: Array<"success" | "warning" | "info" | "destructive"> = [
   "success",
@@ -27,12 +28,14 @@ const badgeVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground [a&]:hover:bg-primary/90",
         secondary: "bg-muted text-foreground [a&]:hover:bg-accent",
+        /** @deprecated Tags are `secondary`. Removed once Pool's last `outline` badges move. */
         outline:
           "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         success: toneColorClassName.success,
         warning: toneColorClassName.warning,
         info: toneColorClassName.info,
         destructive: toneColorClassName.destructive,
+        neutral: toneColorClassName.neutral,
       },
       size: {
         sm: "h-5 gap-1 px-2 text-2xs [&>svg]:size-3",
@@ -46,7 +49,8 @@ const badgeVariants = cva(
     },
     compoundVariants: [
       { variant: TONE_VARIANTS, solid: false, class: TONED },
-      { variant: TONE_VARIANTS, solid: true, class: SOLID },
+      { variant: "neutral", solid: false, class: NEUTRAL },
+      { variant: [...TONE_VARIANTS, "neutral"], solid: true, class: SOLID },
     ],
     defaultVariants: {
       variant: "default",

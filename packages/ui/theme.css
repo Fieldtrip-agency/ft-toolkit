@@ -32,10 +32,10 @@
 /*
  * Surface contexts: a surface sets the fills its neutral children read, as plain CSS variables, so
  * server components need no React context. A grey group (`surface-muted`) turns controls and chips
- * white, steps the hover fill to accent so nothing inside sinks, and matches cutouts (`--surface`) to
- * the grey. A white tile inside it (`surface-card`) switches everything back. The highlight
- * (`surface-highlight`) raises subtle text to muted, the lightest level that holds AA on it. A hovered
- * table row changes only `--surface`.
+ * white, steps the hover fill to accent and tone tints down so nothing inside sinks, and matches
+ * cutouts (`--surface`) to the grey. A white tile inside it (`surface-card`) switches everything back.
+ * The coloured surfaces (`surface-highlight`, `surface-tone`) raise subtle text to muted, the lightest
+ * level that holds AA on them. A hovered table row changes only `--surface`.
  */
 @utility surface-muted {
   background-color: var(--color-muted);
@@ -44,10 +44,12 @@
   --chip: var(--color-card);
   --hover: var(--color-accent);
   --track: color-mix(in oklab, var(--color-foreground) 20%, transparent);
+  --tone-tint-l: 0.9;
 }
 
 /* --color-control, --color-chip, --color-hover and --color-track are computed on :root, so they hold
- * the values on white whatever group the tile sits in. */
+ * the values on white whatever group the tile sits in; --tone-tint-l repeats :root's (theme.test.ts
+ * holds the two equal). */
 @utility surface-card {
   background-color: var(--color-card);
   --surface: var(--color-card);
@@ -55,12 +57,24 @@
   --chip: var(--color-chip);
   --hover: var(--color-hover);
   --track: var(--color-track);
+  --tone-tint-l: 0.915;
 }
 
 @utility surface-highlight {
   background-color: var(--color-highlight);
   color: var(--color-highlight-foreground);
   --surface: var(--color-highlight);
+  --subtle-foreground: var(--muted-foreground);
+}
+
+/* A tinted tile reads `--tone` like a badge, with more colour: its chroma cap stops at 0.07, where sky
+ * would start to clip toward cyan. The recipe is written out because a var() of a recipe would resolve
+ * on :root, where --tone is unset. */
+@utility surface-tone {
+  background-color: oklch(
+    from var(--tone) var(--tone-tint-l)
+      min(calc(c * var(--tone-tint-chroma)), var(--tone-tile-chroma-max)) h
+  );
   --subtle-foreground: var(--muted-foreground);
 }
 
@@ -207,11 +221,11 @@
   --color-brand: var(--brand);
   /*
    * Toned surfaces (status badges, the badge Select, Alert, a warning IconButton) read `--tone`, set on
-   * the element, and keep its hue at a fixed lightness, the way Pool's pastel status pills
-   * (Tailwind's 100 fills and 800 text) do: a translucent tint of a mid-tone darkens toward grey instead.
-   * The chroma cap keeps light tints inside sRGB, where a clipped blue drifts to cyan. Solid keeps the
-   * tone's own colour once it is dark enough for the page colour on it (Fieldtrip's green is), else
-   * darkens it to --tone-solid-l-max. theme.test.ts checks AA and the hue for every tone.
+   * the element, and keep its hue at a fixed lightness: a translucent tint of a mid-tone darkens toward
+   * grey instead. The chroma caps keep light tints and dark inks inside sRGB, where a clipped blue
+   * drifts to cyan, and let a low-chroma tone (stone, mauve) keep its full colour. Solid keeps the
+   * tone's own colour once it is dark enough for white on it, else darkens it to --tone-solid-l-max.
+   * A grey group lowers --tone-tint-l so a tint still stands out on it. theme.test.ts checks AA and hue.
    */
   --color-tone-tint: oklch(
     from var(--tone) var(--tone-tint-l)
@@ -225,7 +239,10 @@
     from var(--tone) calc(var(--tone-tint-l) + 2 * var(--tone-tint-step))
       min(calc(c * var(--tone-tint-chroma)), var(--tone-tint-chroma-max)) h
   );
-  --color-tone-ink: oklch(from var(--tone) var(--tone-ink-l) calc(c * var(--tone-ink-chroma)) h);
+  --color-tone-ink: oklch(
+    from var(--tone) var(--tone-ink-l)
+      min(calc(c * var(--tone-ink-chroma)), var(--tone-ink-chroma-max)) h
+  );
   --color-tone-solid: oklch(
     from var(--tone) clamp(var(--tone-solid-l-min), l, var(--tone-solid-l-max)) c h
   );
@@ -302,14 +319,18 @@
   --warning-foreground: color-mix(in oklab, #ea4112 55%, var(--foreground));
   --info: #46bdf0;
   --info-foreground: color-mix(in oklab, #46bdf0 50%, var(--foreground));
-  --neutral: #a3a39a;
+  /* Stone (#a3a39a) in oklch: Chromium 159 drops the hue of an sRGB colour under 0.02 chroma when a
+   * tone recipe reads it, and paints the tint pink. */
+  --neutral: oklch(0.7128 0.0128 106.7);
   --brand: #ea4112;
-  --tone-tint-l: 0.94;
-  --tone-tint-chroma: 0.4;
-  --tone-tint-chroma-max: 0.04;
-  --tone-tint-step: -0.025;
-  --tone-ink-l: 0.45;
-  --tone-ink-chroma: 0.75;
+  --tone-tint-l: 0.915;
+  --tone-tint-chroma: 1;
+  --tone-tint-chroma-max: 0.035;
+  --tone-tint-step: -0.04;
+  --tone-tile-chroma-max: 0.07;
+  --tone-ink-l: 0.4;
+  --tone-ink-chroma: 1;
+  --tone-ink-chroma-max: 0.11;
   --tone-solid-l-min: 0;
   --tone-solid-l-max: 0.52;
   --highlight: #bccfef;

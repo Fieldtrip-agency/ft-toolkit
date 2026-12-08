@@ -11,6 +11,7 @@ const VARIANTS = [
   "warning",
   "info",
   "destructive",
+  "neutral",
 ] as const;
 const SIZES = ["sm", "md", "lg"] as const;
 const LAYOUTS = ["text", "dot", "icon"] as const;
@@ -23,6 +24,7 @@ const VARIANT_LABELS: Record<(typeof VARIANTS)[number], string> = {
   warning: "Needs review",
   info: "Processing",
   destructive: "Rejected",
+  neutral: "Closed",
 };
 
 const meta = {
@@ -71,6 +73,9 @@ export const Statuses: Story = {
       <Badge variant="destructive">
         <X />
         Upload failed
+      </Badge>
+      <Badge variant="neutral" dot>
+        Closed
       </Badge>
       <Badge variant="secondary" dot>
         Queued
