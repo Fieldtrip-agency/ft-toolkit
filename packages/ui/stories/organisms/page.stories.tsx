@@ -158,7 +158,7 @@ export const AllStates: Story = {
   ),
 };
 
-/** A long list: the toolbar sticks to the top of the scrolling area so search and filters stay in reach. */
+/** A long list: the whole page scrolls, header and toolbar included. */
 export const ListPage: Story = {
   render: () => (
     <div className="h-svh overflow-y-auto">
@@ -167,7 +167,7 @@ export const ListPage: Story = {
           title="Collaborations"
           description={`${COLLABORATION_TOTAL} closed collaborations`}
         />
-        <CollaborationsToolbar sticky />
+        <CollaborationsToolbar />
         <CollaborationsTable rows={collaborationRows(3)} />
       </Page>
     </div>

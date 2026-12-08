@@ -100,27 +100,24 @@ function Table({
         data-slot="table"
         data-sticky-header={stickyHeader || undefined}
         className={cn(
-          "group/table w-full border-separate border-spacing-0 text-table",
+          "group/table w-full border-separate border-spacing-x-0 border-spacing-y-1.5 text-table",
           "[--table-inset:var(--item-padding-x)] in-data-[slot=card]:[--table-inset:var(--card-padding)] [--table-actions-width:calc(--spacing(10)+var(--table-inset))]",
-          // Without a frame the header strip floats on the page: its ends round off and it needs no rule.
+          // Without a frame the header needs no rule under it.
           "[--table-head-radius:var(--radius-lg)] [--table-head-rule:transparent] in-data-frame:[--table-head-radius:0px] in-data-frame:[--table-head-rule:color-mix(in_oklab,var(--color-border)_60%,transparent)]",
           "[--table-surface:var(--color-background)] in-data-[slot=dialog-content]:[--table-surface:var(--color-popover)] in-data-[slot=sheet-content]:[--table-surface:var(--color-popover)] in-data-[slot=card]:[--table-surface:var(--color-card)] in-data-frame:[--table-surface:var(--color-card)]",
-          // Mixed into the surface rather than translucent tints: frozen cells and a sticky header
-          // must stay opaque, or the cells scrolled under them would show through.
-          "[--table-head:color-mix(in_oklab,var(--color-muted)_60%,var(--table-surface))] [--table-group:color-mix(in_oklab,var(--color-muted)_35%,var(--table-surface))]",
-          // Concentric with DataTableShell's rounded-xl frame: its 1px border plus the ring's 2px inset.
-          "[--table-ring-radius:var(--radius-lg)] in-data-frame:[--table-ring-radius:calc(var(--radius-xl)-3px)]",
+          // Mixed into the surface rather than translucent tints: frozen cells must stay opaque, or
+          // the cells scrolled under them would show through.
+          "[--table-group:color-mix(in_oklab,var(--color-muted)_35%,var(--table-surface))]",
+          // Concentric with the row's rounded-lg ends, 2px inside them.
+          "[--table-ring-radius:calc(var(--radius-lg)-2px)]",
           "[--table-row-hover:color-mix(in_oklab,var(--color-foreground)_2.5%,var(--table-surface))] [--table-row-selected:color-mix(in_oklab,var(--color-foreground)_4.5%,var(--table-surface))]",
           // Frozen columns need every column at its natural width: a full-width table that
           // overflows squeezes fixed-width columns and opens a gap the scrolled cells show through.
           "has-data-sticky:w-max has-data-sticky:min-w-full",
-          // The last row of each body has no rule: the frame, a footer or the next group's band ends it.
-          "[&_tbody>tr:not(:last-child)>td]:border-b [&_tbody>tr:not(:last-child)>td]:border-border/60",
           "[&_tbody_tr>td]:transition-[background-color,color] [&_tbody_tr>td]:duration-(--duration-fast) [&_tbody_tr>td]:ease-out-expo",
           // The row carries the tint too, under an idle frozen actions cell that turns transparent.
           "[&_tbody_tr:not([data-state=selected],[data-placeholder]):is(:hover,:focus-within)]:bg-(--table-row-hover) [&_tbody_tr:not([data-state=selected],[data-placeholder]):is(:hover,:focus-within)>td]:bg-(--table-row-hover)",
           "[&_tbody_tr[data-state=selected]]:bg-(--table-row-selected) [&_tbody_tr[data-state=selected]>td]:bg-(--table-row-selected)",
-          "[&_tbody_tr:is([data-state=selected],:hover)_[data-slot=badge][data-variant=secondary]]:bg-card",
           className,
         )}
         {...props}
@@ -163,7 +160,7 @@ type TableCellOptions = {
   hideBelow?: TableHideBelow;
 };
 
-// The first and last cells pad by `--table-inset`, so rows and the header strip run to the frame
+// The first and last cells pad by `--table-inset`, so rows and the header run to the frame
 // while their content lines up with the page or card around the table.
 const edgeInsetClassName = "first:ps-(--table-inset) last:pe-(--table-inset)";
 
@@ -203,8 +200,7 @@ const idleActionsCellClassName = cn(
 
 // A focused row's ring is drawn from its last cell: a pseudo-element on the <tr> joins a fixed-layout
 // table as an extra column, and the last cell, frozen or not, paints above the row's other cells.
-// It stands 2px inside the visible part of the row with rounded corners, so on the last row it
-// follows the frame's curve instead of cutting across it.
+// It stands 2px inside the visible part of the row, concentric with its rounded ends.
 const rowFocusRingClassName = cn(
   "last:after:pointer-events-none last:after:absolute last:after:inset-y-0.5 last:after:z-1 last:after:rounded-(--table-ring-radius)",
   "last:after:end-[calc(var(--table-hidden-end,0px)+--spacing(0.5))] data-[sticky=end]:last:after:end-0.5 last:after:w-[calc(var(--table-visible-width,0px)-(--spacing(1)))]",
@@ -217,8 +213,8 @@ const actionsCellClassName =
   "[&:has(>[data-slot=table-row-actions],>[data-variant=dots])]:w-(--table-actions-width) [&:has(>[data-variant=dots])]:text-end";
 
 // The header of an actions column carries only a screen-reader label. Where its idle cells are
-// see-through it is too while columns sit past the edge (the scrolled headers carry the strip's tint
-// under it), so the header is cut at the frame's edge like the rows, under the same edge shadow.
+// see-through it is too while columns sit past the edge, so the header is cut at the frame's edge
+// like the rows, under the same edge shadow.
 const labelOnlyHeadClassName = cn(
   "[&:is(:empty,:has(>.sr-only:only-child))]:w-(--table-actions-width)",
   "pointer-fine:group-data-overflow-end/table:[&[data-sticky=end]:is(:empty,:has(>.sr-only:only-child))]:bg-transparent",
@@ -226,8 +222,7 @@ const labelOnlyHeadClassName = cn(
   "[&[data-sticky=start]:is(:empty,:has(>.sr-only:only-child))]:after:opacity-0",
 );
 
-const headStripClassName =
-  "h-10 border-b border-(--table-head-rule) bg-(--table-head) data-sticky:bg-(--table-head) first:rounded-s-(--table-head-radius) last:rounded-e-(--table-head-radius)";
+const headCellClassName = "h-10 border-b border-(--table-head-rule) bg-(--table-surface)";
 
 function TableHead({
   className,
@@ -246,7 +241,7 @@ function TableHead({
         edgeInsetClassName,
         stickyCellClassName,
         scrollEdgeClassName,
-        headStripClassName,
+        headCellClassName,
         labelOnlyHeadClassName,
         "group-data-sticky-header/table:sticky group-data-sticky-header/table:top-0 group-data-sticky-header/table:z-2 group-data-sticky-header/table:data-sticky:z-3",
         numeric && "text-right tabular-nums",
@@ -271,7 +266,7 @@ function TableCell({
       data-numeric={numeric || undefined}
       data-sticky={sticky}
       className={cn(
-        "h-12 px-3 py-2.75 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5",
+        "h-12 px-3 py-2.75 align-middle whitespace-nowrap first:rounded-s-lg last:rounded-e-lg [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5",
         edgeInsetClassName,
         stickyCellClassName,
         scrollEdgeClassName,

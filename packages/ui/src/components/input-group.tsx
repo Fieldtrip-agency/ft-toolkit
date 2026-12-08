@@ -24,7 +24,7 @@ function InputGroup({
       data-size={size}
       role="group"
       className={cn(
-        "group/input-group relative flex w-full items-center border border-input bg-card shadow-hairline transition-[color,border-color,box-shadow] duration-(--duration-fast) ease-out-expo outline-none hover:border-ring/60",
+        "group/input-group relative flex w-full items-center border border-input bg-card transition-[color,border-color,box-shadow] duration-(--duration-fast) ease-out-expo outline-none hover:border-ring/60",
         "has-[[data-slot=input-group-control]:disabled]:pointer-events-none has-[[data-slot=input-group-control]:disabled]:opacity-50",
         fieldRadiusClassName,
         controlHeightClassName[size],
@@ -35,7 +35,7 @@ function InputGroup({
         "has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:rounded-lg has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3",
         "has-[[data-slot=input-group-control]:focus-visible]:focus-ring",
         "has-[[data-slot][aria-invalid=true]]:border-destructive",
-        "has-[[data-slot=input-group-control]:read-only:not(:disabled)]:bg-muted/60 has-[[data-slot=input-group-control]:read-only:not(:disabled)]:shadow-none has-[[data-slot=input-group-control]:read-only:not(:disabled)]:hover:border-input",
+        "has-[[data-slot=input-group-control]:read-only:not(:disabled)]:bg-muted/60 has-[[data-slot=input-group-control]:read-only:not(:disabled)]:hover:border-input",
         className
       )}
       {...props}
@@ -87,7 +87,7 @@ function InputGroupAddon({
 }
 
 const inputGroupButtonVariants = cva(
-  "flex items-center gap-2 text-sm shadow-none focus-visible:focus-ring-inset",
+  "flex items-center gap-2 text-sm focus-visible:focus-ring-inset",
   {
     variants: {
       size: {
@@ -142,7 +142,7 @@ function InputGroupInput({
     <Input
       data-slot="input-group-control"
       className={cn(
-        "flex-1 rounded-none border-0 bg-transparent read-only:not-disabled:bg-transparent shadow-none h-full group-data-[size=sm]/input-group:h-full focus-visible:outline-none disabled:opacity-100",
+        "flex-1 rounded-none border-0 bg-transparent read-only:not-disabled:bg-transparent h-full group-data-[size=sm]/input-group:h-full focus-visible:outline-none disabled:opacity-100",
         className
       )}
       {...props}
@@ -158,7 +158,7 @@ function InputGroupTextarea({
     <Textarea
       data-slot="input-group-control"
       className={cn(
-        "flex-1 resize-none rounded-none border-0 bg-transparent read-only:not-disabled:bg-transparent py-3 shadow-none focus-visible:outline-none disabled:opacity-100",
+        "flex-1 resize-none rounded-none border-0 bg-transparent read-only:not-disabled:bg-transparent py-3 focus-visible:outline-none disabled:opacity-100",
         className
       )}
       {...props}

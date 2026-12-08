@@ -74,7 +74,7 @@ function Calendar({
           defaultClassNames.dropdowns
         ),
         dropdown_root: cn(
-          "relative rounded-lg border border-input bg-card shadow-hairline has-focus-visible:focus-ring",
+          "relative rounded-lg border border-input bg-card has-focus-visible:focus-ring",
           defaultClassNames.dropdown_root
         ),
         dropdown: cn(

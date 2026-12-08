@@ -46,7 +46,7 @@ function PoolPage() {
         title="Collaborations"
         description={`${COLLABORATION_TOTAL} closed collaborations`}
       />
-      <CollaborationsToolbar sticky />
+      <CollaborationsToolbar />
       <CollaborationsTable rows={COLLABORATIONS} />
     </Page>
   );

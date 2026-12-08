@@ -57,13 +57,13 @@ export const POOL_NAV: StoryNavItem[] = [
 export const POOL_CLIENTS = COLLABORATION_FILTER_OPTIONS.clients.map((client) => client.label);
 
 /** Pool's Collaborations toolbar: search on the left, the client, campaign and closed-by filters on the right. */
-export function CollaborationsToolbar({ sticky }: { sticky?: boolean }) {
+export function CollaborationsToolbar() {
   const [query, setQuery] = useState("");
   const [clients, setClients] = useState<string[]>([]);
   const [campaigns, setCampaigns] = useState<string[]>([]);
   const [closedBy, setClosedBy] = useState<string[]>([]);
   return (
-    <PageToolbar sticky={sticky}>
+    <PageToolbar>
       <SearchInput
         value={query}
         onChange={setQuery}

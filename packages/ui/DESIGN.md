@@ -257,7 +257,7 @@ The catalog is `src/components`, shown in Storybook (atoms, molecules, organisms
 - **Cards:** white on the canvas, `rounded-xl`, padded by `card-padding`. The container for any custom content. `CardTitle` is an `h2`; inside a titled `PageSection` it takes `level={3}`.
 - **Inputs:** field radius in forms and dialogs, pill inside a `PageToolbar`; `input` border, focus ring on focus.
 - **Navigation:** `AppShell` + `AppNav`; the shell shows the app's name only.
-- **Tables:** `DataTableShell` + `DataTable` in a framed container; people appear as avatar stacks.
+- **Tables:** `DataTableShell` + `DataTable`, rows floating on the page with no frame, header strip or row rules; people appear as avatar stacks.
 
 ## Do's and Don'ts
 
