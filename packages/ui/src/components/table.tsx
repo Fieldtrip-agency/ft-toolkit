@@ -115,9 +115,10 @@ function Table({
           // overflows squeezes fixed-width columns and opens a gap the scrolled cells show through.
           "has-data-sticky:w-max has-data-sticky:min-w-full",
           "[&_tbody_tr>td]:transition-[background-color,color] [&_tbody_tr>td]:duration-(--duration-fast) [&_tbody_tr>td]:ease-out-expo",
-          // The row carries the tint too, under an idle frozen actions cell that turns transparent.
-          "[&_tbody_tr:not([data-state=selected],[data-placeholder]):is(:hover,:focus-within)]:bg-(--table-row-hover) [&_tbody_tr:not([data-state=selected],[data-placeholder]):is(:hover,:focus-within)>td]:bg-(--table-row-hover)",
-          "[&_tbody_tr[data-state=selected]]:bg-(--table-row-selected) [&_tbody_tr[data-state=selected]>td]:bg-(--table-row-selected)",
+          // Only a table with frozen columns tints the row too, under an idle frozen actions cell that
+          // turns transparent; elsewhere the cells alone carry it, so no row fill sits past their rounded ends.
+          "has-data-sticky:[&_tbody_tr:not([data-state=selected],[data-placeholder]):is(:hover,:focus-within)]:bg-(--table-row-hover) [&_tbody_tr:not([data-state=selected],[data-placeholder]):is(:hover,:focus-within)>td]:bg-(--table-row-hover)",
+          "has-data-sticky:[&_tbody_tr[data-state=selected]]:bg-(--table-row-selected) [&_tbody_tr[data-state=selected]>td]:bg-(--table-row-selected)",
           className,
         )}
         {...props}

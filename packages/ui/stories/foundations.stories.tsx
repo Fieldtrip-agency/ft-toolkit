@@ -47,7 +47,7 @@ const RADII = [
 
 const ELEVATIONS = [
   ["border", "Card: a faint line, no shadow"],
-  ["shadow-hairline", "Inputs and outline buttons"],
+  ["shadow-hairline", "Switch track"],
   ["shadow-raised", "Active pill, selected nav item"],
   ["shadow-subtle", "Hover lift"],
   ["shadow-elevated", "Menus, popovers, dialogs, sheets"],
