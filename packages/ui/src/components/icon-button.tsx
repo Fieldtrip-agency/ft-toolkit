@@ -74,7 +74,7 @@ function IconButton({
           <span
             aria-hidden
             data-slot="icon-button-indicator"
-            className="pointer-events-none absolute top-0.5 right-0.5 size-2 rounded-full bg-info ring-2 ring-background"
+            className="pointer-events-none absolute top-0.5 right-0.5 size-2 rounded-full bg-info ring-2 ring-surface"
           />
         ) : null}
       </Button>

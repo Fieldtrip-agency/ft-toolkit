@@ -14,23 +14,27 @@ const TONED_COMPONENT_NAMES = ["alert", "badge", "icon-button", "select"];
 type Oklch = [number, number, number];
 type Rgb = [number, number, number];
 
+function block(header: string) {
+  const start = THEME.indexOf(`${header} {`);
+  return start < 0 ? "" : THEME.slice(start, THEME.indexOf("\n}", start));
+}
+
 // Status tones are written as hex and as `color-mix(in oklab, #hex P%, var(--token))`; both resolve
 // to oklch here so every check below reads one shape.
 function tokens() {
-  const start = THEME.indexOf(":root {");
-  const block = THEME.slice(start, THEME.indexOf("\n}", start));
+  const root = block(":root");
   const resolved: Record<string, Oklch> = Object.fromEntries(
-    [...block.matchAll(/--([a-z-]+):\s*oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/g)].map(
+    [...root.matchAll(/--([a-z-]+):\s*oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/g)].map(
       ([, name, lightness, chroma, hue]) => [
         name,
         [Number(lightness), Number(chroma), Number(hue)],
       ],
     ),
   );
-  for (const [, name, hex] of block.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6});/gi)) {
+  for (const [, name, hex] of root.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6});/gi)) {
     resolved[name ?? ""] = oklchOf(fromHex(hex ?? ""));
   }
-  for (const [, name, hex, percent, other] of block.matchAll(
+  for (const [, name, hex, percent, other] of root.matchAll(
     /--([a-z-]+):\s*color-mix\(in oklab, (#[0-9a-f]{6}) (\d+)%, var\(--([a-z-]+)\)\)/gi,
   )) {
     const weight = Number(percent) / 100;
@@ -92,6 +96,21 @@ const fromHex = (hex: string): Rgb =>
   [1, 3, 5].map((start) => decode(Number.parseInt(hex.slice(start, start + 2), 16) / 255)) as Rgb;
 
 const TONES = ["info", "success", "warning", "destructive"] as const;
+const NEUTRAL_SURFACES = [
+  "card",
+  "background",
+  "sidebar",
+  "muted",
+  "accent",
+  "chip",
+  "sidebar-accent",
+] as const;
+const STATUS_TEXT = [
+  "success-foreground",
+  "warning-foreground",
+  "info-foreground",
+  "destructive-foreground",
+] as const;
 
 const hueOf = ([, a, b]: Oklab) => ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
 const hueDistance = (first: number, second: number) =>
@@ -172,26 +191,85 @@ describe("theme tokens", () => {
     expect(Math.abs(theme.sidebar[0] - theme.background[0])).toBeGreaterThanOrEqual(0.015);
   });
 
-  it("keeps every light text level readable (WCAG AA 4.5:1) on cards, canvas and sidebar", () => {
+  it("keeps every text level readable (WCAG AA 4.5:1) on every neutral surface", () => {
     const theme = tokens();
-    const surfaces = {
-      card: theme.card ?? [1, 0, 0],
-      background: theme.background,
-      sidebar: theme.sidebar,
-    };
     for (const text of ["foreground", "muted-foreground", "subtle-foreground"]) {
-      for (const [surface, value] of Object.entries(surfaces)) {
-        expect(contrast(theme[text], value), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+      for (const surface of NEUTRAL_SURFACES) {
+        expect(
+          contrast(theme[text], theme[surface]),
+          `${text} on ${surface}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    for (const surface of ["sidebar", "sidebar-accent"]) {
+      expect(
+        contrast(theme["sidebar-foreground"], theme[surface]),
+        `sidebar-foreground on ${surface}`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("keeps foreground and muted text AA on the highlight, which raises subtle text to muted", () => {
+    const theme = tokens();
+    for (const text of ["foreground", "muted-foreground"]) {
+      expect(contrast(theme[text], theme.highlight), `${text} on highlight`).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
+    expect(block("@utility surface-highlight")).toMatch(
+      /--subtle-foreground:\s*var\(--muted-foreground\);/,
+    );
+  });
+
+  it("keeps status text AA on the neutral fills it sits on", () => {
+    const theme = tokens();
+    for (const text of [...STATUS_TEXT, "destructive"]) {
+      for (const surface of ["card", "background", "sidebar", "muted"]) {
+        expect(
+          contrast(theme[text], theme[surface]),
+          `${text} on ${surface}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    for (const text of STATUS_TEXT) {
+      for (const surface of ["accent", "chip"]) {
+        expect(
+          contrast(theme[text], theme[surface]),
+          `${text} on ${surface}`,
+        ).toBeGreaterThanOrEqual(4.5);
       }
     }
   });
 
-  it("keeps the focus ring at 3:1 or more on every light surface", () => {
+  it("keeps the focus ring at 3:1 or more on every neutral surface, and white on an ink fill", () => {
     const theme = tokens();
-    for (const surface of ["card", "background", "sidebar", "muted"]) {
-      const value = theme[surface] ?? [1, 0, 0];
-      expect(contrast(theme.ring, value), `ring on ${surface}`).toBeGreaterThanOrEqual(3);
+    for (const surface of NEUTRAL_SURFACES) {
+      expect(contrast(theme.ring, theme[surface]), `ring on ${surface}`).toBeGreaterThanOrEqual(3);
     }
+    expect(
+      contrast(theme["primary-foreground"], theme.primary),
+      "primary-foreground (ring and icons) on primary",
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("keeps every hover fill apart from its surface and every child above it", () => {
+    const theme = tokens();
+    const hoverFills = [
+      ["accent", "card"],
+      ["accent", "muted"],
+      ["muted", "card"],
+      ["sidebar-accent", "sidebar"],
+    ] as const;
+    for (const [fill, surface] of hoverFills) {
+      expect(contrast(theme[fill], theme[surface]), `${fill} on ${surface}`).toBeGreaterThanOrEqual(
+        1.06,
+      );
+    }
+    expect(contrast(theme.chip, theme.muted), "chip on the row hover").toBeGreaterThanOrEqual(1.1);
+    expect(
+      contrast(theme.card, theme.accent),
+      "a white chip or control on a group's hover",
+    ).toBeGreaterThanOrEqual(1.1);
   });
 
   it("defines the tone colours as the recipe this test checks", () => {

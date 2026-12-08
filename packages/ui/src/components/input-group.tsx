@@ -24,7 +24,7 @@ function InputGroup({
       data-size={size}
       role="group"
       className={cn(
-        "group/input-group relative flex w-full items-center border border-input bg-card shadow-hairline transition-[color,border-color,box-shadow] duration-(--duration-fast) ease-out-expo outline-none hover:border-ring/60",
+        "group/input-group relative flex w-full items-center border border-input bg-card shadow-hairline transition-[color,border-color,box-shadow] duration-(--duration-fast) ease-out-expo outline-none hover:border-ring/40",
         "has-[[data-slot=input-group-control]:disabled]:pointer-events-none has-[[data-slot=input-group-control]:disabled]:opacity-50",
         fieldRadiusClassName,
         controlHeightClassName[size],

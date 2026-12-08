@@ -30,7 +30,7 @@ export const fieldRadiusClassName = "rounded-lg in-data-[slot=page-toolbar]:roun
 export const controlSurfaceClassName = [
   "border border-input bg-card shadow-hairline outline-none",
   "transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) ease-out-expo",
-  "hover:border-ring/60",
+  "hover:border-ring/40",
   "focus-visible:focus-ring",
   "aria-invalid:border-destructive",
 ].join(" ");

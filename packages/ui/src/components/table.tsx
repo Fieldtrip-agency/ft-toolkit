@@ -110,11 +110,16 @@ function Table({
           "[--table-inset:--spacing(2)] in-data-frame:[--table-inset:calc(var(--item-padding-x)-var(--table-gutter))] in-data-[slot=card]:[--table-inset:calc(var(--card-padding)-var(--table-gutter))]",
           "[--table-actions-width:calc(--spacing(10)+var(--table-inset)+var(--table-gutter))]",
           "[--table-row-radius:calc(var(--radius-lg)+var(--table-gutter))] [--table-ring-radius:calc(var(--radius-lg)-2px)]",
-          "[--table-surface:var(--color-background)] in-data-[slot=dialog-content]:[--table-surface:var(--color-popover)] in-data-[slot=sheet-content]:[--table-surface:var(--color-popover)] in-data-[slot=card]:[--table-surface:var(--color-card)] in-data-frame:[--table-surface:var(--color-card)]",
+          "[--table-surface:var(--surface)]",
           // Mixed into the surface rather than translucent tints: frozen cells and a sticky header
           // must stay opaque, or the cells scrolled under them would show through.
           "[--table-group:color-mix(in_oklab,var(--color-muted)_60%,var(--table-surface))]",
-          "[--table-row-hover:color-mix(in_oklab,var(--color-muted)_50%,var(--table-surface))] [--table-row-selected:var(--color-muted)]",
+          "[--table-row-hover:var(--hover)] [--table-row-selected:var(--hover)]",
+          // A hovered or selected row is the surface its cutouts match; a control in a cell rests on
+          // the context's chip, so it never matches the row's hover fill.
+          "[&_tbody_tr:not([data-state=selected],[data-placeholder]):is(:hover,:focus-within)]:[--surface:var(--table-row-hover)]",
+          "[&_tbody_tr[data-state=selected]]:[--surface:var(--table-row-selected)]",
+          "[&_td]:[--control:var(--chip)]",
           // Frozen columns need every column at its natural width: a full-width table that
           // overflows squeezes fixed-width columns and opens a gap the scrolled cells show through.
           "has-data-sticky:w-max has-data-sticky:min-w-full",

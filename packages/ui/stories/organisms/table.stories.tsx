@@ -40,7 +40,7 @@ type RowState = "default" | "hover" | "focus-visible" | "selected";
 // A frozen row-actions cell turns transparent on a row that is not really hovered or focused, so the
 // simulated rows force its band, edge shadow and focus ring back, as a real hover or focus shows them.
 const SIMULATED_ACTIVE_ROW_CLASS_NAME =
-  "bg-(--table-row-hover) [&>td]:bg-(--table-row-hover)! group-data-overflow-end/table:[&>td[data-sticky=end]]:before:opacity-100! [&_[data-slot=table-row-actions]]:opacity-100";
+  "bg-(--table-row-hover) [--surface:var(--table-row-hover)] [&>td]:bg-(--table-row-hover)! group-data-overflow-end/table:[&>td[data-sticky=end]]:before:opacity-100! [&_[data-slot=table-row-actions]]:opacity-100";
 
 const ROW_STATE_CLASS_NAME: Record<RowState, string | undefined> = {
   default: undefined,

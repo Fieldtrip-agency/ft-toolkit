@@ -2,7 +2,7 @@
 // controlSurfaceClassName in src/internal/control-styles.ts. The focus ring is important: Tailwind
 // orders the bare `focus-ring` before the controls' own `outline-none`, which would hide it.
 export const SIMULATED_STATE_CLASS = {
-  hover: "border-ring/60",
+  hover: "border-ring/40",
   focus: "focus-ring!",
 } as const;
 

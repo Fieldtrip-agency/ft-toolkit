@@ -34,7 +34,7 @@ export const AllStates: Story = {
           disabled={state === "disabled"}
           className={
             state === "hover"
-              ? "[&_[data-slot=input]]:border-ring/60"
+              ? "[&_[data-slot=input]]:border-ring/40"
               : state === "focus-visible"
                 ? "[&_[data-slot=input]]:focus-ring!"
                 : undefined

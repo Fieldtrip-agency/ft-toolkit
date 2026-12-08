@@ -126,7 +126,7 @@ function Dropzone({
       className={cn(
         "group/dropzone flex w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-foreground/20 bg-card px-6 py-8 text-center",
         "transition-[background-color,border-color,box-shadow] duration-(--duration-fast) ease-out-expo",
-        "hover:border-ring/60 hover:bg-muted/30",
+        "hover:border-ring/40 hover:bg-muted/30",
         "has-[input:focus-visible]:focus-ring",
         "data-dragging:border-solid data-dragging:border-ring data-dragging:bg-accent/60",
         "data-invalid:border-destructive/60",

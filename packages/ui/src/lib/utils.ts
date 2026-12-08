@@ -2,8 +2,9 @@ import { type ClassValue, clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
 // tailwind-merge reads unknown text-*/shadow-* names as colours, so without these groups
-// cn("text-table text-muted-foreground") drops the size.
-const twMerge = extendTailwindMerge({
+// cn("text-table text-muted-foreground") drops the size. Without the surface group,
+// cn("surface-muted", "surface-card") keeps both and the CSS order decides instead of the caller.
+const twMerge = extendTailwindMerge<"surface">({
   extend: {
     theme: {
       ease: ["out-expo", "in-out-quart"],
@@ -28,6 +29,7 @@ const twMerge = extendTailwindMerge({
         },
       ],
       shadow: [{ shadow: ["hairline", "raised", "subtle", "elevated"] }],
+      surface: ["surface-muted", "surface-card", "surface-highlight", "surface-tone"],
     },
   },
 });

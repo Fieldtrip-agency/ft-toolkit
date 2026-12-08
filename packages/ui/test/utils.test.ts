@@ -21,4 +21,11 @@ describe("cn", () => {
     expect(cn("shadow-raised", "shadow-elevated")).toBe("shadow-elevated");
     expect(cn("ease-out", "ease-out-expo")).toBe("ease-out-expo");
   });
+
+  it("lets a later surface context or context fill replace an earlier one", () => {
+    expect(cn("surface-muted", "surface-card")).toBe("surface-card");
+    expect(cn("bg-muted", "bg-control")).toBe("bg-control");
+    expect(cn("hover:bg-muted", "hover:bg-hover")).toBe("hover:bg-hover");
+    expect(cn("ring-background", "ring-surface")).toBe("ring-surface");
+  });
 });

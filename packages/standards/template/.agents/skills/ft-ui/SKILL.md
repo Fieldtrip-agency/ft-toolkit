@@ -46,11 +46,17 @@ every marker. Then sort it:
 - Lines only where the eye cannot group things by spacing: no rules between rows, sections or
   label/value pairs. A list that scrolls under a search or header sits in a frame (`DialogBody frame`,
   a framed `ItemGroup`), so the frame is the edge rows pass behind; never edge lines that come and go.
-- Tokens only: `bg-background`, `text-muted-foreground`, `border-border`, `bg-primary`. No hex
-  colors. Text has three levels: `text-foreground`, `text-muted-foreground` (secondary) and
-  `text-subtle-foreground` (meta). Status is `success|warning|info|destructive`; `bg-highlight` is
-  the one coloured surface a page may use (a hero figure's `Card`). Apps are light only: no
-  `dark:` variants (`ft check` fails on them) and no theme switch.
+- Tokens only: `bg-background`, `text-muted-foreground`, `border-border`, `bg-primary`, and the
+  fills a surface sets for its children: `bg-control`, `bg-chip`, `bg-hover`, `bg-surface` and
+  `ring-surface`. No hex colors. Text has three levels: `text-foreground`, `text-muted-foreground`
+  (secondary) and `text-subtle-foreground` (meta). Status is
+  `success|warning|info|destructive|neutral`; `brand` is for decoration, never a status. The
+  highlight is the one coloured surface a page may use: a hero figure's `Card highlight`. A group
+  of related tiles is a `CardGroup`; a grey panel is `surface-muted`, never `bg-muted/NN`, and
+  never `bg-muted` or `bg-background` on a neutral child. Entity and letter tiles use `bg-chip`.
+  On a coloured fill, text is tone ink, foreground or muted, never subtle. Status text sits on
+  neutral fills; `text-destructive` only on white or muted. Apps are light only: no `dark:`
+  variants (`ft check` fails on them) and no theme switch.
 - Type by role, never a pixel size; each role carries its line height and tracking, and the heading
   roles their weight, so never add `font-semibold` or `leading-*` to them. Fixed: `text-3xs`
   initials in an xs avatar, `text-2xs` overlines and avatar overflow counts, `text-xs` meta and

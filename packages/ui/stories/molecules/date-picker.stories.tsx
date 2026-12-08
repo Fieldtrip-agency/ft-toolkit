@@ -7,7 +7,7 @@ import { CONTROL_STATES, type ControlState, stateProps } from "../lib/control-st
 import { VariantGrid } from "../lib/variant-grid";
 
 const SIMULATED_TRIGGER_STATE_CLASS: Partial<Record<ControlState, string>> = {
-  hover: "[&_button]:border-ring/60",
+  hover: "[&_button]:border-ring/40",
   "focus-visible": "[&_button]:focus-ring!",
 };
 

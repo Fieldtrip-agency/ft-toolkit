@@ -30,6 +30,41 @@
 }
 
 /*
+ * Surface contexts: a surface sets the fills its neutral children read, as plain CSS variables, so
+ * server components need no React context. A grey group (`surface-muted`) turns controls and chips
+ * white, steps the hover fill to accent so nothing inside sinks, and matches cutouts (`--surface`) to
+ * the grey. A white tile inside it (`surface-card`) switches everything back. The highlight
+ * (`surface-highlight`) raises subtle text to muted, the lightest level that holds AA on it. A hovered
+ * table row changes only `--surface`.
+ */
+@utility surface-muted {
+  background-color: var(--color-muted);
+  --surface: var(--color-muted);
+  --control: var(--color-card);
+  --chip: var(--color-card);
+  --hover: var(--color-accent);
+  --track: color-mix(in oklab, var(--color-foreground) 20%, transparent);
+}
+
+/* --color-control, --color-chip, --color-hover and --color-track are computed on :root, so they hold
+ * the values on white whatever group the tile sits in. */
+@utility surface-card {
+  background-color: var(--color-card);
+  --surface: var(--color-card);
+  --control: var(--color-control);
+  --chip: var(--color-chip);
+  --hover: var(--color-hover);
+  --track: var(--color-track);
+}
+
+@utility surface-highlight {
+  background-color: var(--color-highlight);
+  color: var(--color-highlight-foreground);
+  --surface: var(--color-highlight);
+  --subtle-foreground: var(--muted-foreground);
+}
+
+/*
  * Control heights. Every single-line control, and anything that sits in a row with one (the topbar's
  * nav pills, avatar and badges), takes its height from these, so a row lines up by construction.
  * Apps use them too: h-control-sm, size-control-sm. The topbar row is control-sm.
@@ -168,6 +203,8 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
+  --color-neutral: var(--neutral);
+  --color-brand: var(--brand);
   /*
    * Toned surfaces (status badges, the badge Select, Alert, a warning IconButton) read `--tone`, set on
    * the element, and keep its hue at a fixed lightness, the way Pool's pastel status pills
@@ -208,6 +245,11 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-cream: var(--cream);
+  --color-chip: var(--chip);
+  --color-control: var(--control);
+  --color-surface: var(--surface);
+  --color-hover: var(--hover);
+  --color-track: var(--track);
   /* Radius roles: sm a checkbox, md a row or menu item, lg a menu, popover or textarea, xl a card or table frame, 2xl a dialog or hero. Single-line controls are rounded-full. */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -221,30 +263,36 @@
 }
 
 /*
- * Every text level passes WCAG AA (4.5:1) on cards, canvas and sidebar; subtle is the floor.
- * Surfaces separate by tone, not by lines, in three steps: the sidebar a shade deeper than the
- * page's warm off-white canvas, cards and popovers white on it, borders faint. Three text levels: foreground,
- * muted-foreground (secondary) and subtle-foreground (meta). highlight is the one coloured
- * surface a page may use, for its hero figure. A status colour marks dots and icons; its
- * -foreground pair is readable text in that colour (a stat's delta); the --tone-* lightnesses shape
- * every toned surface (see --color-tone-tint).
+ * The shell is a grey canvas (sidebar) around a white panel (background); popovers and dialogs are
+ * white, cards and groups are grey (muted) holding white tiles, and the panel's controls are muted fills
+ * that hover to accent. control, chip, hover, surface and track are the fills neutral children read;
+ * a surface utility switches them. Every text level passes WCAG AA (4.5:1) on every neutral surface;
+ * on a coloured fill text is tone ink, foreground or muted, never subtle. Neutrals sit on the ink's hue
+ * (106.5). highlight is the one coloured surface a page may use; brand (Fieldtrip orange) is
+ * decoration, never a status; neutral (stone) is the tone of a status that is neither good nor bad.
+ * The --tone-* numbers shape every toned surface.
  */
 :root {
-  --background: oklch(0.985 0.0015 95);
+  --background: oklch(1 0 0);
   --foreground: #191910;
   --card: oklch(1 0 0);
   --card-foreground: #191910;
   --popover: oklch(1 0 0);
   --popover-foreground: #191910;
   --primary: #191910;
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.955 0.002 95);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.966 0.0053 106.5);
   --secondary-foreground: #191910;
-  --muted: oklch(0.955 0.002 95);
-  --muted-foreground: oklch(0.45 0.008 95);
-  --subtle-foreground: oklch(0.54 0.006 95);
-  --accent: oklch(0.945 0.002 95);
+  --muted: oklch(0.966 0.0053 106.5);
+  --muted-foreground: oklch(0.45 0.0124 106.8);
+  --subtle-foreground: oklch(0.5 0.0124 106.8);
+  --accent: oklch(0.9384 0.008 106.6);
   --accent-foreground: #191910;
+  --chip: oklch(0.9175 0.0067 106.5);
+  --control: var(--muted);
+  --hover: var(--muted);
+  --surface: var(--background);
+  --track: color-mix(in oklab, var(--foreground) 16%, transparent);
   --destructive: oklch(0.55 0.19 27);
   --destructive-foreground: oklch(0.47 0.17 27);
   /* Fieldtrip's status hues for every app, so a "Pending" or "Approved" reads the same everywhere. */
@@ -253,7 +301,9 @@
   --warning: #ea4112;
   --warning-foreground: color-mix(in oklab, #ea4112 55%, var(--foreground));
   --info: #46bdf0;
-  --info-foreground: color-mix(in oklab, #46bdf0 55%, var(--foreground));
+  --info-foreground: color-mix(in oklab, #46bdf0 50%, var(--foreground));
+  --neutral: #a3a39a;
+  --brand: #ea4112;
   --tone-tint-l: 0.94;
   --tone-tint-chroma: 0.4;
   --tone-tint-chroma-max: 0.04;
@@ -264,9 +314,9 @@
   --tone-solid-l-max: 0.52;
   --highlight: #bccfef;
   --highlight-foreground: #191910;
-  --border: oklch(0.915 0.003 95);
-  --input: oklch(0.895 0.004 95);
-  --ring: oklch(0.6 0.01 95);
+  --border: oklch(0.9447 0.001 106.4);
+  --input: oklch(0.8523 0.0109 106.6);
+  --ring: #191910;
   --radius: 0.625rem;
   /* Spacing roles. Layout components read these; an app changes its density by overriding them. */
   --gap-xs: 0.375rem;
@@ -282,12 +332,12 @@
   --duration-base: 200ms;
   --duration-slow: 320ms;
   --cream: #f3f3f3;
-  --sidebar: oklch(0.97 0.002 95);
-  --sidebar-foreground: oklch(0.4 0.008 95);
-  --sidebar-accent: oklch(0.945 0.003 95);
+  --sidebar: oklch(0.9507 0.0066 106.5);
+  --sidebar-foreground: oklch(0.508 0.0124 106.8);
+  --sidebar-accent: oklch(0.9175 0.0067 106.5);
   --sidebar-accent-foreground: #191910;
-  --sidebar-border: oklch(0.91 0.003 95);
-  --sidebar-ring: oklch(0.6 0.01 95);
+  --sidebar-border: oklch(0.9447 0.001 106.4);
+  --sidebar-ring: #191910;
 }
 
 @layer base {

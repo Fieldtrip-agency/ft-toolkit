@@ -3,21 +3,26 @@
 name: "Fieldtrip UI"
 description: "The tokens and components every Fieldtrip app is built from."
 colors:
-  background: "oklch(0.985 0.0015 95)"
+  background: "oklch(1 0 0)"
   foreground: "#191910"
   card: "oklch(1 0 0)"
   card-foreground: "#191910"
   popover: "oklch(1 0 0)"
   popover-foreground: "#191910"
   primary: "#191910"
-  primary-foreground: "oklch(0.99 0 0)"
-  secondary: "oklch(0.955 0.002 95)"
+  primary-foreground: "oklch(1 0 0)"
+  secondary: "oklch(0.966 0.0053 106.5)"
   secondary-foreground: "#191910"
-  muted: "oklch(0.955 0.002 95)"
-  muted-foreground: "oklch(0.45 0.008 95)"
-  subtle-foreground: "oklch(0.54 0.006 95)"
-  accent: "oklch(0.945 0.002 95)"
+  muted: "oklch(0.966 0.0053 106.5)"
+  muted-foreground: "oklch(0.45 0.0124 106.8)"
+  subtle-foreground: "oklch(0.5 0.0124 106.8)"
+  accent: "oklch(0.9384 0.008 106.6)"
   accent-foreground: "#191910"
+  chip: "oklch(0.9175 0.0067 106.5)"
+  control: "oklch(0.966 0.0053 106.5)"
+  hover: "oklch(0.966 0.0053 106.5)"
+  surface: "oklch(1 0 0)"
+  track: "color-mix(in oklab, #191910 16%, transparent)"
   destructive: "oklch(0.55 0.19 27)"
   destructive-foreground: "oklch(0.47 0.17 27)"
   success: "#157428"
@@ -25,19 +30,21 @@ colors:
   warning: "#ea4112"
   warning-foreground: "color-mix(in oklab, #ea4112 55%, #191910)"
   info: "#46bdf0"
-  info-foreground: "color-mix(in oklab, #46bdf0 55%, #191910)"
+  info-foreground: "color-mix(in oklab, #46bdf0 50%, #191910)"
+  neutral: "#a3a39a"
+  brand: "#ea4112"
   highlight: "#bccfef"
   highlight-foreground: "#191910"
-  border: "oklch(0.915 0.003 95)"
-  input: "oklch(0.895 0.004 95)"
-  ring: "oklch(0.6 0.01 95)"
+  border: "oklch(0.9447 0.001 106.4)"
+  input: "oklch(0.8523 0.0109 106.6)"
+  ring: "#191910"
   cream: "#f3f3f3"
-  sidebar: "oklch(0.97 0.002 95)"
-  sidebar-foreground: "oklch(0.4 0.008 95)"
-  sidebar-accent: "oklch(0.945 0.003 95)"
+  sidebar: "oklch(0.9507 0.0066 106.5)"
+  sidebar-foreground: "oklch(0.508 0.0124 106.8)"
+  sidebar-accent: "oklch(0.9175 0.0067 106.5)"
   sidebar-accent-foreground: "#191910"
-  sidebar-border: "oklch(0.91 0.003 95)"
-  sidebar-ring: "oklch(0.6 0.01 95)"
+  sidebar-border: "oklch(0.9447 0.001 106.4)"
+  sidebar-ring: "#191910"
   fieldtrip-ink: "#191910"
   fieldtrip-ink-light: "#e4e4df"
   fieldtrip-olive: "#8e8003"
@@ -171,24 +178,29 @@ It is light only, with no dark theme. Nothing is smaller than 14px. Hierarchy co
 
 ## Colors
 
-A warm grey ramp carries the interface; colour means something when it appears.
+A warm grey ramp on the ink's hue carries the interface; colour means something when it appears.
 
 ### Primary
 
-- **Ink** (`primary`, `foreground`): Fieldtrip ink, a near-black warm grey. Primary buttons, body text and the caret.
+- **Ink** (`primary`, `foreground`): Fieldtrip ink, a near-black warm grey. Primary buttons, body text, the caret and the focus ring.
 
 ### Neutral
 
-- **Warm Canvas** (`background`): the page.
-- **Paper White** (`card`, `popover`): cards, menus and popovers sit white on the canvas.
-- **Sidebar Shade** (`sidebar`): one step deeper than the canvas, so the shell separates without a line.
-- **Quiet Fills** (`secondary`, `muted`, `accent`): secondary buttons, hover and selected rows.
-- **Faint Edges** (`border`, `input`): only where spacing cannot group things.
-- **Text levels** (`foreground`, `muted-foreground`, `subtle-foreground`): primary, secondary and meta. Each passes WCAG AA on cards, canvas and sidebar; subtle is the floor.
+- **Canvas** (`sidebar`): the grey around the panel, where the sidebar sits.
+- **Panel White** (`background`, `card`, `popover`): the main panel, menus, popovers and dialogs, and the white tiles in a group.
+- **Quiet Fill** (`muted`, `secondary`, `control`): grey cards and groups, and the resting fill of fields and secondary and icon buttons.
+- **Hover Fill** (`hover`, `accent`): what a row, a ghost control or a menu item takes on hover; `accent` is also the hover of a filled control and the hover inside a grey group.
+- **Chip** (`chip`): tags, the neutral badge, avatar fallbacks, entity tiles and keys. Strong enough to read on white and on a hovered row, so hover never recolours it.
+- **Faint Edges** (`border`, `input`): only where spacing cannot group things, and the edge of a control that keeps one (checkbox, radio, switch).
+- **Text levels** (`foreground`, `muted-foreground`, `subtle-foreground`): primary, secondary and meta. Each passes WCAG AA on every neutral surface, hover fills and chips included. On a coloured fill text is tone ink, foreground or muted, never subtle.
 
 ### Status
 
-- **Success, Warning, Info, Destructive**: Fieldtrip's status hues for every app, so "Pending" or "Approved" reads the same everywhere. The base token marks dots and icons; its `-foreground` pair is readable text in that colour. Toned surfaces derive tint, ink and solid from `--tone` at fixed lightnesses (`theme.test.ts` checks AA and hue).
+- **Success, Warning, Info, Destructive, Neutral**: Fieldtrip's status hues for every app, so "Pending" or "Approved" reads the same everywhere; Neutral (stone) is a status that is neither good nor bad, such as Closed. The base token marks dots and icons; its `-foreground` pair is readable text in that colour on any neutral fill. Toned surfaces derive tint, ink and solid from `--tone` at fixed lightnesses (`theme.test.ts` checks AA and hue).
+
+### Brand Accent
+
+- **Brand** (`brand`): Fieldtrip orange, for decoration only (the verified seal, a count, a tinted tile), never a status. It is its own token, so an app can retune its accent without touching status.
 
 ### Highlight
 
@@ -200,7 +212,31 @@ A warm grey ramp carries the interface; colour means something when it appears.
 
 ### Named Rules
 
-**The Earned Colour Rule.** Interface chrome stays neutral. Colour appears as status, as the one highlight surface, or inside a product's signature surface.
+**The Earned Colour Rule.** Interface chrome stays neutral. Colour appears as status, as the one highlight surface, as a brand moment, or inside a product's signature surface.
+
+## Surfaces
+
+A surface changes what its neutral children look like through CSS variables, so a control, a chip or a row works on any surface without a usage rule, and server components need no React context. The defaults are the values on white; a surface utility switches them.
+
+- **`surface-muted`**: a grey group or card. Its controls and chips turn white, its hover steps to `accent` so nothing inside sinks, and its cutouts match the grey.
+- **`surface-card`**: a white tile inside a grey group; it switches every fill back to the values on white.
+- **`surface-highlight`**: the hero figure's highlight. It raises subtle text to muted, the lightest level that holds AA on it.
+
+| Variable | What reads it | On white | In a grey group | In the sidebar | In a table cell | On a hovered or selected row |
+|---|---|---|---|---|---|---|
+| `surface` | cutouts: avatar stack rings, the icon button indicator and count, the field separator label, the table surface | `background` | `muted` | `sidebar` | inherited | the row's fill |
+| `control` | the resting fill of secondary and icon buttons and fields | `muted` | `card` | `card` | `chip` | unchanged |
+| `hover` | ghost buttons, menu items, table row hover and selection | `muted` | `accent` | `sidebar-accent` | inherited | unchanged |
+| `chip` | tags, the neutral badge, chips, avatar fallbacks, entity tiles, keys, number dots | `chip` | `card` | `card` | inherited | unchanged |
+| `track` | progress dots, meters, progress tracks | ink, faint | ink, a step stronger | inherited | inherited | unchanged |
+
+A group of tiles pads its tiles by its radius minus theirs, so nested corners stay concentric for any `--radius` an app picks. A control in a table cell rests on the context's chip, so a row's actions never match the row's hover fill.
+
+### Named Rules
+
+**The Hover Never Recolours Rule.** A hovered row or card changes its own fill, and `surface` for its cutouts, and nothing else. Chips, tone tints, tracks and controls are strong enough for both states on every surface, so no child changes colour with its parent's hover.
+
+**The Coloured Fill Rule.** On a coloured fill (a tone tint, a tinted tile, the highlight), text is tone ink, foreground or muted, never subtle; muted only on a tint's rest and hover steps. Status text sits on any neutral fill; `text-destructive` only on white or muted.
 
 ## Typography
 

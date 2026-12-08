@@ -11,7 +11,12 @@ const COLOR_GROUPS: ReadonlyArray<{ title: string; tokens: readonly TokenPair[] 
       ["card", "card-foreground"],
       ["popover", "popover-foreground"],
       ["muted", "muted-foreground"],
+      ["chip", "foreground"],
     ],
+  },
+  {
+    title: "Context fills: a surface sets them for its children (these are the values on white)",
+    tokens: [["control"], ["hover"], ["surface"], ["track"]],
   },
   {
     title: "Actions",
@@ -23,9 +28,10 @@ const COLOR_GROUPS: ReadonlyArray<{ title: string; tokens: readonly TokenPair[] 
   },
   { title: "Text", tokens: [["foreground"], ["muted-foreground"], ["subtle-foreground"]] },
   { title: "Highlight", tokens: [["highlight", "highlight-foreground"]] },
+  { title: "Neutral status and brand decoration", tokens: [["neutral"], ["brand"]] },
   { title: "Lines", tokens: [["border"], ["input"], ["ring"]] },
   {
-    title: "Sidebar",
+    title: "Canvas (sidebar)",
     tokens: [
       ["sidebar", "sidebar-foreground"],
       ["sidebar-accent", "sidebar-accent-foreground"],
