@@ -43,6 +43,13 @@ describe("AppNav", () => {
     expect(markup).toContain('data-slot="app-nav-count"');
   });
 
+  it("gives the white active row the root chip, so a tag in it does not take the sidebar's white", () => {
+    const rootChip = "data-[active=true]:[--chip:var(--color-chip)]";
+
+    expect(anchorTag(nav(), "/members")).toContain(rootChip);
+    expect(anchorTag(nav({ activeClient: "Oura" }), "/oura")).toContain(rootChip);
+  });
+
   it("renders a row with items as a closed toggle, not a link", () => {
     const markup = nav();
 

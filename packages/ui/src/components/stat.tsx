@@ -36,8 +36,6 @@ function StatLabel({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-// Each role carries its weight: stat-sm is semibold because a 20px figure in medium reads lighter
-// than the CardTitle above it; stat and display carry themselves at medium.
 const VALUE_SIZE = {
   sm: "text-stat-sm",
   default: "text-stat",

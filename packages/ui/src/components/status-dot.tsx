@@ -23,7 +23,7 @@ type StatusDotProps = Omit<ComponentProps<"span">, "children"> & {
   description?: ReactNode;
 };
 
-// In em, not px: the dot and its gap follow the label's size, so a 13px table cell and a 16px
+// In em, not px: the dot and its gap follow the label's size, so a 14px table cell and a 16px
 // headline status keep the same proportions (Polaris and Spark use 8 to 10px beside 13 to 14px text).
 const DOT_SIZE = { default: "size-[0.5em]", lg: "size-[0.75em]" } as const;
 const DOT_GAP = "gap-x-[0.75em]";

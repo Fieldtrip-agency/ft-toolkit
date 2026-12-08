@@ -88,9 +88,7 @@ export function MemberAvatarStack({
       {shown.map((m) => (
         <PersonAvatar key={m.id} imageUrl={m.imageUrl} name={displayName(m) ?? ""} decorative />
       ))}
-      {extra > 0 ? (
-        <AvatarGroupCount className="size-6.5 text-sm">+{extra}</AvatarGroupCount>
-      ) : null}
+      {extra > 0 ? <AvatarGroupCount>+{extra}</AvatarGroupCount> : null}
     </AvatarGroup>
   );
 

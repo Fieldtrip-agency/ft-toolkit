@@ -145,7 +145,7 @@ function SheetHeader({ className, children, ...props }: React.ComponentProps<"di
     >
       {children}
       {showCloseButton ? (
-        // The -my-1 lets the 32px button centre on a 24px title line without making the row taller.
+        // The -my-1 lets the 32px button centre on the 26px title line without making the row taller.
         <SheetPrimitive.Close
           data-slot="sheet-close"
           className="col-start-2! row-start-1 -my-1 flex size-8 items-center justify-center self-center rounded-full text-muted-foreground outline-none transition-colors duration-(--duration-fast) ease-out-expo hover:bg-muted hover:text-foreground focus-visible:focus-ring [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"

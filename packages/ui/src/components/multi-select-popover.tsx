@@ -97,7 +97,7 @@ export function MultiSelectOptionList({
   return (
     <div className="flex max-h-72 flex-col">
       {searchable ? (
-        <div className="shrink-0 p-1 pb-0">
+        <div className="shrink-0 p-1.5 pb-0">
           <SearchInput
             size="sm"
             value={query}

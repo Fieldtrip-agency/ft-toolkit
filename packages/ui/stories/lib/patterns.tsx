@@ -56,10 +56,10 @@ export function CreatorInfo({ creator = CREATOR_PROFILE }: { creator?: CreatorPr
         </DescriptionItem>
       </DescriptionList>
       <DescriptionList layout="stacked">
-        <DescriptionItem label="UGC categories">
+        <DescriptionItem label="UGC categories" wide>
           <TagList tags={creator.ugcCategories} />
         </DescriptionItem>
-        <DescriptionItem label="Content formats">
+        <DescriptionItem label="Content formats" wide>
           <TagList tags={creator.contentFormats} />
         </DescriptionItem>
       </DescriptionList>

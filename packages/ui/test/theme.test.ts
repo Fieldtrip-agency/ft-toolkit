@@ -121,18 +121,20 @@ const oklchOf = (color: Rgb): Oklch => {
   return [lab[0], Math.hypot(lab[1], lab[2]), hueOf(lab)];
 };
 
-const TINT_CHROMA = "min(calc(c * var(--tone-tint-chroma)), var(--tone-tint-chroma-max))";
+const scaledAb = (chroma: string, chromaMax: string) =>
+  ["a", "b"]
+    .map((channel) => `calc(${channel} * min(var(--${chroma}), var(--${chromaMax}) / hypot(a, b)))`)
+    .join(" ");
+const TINT_AB = scaledAb("tone-tint-chroma", "tone-tint-chroma-max");
 const TONE_RECIPES = {
-  "tone-tint": `oklch(from var(--tone) var(--tone-tint-l) ${TINT_CHROMA} h)`,
-  "tone-tint-hover": `oklch(from var(--tone) calc(var(--tone-tint-l) + var(--tone-tint-step)) ${TINT_CHROMA} h)`,
-  "tone-tint-strong": `oklch(from var(--tone) calc(var(--tone-tint-l) + 2 * var(--tone-tint-step)) ${TINT_CHROMA} h)`,
-  "tone-ink":
-    "oklch(from var(--tone) var(--tone-ink-l) min(calc(c * var(--tone-ink-chroma)), var(--tone-ink-chroma-max)) h)",
+  "tone-tint": `oklab(from var(--tone) var(--tone-tint-l) ${TINT_AB})`,
+  "tone-tint-hover": `oklab(from var(--tone) calc(var(--tone-tint-l) + var(--tone-tint-step)) ${TINT_AB})`,
+  "tone-tint-strong": `oklab(from var(--tone) calc(var(--tone-tint-l) + 2 * var(--tone-tint-step)) ${TINT_AB})`,
+  "tone-ink": `oklab(from var(--tone) var(--tone-ink-l) ${scaledAb("tone-ink-chroma", "tone-ink-chroma-max")})`,
   "tone-solid":
-    "oklch(from var(--tone) clamp(var(--tone-solid-l-min), l, var(--tone-solid-l-max)) c h)",
+    "oklab(from var(--tone) clamp(var(--tone-solid-l-min), l, var(--tone-solid-l-max)) a b)",
 };
-const TILE_RECIPE =
-  "oklch(from var(--tone) var(--tone-tint-l) min(calc(c * var(--tone-tint-chroma)), var(--tone-tile-chroma-max)) h)";
+const TILE_RECIPE = `oklab(from var(--tone) var(--tone-tint-l) ${scaledAb("tone-tint-chroma", "tone-tile-chroma-max")})`;
 
 const TONE_TOKENS = {
   tintL: "tone-tint-l",
@@ -172,13 +174,9 @@ function toneNumbers(): ToneNumbers {
 const groupTintL = () =>
   toneNumbersIn(block("@utility surface-muted"))["tone-tint-l"] ?? Number.NaN;
 
-// Chromium 159 drops the hue of an sRGB colour under 0.02 OKLCH chroma when `oklch(from …)` reads it,
-// and paints the recipe at hue 0 (a warm grey tint turns pink). An oklch colour keeps its hue.
-const SRGB_HUE_CHROMA_FLOOR = 0.02;
-
 const palette = (): Record<string, Oklch> =>
   Object.fromEntries(
-    [...block("@theme static").matchAll(/--color-fieldtrip-([a-z]+):\s*(#[0-9a-f]{6});/gi)].map(
+    [...block("@theme static").matchAll(/--color-fieldtrip-([a-z-]+):\s*(#[0-9a-f]{6});/gi)].map(
       ([, name, hex]) => [`fieldtrip-${name}`, oklchOf(fromHex(hex ?? ""))],
     ),
   );
@@ -375,16 +373,17 @@ describe("theme tokens", () => {
     }
   });
 
-  it("keeps each tone's hue when a tone recipe reads it in the browser", () => {
-    const theme = tokens();
-    const root = block(":root");
-    for (const tone of TONES) {
-      const declaration = root.match(new RegExp(`--${tone}:\\s*([^;]+);`))?.[1] ?? "";
-      expect(
-        declaration.startsWith("oklch(") || theme[tone][1] >= SRGB_HUE_CHROMA_FLOOR,
-        `--${tone} is oklch, or sRGB with chroma ${SRGB_HUE_CHROMA_FLOOR} or more`,
-      ).toBe(true);
-    }
+  // Chromium 159 reads an sRGB colour under 0.02 OKLCH chroma with no hue in `oklch(from …)` and paints the
+  // recipe at 0°: Pool's grey rating colour #71717a came out pink. `oklab(from …)` keeps its a and b.
+  it("computes every tone recipe in oklab, so a near-grey app colour keeps its hue in the browser", () => {
+    const spaces = [
+      ...flatten(THEME).matchAll(
+        /(?:--color-tone-[a-z-]+|background-color): ([a-z]+)\(from var\(--tone\)/g,
+      ),
+    ].map(([, space]) => space);
+
+    expect(spaces).toHaveLength(Object.keys(TONE_RECIPES).length + 1);
+    expect(new Set(spaces)).toEqual(new Set(["oklab"]));
   });
 
   it("keeps tone ink, foreground and muted text AA on a tinted tile of every status and palette tone, in the tone's hue", () => {
@@ -399,13 +398,7 @@ describe("theme tokens", () => {
       ...Object.fromEntries(TONES.map((tone) => [tone, oklchOf(linearRgb(theme[tone]))])),
       ...paletteTones,
     };
-    // A near-grey palette colour (ink) has no hue left in the browser to drift from.
-    const huelessTones = new Set(
-      Object.entries(paletteTones)
-        .filter(([, color]) => color[1] < SRGB_HUE_CHROMA_FLOOR)
-        .map(([name]) => name),
-    );
-    expect(Object.keys(tones).length).toBeGreaterThan(TONES.length);
+    expect(Object.keys(paletteTones)).toHaveLength(22);
     for (const tintL of [numbers.tintL, groupTintL()]) {
       for (const [tone, toneColor] of Object.entries(tones)) {
         const { toneH, tile, ink } = toneColors(toneColor, numbers, tintL);
@@ -415,7 +408,6 @@ describe("theme tokens", () => {
             `${label} on the ${tone} tile (tint at ${tintL})`,
           ).toBeGreaterThanOrEqual(4.5);
         }
-        if (huelessTones.has(tone)) continue;
         expect(
           hueDrift(tile, toneH),
           `${tone} tile stays in its tone's hue (tint at ${tintL})`,

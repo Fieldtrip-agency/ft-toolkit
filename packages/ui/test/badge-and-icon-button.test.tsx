@@ -48,6 +48,20 @@ describe("Badge neutral", () => {
   });
 });
 
+describe("Badge secondary", () => {
+  it("rests a tag on the chip fill, which holds on a hovered row, and hovers to the stone tint as a link", () => {
+    const markup = renderToStaticMarkup(<Badge variant="secondary">Beauty</Badge>);
+    const badgeClass = (markup.match(/^<span[^>]*class="([^"]*)"/)?.[1] ?? "")
+      .replaceAll("&amp;", "&")
+      .split(" ");
+
+    expect(badgeClass).toContain("bg-chip");
+    expect(badgeClass).not.toContain("bg-muted");
+    expect(badgeClass).toContain("[--tone:var(--color-neutral)]");
+    expect(badgeClass).toContain("[a&]:hover:bg-tone-tint-hover");
+  });
+});
+
 describe("IconButton", () => {
   const render = (node: React.ReactElement) =>
     renderToStaticMarkup(<TooltipProvider>{node}</TooltipProvider>);

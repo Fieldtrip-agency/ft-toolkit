@@ -117,8 +117,8 @@ UI is in exactly one of three layers:
   moving onto `@fieldtripagency/ui` records today's hits with `ft check --baseline`
   (`.ft-ui-baseline`) and fails only new ones. Each role carries its line height, tracking and
   weight. Interface roles are fixed: body `text-sm` (14px) for inputs, menu items, detail values
-  and person names; table cells `text-table` (14px), set by `Table`; column headers `text-sm` in
-  `text-subtle-foreground`, set by `TableHead`; a list row's or nav item's title `text-item`
+  and person names; table cells `text-table` (14px), set by `Table`; column headers `text-sm`,
+  set by `TableHead`; a list row's title `text-item`
   (15px); reading text `text-base` (16px); the paragraph under a hero `text-lead` (18px). The
   display roles, all SwissNow regular and carrying their face: `text-heading` (24px) a card,
   sheet or collapsible title, set by `CardTitle`, `SheetTitle` and `CollapsibleHeader`;

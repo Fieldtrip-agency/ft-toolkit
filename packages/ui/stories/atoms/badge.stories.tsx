@@ -39,19 +39,24 @@ type Story = StoryObj<typeof meta>;
 export const Variants: Story = {
   parameters: { layout: "padded" },
   render: () => (
-    <VariantGrid
-      rows={VARIANTS}
-      columns={SIZES.flatMap((size) => LAYOUTS.map((layout) => `${size} · ${layout}` as const))}
-      renderCell={(variant, column) => {
-        const [size, layout] = column.split(" · ") as [(typeof SIZES)[number], string];
-        return (
-          <Badge variant={variant} size={size} dot={layout === "dot"}>
-            {layout === "icon" ? <Check /> : null}
-            {VARIANT_LABELS[variant]}
-          </Badge>
-        );
-      }}
-    />
+    <div className="flex flex-wrap gap-x-16 gap-y-10">
+      {SIZES.map((size) => (
+        <VariantGrid
+          key={size}
+          rows={VARIANTS}
+          columns={LAYOUTS.map((layout) => `${size} · ${layout}` as const)}
+          renderCell={(variant, column) => (
+            // Every cell takes lg's height, so the bands' rows line up when they wrap side by side.
+            <div className="flex h-control-sm items-center">
+              <Badge variant={variant} size={size} dot={column.endsWith("dot")}>
+                {column.endsWith("icon") ? <Check /> : null}
+                {VARIANT_LABELS[variant]}
+              </Badge>
+            </div>
+          )}
+        />
+      ))}
+    </div>
   ),
 };
 
@@ -84,7 +89,7 @@ export const Statuses: Story = {
   ),
 };
 
-const TONES = ["success", "warning", "info", "destructive"] as const;
+const TONES = ["success", "warning", "info", "destructive", "neutral"] as const;
 
 /** `solid` fills a tone badge with the tone itself, darkened only as far as the page colour on it needs for AA, for the one item that stands out, such as the current step's "Now"; the page colour on it passes AA in every theme. */
 export const Solid: Story = {
@@ -141,6 +146,9 @@ export const AsLink: Story = {
       </Badge>
       <Badge asChild variant="success" dot>
         <a href="#approved">Approved</a>
+      </Badge>
+      <Badge asChild variant="neutral" dot>
+        <a href="#closed">Closed</a>
       </Badge>
     </div>
   ),

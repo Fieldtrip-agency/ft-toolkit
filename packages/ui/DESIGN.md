@@ -220,16 +220,16 @@ A surface changes what its neutral children look like through CSS variables, so 
 - **`surface-highlight`**: the hero figure's highlight. It raises subtle text to muted, the lightest level that holds AA on it.
 - **`surface-tone`**: a tinted tile in the colour of the `--tone` set on it. Like the highlight, it raises subtle text to muted.
 
-| Variable | What reads it | On white | In a grey group | In the sidebar | In a table cell | On a hovered or selected row |
+| Variable | What it is for | On white | In a grey group | In the sidebar | In a table cell | On a hovered or selected row |
 |---|---|---|---|---|---|---|
-| `surface` | cutouts: avatar stack rings, the icon button indicator and count, the field separator label, the table surface | `background` | `muted` | `sidebar` | inherited | the row's fill |
+| `surface` | cutouts: avatar stack rings, the icon button indicator, the field separator label, the table surface | `background` | `muted` | `sidebar` | inherited | the row's fill |
 | `control` | the resting fill of secondary and icon buttons and fields | `muted` | `card` | `card` | `chip` | unchanged |
 | `hover` | ghost buttons, menu items, table row hover and selection | `muted` | `accent` | `sidebar-accent` | inherited | unchanged |
 | `chip` | tags, the neutral badge, chips, avatar fallbacks, entity tiles, keys, number dots | `chip` | `card` | `card` | inherited | unchanged |
 | `track` | progress dots, meters, progress tracks | ink, faint | ink, a step stronger | inherited | inherited | unchanged |
 | `tone-tint-l` | tone tints and the tinted tile | the base tint | a step deeper | the base tint | inherited | unchanged |
 
-A group of tiles pads its tiles by its radius minus theirs, so nested corners stay concentric for any `--radius` an app picks. A control in a table cell rests on the context's chip, so a row's actions never match the row's hover fill.
+A group of tiles pads its tiles by its radius minus theirs, so nested corners stay concentric for any `--radius` an app picks. A table cell sets `control` to the context's chip, so a control resting on it never matches the row's hover fill.
 
 ### Named Rules
 
@@ -247,7 +247,7 @@ A group of tiles pads its tiles by its radius minus theirs, so nested corners st
 
 ### Hierarchy
 
-- **Interface roles** (Geist, fixed, because controls and dense rows must not grow with the window): `sm` for body, controls, captions, tags and column headers; `table` for cells; `item` for a list row's title or a nav item; `base` for reading text; `lead` under a hero. `xs` is a deprecated alias of `sm`, kept only so Tailwind's 12px does not return.
+- **Interface roles** (Geist, fixed, because controls and dense rows must not grow with the window): `sm` for body, controls, captions, tags and column headers; `table` for cells; `item` for a list row's title; `base` for reading text; `lead` under a hero. `xs` is a deprecated alias of `sm`, kept only so Tailwind's 12px does not return.
 - **Display roles** (SwissNow): `heading` for card, sheet and collapsible titles; `title-sm` for section and dialog titles and the title of a form or settings page; `title` for the page title; `stat-sm`, `stat` and `display` for figures and the one hero statement. All but `heading` are fluid from a 360px to a 1280px window, each capped at 2.5x its floor so browser zoom still reaches 200% (WCAG 1.4.4).
 - **Wordmark** (Diplomat): the app's name at the top-left of the shell.
 
@@ -267,7 +267,7 @@ Every page is `Page` > `PageHeader` > content, inside `AppShell`. List, detail, 
 
 ## Elevation & Depth
 
-Mostly flat, layered by tone: canvas, then a deeper sidebar, then white cards and popovers. Shadows are quiet and structural, never decorative.
+Mostly flat, layered by tone: the grey canvas, then the white panel with white cards and popovers on it. Shadows are quiet and structural, never decorative.
 
 ### Shadow Vocabulary
 
@@ -289,9 +289,9 @@ Soft, generous corners from one `--radius`: six roles sit fixed steps from it, s
 - **`sm`**: a checkbox or a key.
 - **`md`**: a menu or listbox row, a list row, an entity tile, a tooltip, a skeleton.
 - **`lg`** (`--radius` itself): a menu, popover or calendar panel, a white tile in a group, a table row.
-- **`xl`**: a photo card, a table frame, an alert, a side sheet, a textarea.
-- **`2xl`**: a card, a tinted tile, a collapsible, a wrapped tab track.
-- **`3xl`**: the shell panel, a dialog, a group of tiles.
+- **`xl`**: a card, a photo card, a table frame, an alert, a sheet, a textarea, the shell panel.
+- **`2xl`**: a tinted tile, a collapsible, a wrapped tab track.
+- **`3xl`**: a dialog, a group of tiles.
 
 Every single-line field and control (buttons, fields, badges, chips, tabs, avatars, nav items) is a fully rounded pill; a textarea, a block input group or a wrapping chips field is `xl`.
 
@@ -306,7 +306,7 @@ Focus is one indicator everywhere: a solid 2px ring with a 2px gap (`focus-ring`
 The catalog is `src/components`, shown in Storybook (atoms, molecules, organisms and the page patterns in Organisms/Page). The component and pattern stories are the regression baseline. Which component, variant and pattern to use is decided in the ft-ui skill, not here.
 
 - **Buttons:** fully rounded at the `control-*` heights; `default` (ink) is the one primary action, the rest `secondary`, `outline`, `ghost` or an icon. `destructive` only confirms a delete.
-- **Cards:** white on the canvas, `rounded-xl`, padded by `card-padding`. The container for any custom content. `CardTitle` is an `h2`; inside a titled `PageSection` it takes `level={3}`.
+- **Cards:** white with a faint border on the panel, `rounded-xl`, padded by `card-padding`. The container for any custom content. `CardTitle` is an `h2`; inside a titled `PageSection` it takes `level={3}`.
 - **Inputs:** pills like the buttons beside them, a textarea `xl`; `input` border, focus ring on focus.
 - **Navigation:** `AppShell` + `AppNav`; the shell shows the app's name only.
 - **Tables:** `DataTableShell` + `DataTable` in a framed container; people appear as avatar stacks.

@@ -14,7 +14,7 @@ export interface PersonAvatarProps
   extends Omit<ComponentProps<typeof Avatar>, "children" | "size"> {
   imageUrl?: string | null;
   name: string;
-  /** Avatar's sizes; `xs` (20px) for a chip or menu row, `md` (32px) for a list. */
+  /** Avatar's sizes; `xs` (24px) for a chip or menu row, `md` (32px) for a list. */
   size?: AvatarSize;
   fallbackClassName?: string;
   /** Hides the avatar from screen readers when the name is already written beside it. */
@@ -76,7 +76,7 @@ const IDENTITY_SIZE = {
 export interface PersonIdentityProps extends PersonIdentityProfile {
   /** A second line under the name, such as an email. */
   description?: ReactNode;
-  /** `sm` a 20px avatar beside a muted name, for table cells (32px with a description); `md` a 32px avatar with the name in foreground, for lists; `lg` a 40px avatar, for a page or panel header. */
+  /** `sm` a 24px avatar beside a muted name, for table cells (32px with a description); `md` a 32px avatar with the name in foreground, for lists; `lg` a 40px avatar, for a page or panel header. */
   size?: keyof typeof IDENTITY_SIZE;
   /** Right after the name in a list or table row: a role Badge or a StatusDot. Not in a header: a
    * record's tags and status go in `PageHeader meta`, beside the title. */
@@ -93,7 +93,7 @@ export function PersonIdentity({
   className,
 }: PersonIdentityProps) {
   const sizeClasses = IDENTITY_SIZE[size];
-  // A 20px avatar beside two lines of text reads as misaligned; a described sm row takes the md avatar.
+  // A 24px avatar beside two lines of text reads as misaligned; a described sm row takes the md avatar.
   const avatarSize = description && size === "sm" ? IDENTITY_SIZE.md.avatar : sizeClasses.avatar;
   const nameLine = badge ? (
     <div className="flex min-w-0 items-center gap-(--gap-sm)">

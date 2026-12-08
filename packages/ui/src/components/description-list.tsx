@@ -85,8 +85,8 @@ type DescriptionItemProps = Omit<ComponentProps<"div">, "children"> & {
   total?: boolean;
 };
 
-// Side by side, label and value share a 24px first line, the height of a Badge or an avatar stack: the
-// value is one box the dd centres on that line, its first text line is 24px (the rest stay 20px).
+// Side by side, label and value share a 26px first line, the height of a Badge: the value is one box
+// the dd centres on that line, its first text line is 26px (the rest stay 20px).
 // Baselines would not do: a value led by an avatar has no text baseline, and the label sank below it.
 // A divided panel keeps the 36px row's 20px line instead; a value taller than that grows its row.
 function itemClasses(layout: DescriptionLayout, list: ListContext, wide: boolean, total: boolean) {
@@ -98,12 +98,12 @@ function itemClasses(layout: DescriptionLayout, list: ListContext, wide: boolean
         list.divided ? DIVIDED_ROW : total && "pt-1",
       ),
       label: cn(
-        "max-w-60 min-w-32 text-sm leading-6",
+        "max-w-60 min-w-32 text-sm leading-6.5",
         total ? "text-foreground" : "text-muted-foreground",
         list.divided && "leading-5",
       ),
       value: cn(
-        "flex min-h-6 flex-col justify-center text-pretty *:first-line:leading-6",
+        "flex min-h-6.5 flex-col justify-center text-pretty *:first-line:leading-6.5",
         list.align === "end" && "items-end text-right",
         total && "text-base font-medium",
         list.divided && "min-h-5 *:first-line:leading-5",

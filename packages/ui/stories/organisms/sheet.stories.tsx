@@ -282,7 +282,7 @@ export const DetailDrawer: Story = {
     docs: {
       description: {
         story:
-          "I&R's person sheet from the Eligibility list: avatar, the name as a Diplomat statement and the role in the header, the close button centred on that row. Then Eligibility (the verdict, then its three facts as `tiles`), Reporting (label left, person right) and this round's request with its holder's status, each a SheetSection.",
+          "I&R's person sheet from the Eligibility list: avatar, the name as the sheet title and the role in the header, the close button centred on that row. Then Eligibility (the verdict, then its three facts as `tiles`), Reporting (label left, person right) and this round's request with its holder's status, each a SheetSection.",
       },
     },
   },

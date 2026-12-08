@@ -197,7 +197,7 @@ function Sidebar({
         >
           <SheetHeader className="gap-0 space-y-0 shrink-0 border-b border-sidebar-border px-4 py-3.5">
             <div className="flex items-center justify-between gap-3">
-              <SheetTitle className="text-sm font-medium">Menu</SheetTitle>
+              <SheetTitle>Menu</SheetTitle>
               <SheetClose asChild>
                 <Button variant="ghost" size="icon-sm" className="shrink-0 -me-2">
                   <XIcon />
@@ -416,8 +416,10 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
   );
 }
 
+// The white active pill sits in the sidebar's white-chip context, so it takes back the root chip, as
+// `surface-card` does: a tag in the row would otherwise vanish into it.
 const sidebarMenuButtonClassName =
-  "peer/menu-button flex h-9 w-full items-center gap-2.5 overflow-hidden rounded-full px-2.5 py-2 text-left text-sm text-sidebar-foreground outline-hidden transition-[width,height,padding,color,background-color,box-shadow] duration-(--duration-fast) ease-out-expo hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:focus-ring-inset active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-card data-[active=true]:font-medium data-[active=true]:text-foreground data-[active=true]:shadow-raised data-[active=true]:hover:bg-card data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:p-2.5! [&>span:last-child]:truncate [&_svg]:size-4 [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground data-[active=true]:[&_svg:not([class*='text-'])]:text-foreground";
+  "peer/menu-button flex h-9 w-full items-center gap-2.5 overflow-hidden rounded-full px-2.5 py-2 text-left text-sm text-sidebar-foreground outline-hidden transition-[width,height,padding,color,background-color,box-shadow] duration-(--duration-fast) ease-out-expo hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:focus-ring-inset active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-card data-[active=true]:font-medium data-[active=true]:text-foreground data-[active=true]:shadow-raised data-[active=true]:hover:bg-card data-[active=true]:[--chip:var(--color-chip)] data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:p-2.5! [&>span:last-child]:truncate [&_svg]:size-4 [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground data-[active=true]:[&_svg:not([class*='text-'])]:text-foreground";
 
 // Only tooltip rows subscribe to the sidebar state: a toggle would otherwise re-render every row
 // while the collapse animation starts, which stutters on long lists.
@@ -515,7 +517,7 @@ function SidebarMenuSubButton({
         "flex h-8 min-w-0 items-center gap-2 overflow-hidden rounded-full px-2.5 text-sm text-sidebar-foreground outline-hidden transition-[color,background-color] duration-(--duration-fast) ease-out-expo",
         "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:focus-ring-inset active:bg-sidebar-accent",
         "aria-disabled:pointer-events-none aria-disabled:opacity-50",
-        "data-[active=true]:bg-card data-[active=true]:font-medium data-[active=true]:text-foreground data-[active=true]:shadow-raised data-[active=true]:hover:bg-card",
+        "data-[active=true]:bg-card data-[active=true]:font-medium data-[active=true]:text-foreground data-[active=true]:shadow-raised data-[active=true]:hover:bg-card data-[active=true]:[--chip:var(--color-chip)]",
         "[&_svg]:size-4 [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground",
         className,
       )}

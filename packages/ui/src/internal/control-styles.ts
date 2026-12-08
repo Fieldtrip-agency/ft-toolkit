@@ -49,9 +49,9 @@ export const choiceCardControlClassName =
 
 /** A picked-value pill (Chip, ComboboxChip): one look, the height comes from the caller. */
 export const chipClassName =
-  "inline-flex min-w-0 shrink-0 items-center rounded-full bg-muted font-medium whitespace-nowrap text-foreground";
+  "inline-flex min-w-0 shrink-0 items-center rounded-full bg-chip font-medium whitespace-nowrap text-foreground";
 
-/** The remove button inside a chip: ghost on the muted pill, so its hover darkens the pill tone. */
+/** The remove button inside a chip: ghost on the pill, so its hover darkens the pill tone. */
 export const chipRemoveClassName =
   "text-muted-foreground hover:bg-foreground/8 hover:text-foreground";
 

@@ -27,7 +27,10 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground [a&]:hover:bg-primary/90",
-        secondary: "bg-muted text-foreground [a&]:hover:bg-accent",
+        secondary: cn(
+          "bg-chip text-foreground [a&]:hover:bg-tone-tint-hover",
+          toneColorClassName.neutral,
+        ),
         /** @deprecated Tags are `secondary`. Removed once Pool's last `outline` badges move. */
         outline:
           "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
@@ -38,7 +41,7 @@ const badgeVariants = cva(
         neutral: toneColorClassName.neutral,
       },
       size: {
-        sm: "h-6 gap-1 px-2 text-sm [&>svg]:size-3",
+        sm: "h-5.5 gap-1 px-2 text-sm [&>svg]:size-3",
         md: "h-6.5 gap-1.5 px-2.5 text-sm [&>svg]:size-3.5",
         lg: cn(controlHeightClassName.sm, "gap-1.5 px-3.5 text-sm [&>svg]:size-4"),
       },
@@ -69,7 +72,7 @@ const NEUTRAL_DOT: Partial<Record<NonNullable<BadgeProps["variant"]>, string>> =
 type BadgeProps = React.ComponentProps<"span"> &
   Omit<VariantProps<typeof badgeVariants>, "solid"> & {
     asChild?: boolean;
-    /** With a status tone or `color`: a filled pill for the one item that stands out, such as the current cycle's "Now". */
+    /** With a status tone or `color`: a filled pill for the one item that stands out, such as the current cycle's "Now". Never with yellow: a yellow solid drifts 12.5° off its hue. */
     solid?: boolean;
     dot?: boolean;
     /** A CSS colour for an app's own category (`var(--color-turn-people)`): it sets the tint, the text and the dot, in place of the variant's. */

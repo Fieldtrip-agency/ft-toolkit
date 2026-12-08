@@ -72,9 +72,6 @@ function Item({
         "has-[[data-slot=item-link]:focus-visible]:bg-muted/60 has-[[data-slot=item-link]:focus-visible]:focus-ring-inset",
         "data-selected:bg-muted aria-[current=page]:bg-muted",
         "data-disabled:pointer-events-none data-disabled:text-muted-foreground data-disabled:*:data-[slot=item-media]:opacity-50",
-        // The neutral badge shares the muted fill of the hover and selected tints, so only rows that
-        // take those tints (links, buttons, checkable or selected rows) turn it into an outlined pill.
-        "[&:is(a,button,label,[data-selected],:has([data-slot=item-link],>input))_[data-slot=badge][data-variant=secondary]]:border-border [&:is(a,button,label,[data-selected],:has([data-slot=item-link],>input))_[data-slot=badge][data-variant=secondary]]:bg-card",
         STACKED_ROW,
         className,
       )}
@@ -179,7 +176,7 @@ function ItemTitle({ className, ...props }: ComponentProps<"div">) {
         // a title holding one becomes a centred row. Plain titles stay inline so they truncate with "…".
         // A default-size badge outweighs the 14px title, so one in a title takes Badge's sm size.
         "truncate text-item font-medium has-[>[data-slot=badge]]:flex has-[>[data-slot=badge]]:items-center has-[>[data-slot=badge]]:gap-(--gap-sm)",
-        "[&>[data-slot=badge][data-size=md]]:h-6 [&>[data-slot=badge][data-size=md]]:px-2 [&>[data-slot=badge][data-size=md]]:text-sm",
+        "[&>[data-slot=badge][data-size=md]]:h-5.5 [&>[data-slot=badge][data-size=md]]:gap-1 [&>[data-slot=badge][data-size=md]]:px-2 [&>[data-slot=badge][data-size=md]>svg]:size-3",
         className,
       )}
       {...props}

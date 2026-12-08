@@ -232,7 +232,7 @@ type PageSectionProps = Omit<ComponentProps<"section">, "title"> & {
   actions?: ReactNode;
 };
 
-// The title row centres on its actions (a 36px status select or icon buttons beside a 24px title);
+// The title row centres on its actions (a 36px status select or icon buttons beside a 28 to 34px title);
 // with a description under the title the actions stay at the top of the two lines instead.
 function PageSection({ title, meta, description, actions, className, children, ...props }: PageSectionProps) {
   const hasHeader = title || description || actions;

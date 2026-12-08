@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { Badge } from "../src/components/badge";
 import { FieldLabel } from "../src/components/field";
 import { MultiSelectPopover } from "../src/components/multi-select-popover";
 import { RadioGroup, RadioGroupItem } from "../src/components/radio-group";
@@ -35,10 +36,36 @@ describe("SelectTrigger", () => {
   it("draws a badge without the field border for variant badge", () => {
     const classes = classesOf(trigger("badge"), "select-trigger");
 
-    expect(classes).toContain("bg-muted");
     expect(classes).toContain("text-sm");
     expect(classes).not.toContain("border-input");
     expect(classes).not.toContain("min-w-36");
+  });
+
+  it("rests an untoned status picker on the chip fill, as the neutral Badge, so it holds on a hovered row", () => {
+    const classes = classesOf(trigger("badge"), "select-trigger");
+
+    expect(classes).toContain("bg-chip");
+    expect(classes).toContain("text-muted-foreground");
+    expect(classes).toContain("hover:bg-tone-tint-hover");
+    expect(classes).toContain("[--tone:var(--color-neutral)]");
+    expect(classes).not.toContain("bg-muted");
+  });
+
+  it("keeps an untoned status picker's chevron at its muted text, not dimmed below 3:1", () => {
+    expect(classesOf(trigger("badge"), "select-trigger")).not.toContain(
+      "[&>svg:last-child]:opacity-60",
+    );
+  });
+
+  it("is as tall as the Badge it imitates", () => {
+    const badgeHeight = classesOf(renderToStaticMarkup(<Badge>Done</Badge>), "badge").find((name) =>
+      /^h-/.test(name),
+    );
+
+    expect(badgeHeight).toBeDefined();
+    expect(classesOf(trigger("badge"), "select-trigger")).toContain(
+      `data-[size=default]:${badgeHeight}`,
+    );
   });
 
   it("draws no border or fill at rest for variant ghost", () => {

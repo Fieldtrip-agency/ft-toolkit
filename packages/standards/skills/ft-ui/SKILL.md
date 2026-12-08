@@ -51,9 +51,9 @@ every marker. Then sort it:
   `ring-surface`. No hex colors. Text has three levels: `text-foreground`, `text-muted-foreground`
   (secondary) and `text-subtle-foreground` (meta). Status is
   `success|warning|info|destructive|neutral`; `brand` is for decoration, never a status. The
-  highlight is the one coloured surface a page may use: a hero figure's `Card highlight`. A group
-  of related tiles is a `CardGroup`; a grey panel is `surface-muted`, never `bg-muted/NN`, and
-  never `bg-muted` or `bg-background` on a neutral child. Entity and letter tiles use `bg-chip`.
+  highlight (`surface-highlight`) is the one coloured surface a page may use, for a hero figure. A
+  grey panel is `surface-muted`, never `bg-muted/NN`, and never `bg-muted` or `bg-background` on a
+  neutral child. Entity and letter tiles use `bg-chip`.
   On a coloured fill, text is tone ink, foreground or muted, never subtle. Status text sits on
   neutral fills; `text-destructive` only on white or muted. Apps are light only: no `dark:`
   variants (`ft check` fails on them) and no theme switch.
@@ -62,7 +62,7 @@ every marker. Then sort it:
   title's size. Nothing is smaller than 14px: `ft check` fails on `text-xs`, `text-2xs` and
   `text-3xs`, and on `text-lg` to `text-9xl`, which are off the scale. Interface roles (Geist,
   fixed): `text-sm` (14px) body, controls, captions, tags and column headers, `text-table` (14px)
-  table cells, `text-item` (15px) a list row's title (ItemTitle) or a nav item, `text-base` (16px)
+  table cells, `text-item` (15px) a list row's title (ItemTitle), `text-base` (16px)
   reading text, `text-lead` (18px) the paragraph under a hero. Display roles (SwissNow, regular):
   `text-heading` (24px) a card, sheet or collapsible title, `text-title-sm` (28 to 34px) a section
   or dialog title and the page title of forms and settings, `text-title` (36 to 54px) the page title
@@ -75,14 +75,14 @@ every marker. Then sort it:
 - Radius by role, all from one `--radius`: `rounded-sm` (6px) a checkbox or key, `rounded-md`
   (12px) a menu or listbox row, a list row, an entity tile, a tooltip or a skeleton, `rounded-lg`
   (18px) a menu, popover or calendar panel, a white tile in a group or a table row, `rounded-xl`
-  (20px) a photo card, a table frame, an alert, a side sheet or a textarea, `rounded-2xl` (26px) a
-  card, a tinted tile, a collapsible or a wrapped tab track, `rounded-3xl` (28px) the shell panel,
-  a dialog or a group of tiles. Every single-line field and control is `rounded-full`: buttons,
+  (20px) a card, a photo card, a table frame, an alert, a sheet, a textarea or the shell panel,
+  `rounded-2xl` (26px) a tinted tile, a collapsible or a wrapped tab track, `rounded-3xl` (28px) a
+  dialog or a group of tiles. Every single-line field and control is `rounded-full`: buttons,
   Input, SearchInput, Select, Combobox, DatePicker, a single-line InputGroup, badges, chips, tabs,
   avatars and nav items. A textarea, a block InputGroup or a wrapping chips field
   (`ComboboxChips`) is `rounded-xl`. A group of tiles is `rounded-3xl` and pads and spaces its
   `rounded-lg` tiles by the step between the two (10px), so their corners stay concentric for any
-  `--radius`. Shadows `shadow-hairline|raised|subtle|elevated|floating|overlay`.
+  `--radius`. Shadows `shadow-hairline|raised|subtle|elevated`.
 - Card is the container for any custom content; Stat parts give a figure its look; there is no
   stat card component. `CardTitle` is an `h2` so screen readers can jump between cards; inside a
   titled `PageSection` give it `level={3}` (`RecordCardHeader titleLevel={3}`).
@@ -103,8 +103,8 @@ every marker. Then sort it:
   (`variant`, `collapsible`, `sidebarWidth`, `headerVariant`), never classes or local shell markup.
 - App identity is the same in every app: the top-left of the shell is the app's name as a Diplomat
   wordmark, `<AppShellTitle>Pool</AppShellTitle>` in `sidebarHeader` or `topbarBrand` (`asChild` to
-  make it the link home), which shows its monogram when the sidebar collapses. No logo tile, no
-  version; `AppShellWorkspace` and `AppShellLogo` are deprecated.
+  make it the link home). No logo tile, no version; `AppShellWorkspace` and `AppShellLogo` are
+  deprecated.
 - Control heights: a row lines up by sharing one `--spacing-control-*` height, never a number of
   its own. The topbar row is `control-sm` (36px): nav pills, the account avatar, a count badge
   (`Badge size="lg"`), and any app pill or avatar beside them (`h-control-sm`, `size-control-sm`).
@@ -189,7 +189,7 @@ the default; a page that needs something else is recorded under **Deliberate dev
   at most one hero figure, `StatValue size="lg"`, first, its Card spanning two columns) >
   `PageSection`s for what needs attention.
 - **Spacing** comes from these components, as a rhythm of tight and generous intervals: page
-  padding 24px (48px at the bottom); title (36px) to description (16px) 8px; header to toolbar 24px; toolbar to its table 24px;
+  padding 24px (48px at the bottom); title (36 to 54px) to description (16px) 8px; header to toolbar 24px; toolbar to its table 24px;
   sections 40px apart; a section heading to its content 12px. A count in a section heading is muted
   text after the title, `PageSection meta="20 profiles"` ("2,847 customers · sorted by last seen"),
   never a pill or `NumberDot`; with actions the title row centres on them. `Page` and `PageSection` set these,
@@ -355,9 +355,8 @@ SwissNow titles, the Fieldtrip palette. Record under "Look" in the app's `AGENTS
 override (the token, the value and why), or "Fieldtrip default".
 
 - Allowed, in `globals.css` after the import: `--radius`; density (`--gap-*`, `--card-padding`,
-  `--item-padding-x|y`, `--page-padding`); `--brand`; `--font-display` only for a product that
-  cannot use SwissNow; the app's own category colours as `--color-<name>` in `@theme`, passed to
-  `color` props.
+  `--item-padding-x|y`); `--brand`; `--font-display` only for a product that cannot use SwissNow;
+  the app's own category colours as `--color-<name>` in `@theme`, passed to `color` props.
 - Never: classes that restyle a kit component, shadows, borders or radii beside the roles, a second
   display face, a dark theme.
 - Signature surfaces (a game board, a canvas, a hero) stay free, built in the app on the tokens and

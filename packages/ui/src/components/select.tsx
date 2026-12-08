@@ -77,15 +77,20 @@ type SelectTriggerVariant = "default" | "ghost" | "badge";
 
 type SelectTriggerTone = "neutral" | "success" | "warning" | "info" | "destructive";
 
+// Only tone ink is dimmed for the chevron: the neutral text is already muted, and at 60% its chevron
+// fell to 2.4:1 on the hovered chip.
 const BADGE_TONED = cn(
   toneTintClassName,
-  "hover:bg-tone-tint-hover data-[state=open]:bg-tone-tint-hover",
+  "hover:bg-tone-tint-hover data-[state=open]:bg-tone-tint-hover [&>svg:last-child]:opacity-60",
   toneTextClassName,
 );
 
 // The same tint and text as a toned Badge, so a status picker reads as the status pill beside it.
 const badgeToneClassName: Record<SelectTriggerTone, string> = {
-  neutral: "bg-muted text-foreground hover:bg-accent data-[state=open]:bg-accent",
+  neutral: cn(
+    "bg-chip text-muted-foreground hover:bg-tone-tint-hover data-[state=open]:bg-tone-tint-hover",
+    toneColorClassName.neutral,
+  ),
   success: cn(BADGE_TONED, toneColorClassName.success),
   warning: cn(BADGE_TONED, toneColorClassName.warning),
   info: cn(BADGE_TONED, toneColorClassName.info),
@@ -105,7 +110,7 @@ const selectTriggerVariantClassName: Record<SelectTriggerVariant, string> = {
     "justify-between px-3 text-foreground hover:bg-muted data-[state=open]:bg-muted focus-visible:focus-ring aria-invalid:ring-1 aria-invalid:ring-destructive",
   ),
   badge: cn(
-    "gap-1 px-2.5 text-sm font-medium data-[size=default]:h-6 focus-visible:focus-ring disabled:cursor-default disabled:opacity-100 [&>svg:last-child]:size-3 [&>svg:last-child]:text-current [&>svg:last-child]:opacity-60 disabled:[&>svg:last-child]:hidden",
+    "gap-1 px-2.5 text-sm font-medium data-[size=default]:h-6.5 focus-visible:focus-ring disabled:cursor-default disabled:opacity-100 [&>svg:last-child]:size-3 [&>svg:last-child]:text-current disabled:[&>svg:last-child]:hidden",
     "data-[size=lg]:h-9 data-[size=lg]:gap-1.5 data-[size=lg]:px-3.5 data-[size=lg]:text-sm data-[size=lg]:[&>svg:last-child]:size-3.5",
   ),
 };

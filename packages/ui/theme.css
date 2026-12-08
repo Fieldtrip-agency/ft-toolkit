@@ -71,9 +71,10 @@
  * would start to clip toward cyan. The recipe is written out because a var() of a recipe would resolve
  * on :root, where --tone is unset. */
 @utility surface-tone {
-  background-color: oklch(
+  background-color: oklab(
     from var(--tone) var(--tone-tint-l)
-      min(calc(c * var(--tone-tint-chroma)), var(--tone-tile-chroma-max)) h
+      calc(a * min(var(--tone-tint-chroma), var(--tone-tile-chroma-max) / hypot(a, b)))
+      calc(b * min(var(--tone-tint-chroma), var(--tone-tile-chroma-max) / hypot(a, b)))
   );
   --subtle-foreground: var(--muted-foreground);
 }
@@ -124,7 +125,7 @@
  * Type roles. Every text picks a role, never a size: each role carries its size, line height,
  * tracking and weight, and the display roles their face, so a change of scale happens once, here.
  * Nothing is smaller than 14px. Interface roles (Geist, fixed): sm body and controls, table cells,
- * item a list row's title or a nav item, base reading text, lead the paragraph under a hero; xs is a
+ * item a list row's title, base reading text, lead the paragraph under a hero; xs is a
  * deprecated alias of sm, kept because removing it would bring back Tailwind's 12px.
  * Display roles (SwissNow, weight 400): heading a card, sheet or collapsible title or a value,
  * stat-sm a secondary figure, title-sm a section or dialog title, title the page title, stat a card
@@ -252,25 +253,31 @@
    * drifts to cyan, and let a low-chroma tone (stone, mauve) keep its full colour. Solid keeps the
    * tone's own colour once it is dark enough for white on it, else darkens it to --tone-solid-l-max.
    * A grey group lowers --tone-tint-l so a tint still stands out on it. theme.test.ts checks AA and hue.
+   * The recipes scale a and b in oklab rather than capping c in oklch: Chromium 159 reads an sRGB colour
+   * under 0.02 chroma with no hue in oklch(from …) and paints it at 0°, so a grey app colour turned pink.
    */
-  --color-tone-tint: oklch(
+  --color-tone-tint: oklab(
     from var(--tone) var(--tone-tint-l)
-      min(calc(c * var(--tone-tint-chroma)), var(--tone-tint-chroma-max)) h
+      calc(a * min(var(--tone-tint-chroma), var(--tone-tint-chroma-max) / hypot(a, b)))
+      calc(b * min(var(--tone-tint-chroma), var(--tone-tint-chroma-max) / hypot(a, b)))
   );
-  --color-tone-tint-hover: oklch(
+  --color-tone-tint-hover: oklab(
     from var(--tone) calc(var(--tone-tint-l) + var(--tone-tint-step))
-      min(calc(c * var(--tone-tint-chroma)), var(--tone-tint-chroma-max)) h
+      calc(a * min(var(--tone-tint-chroma), var(--tone-tint-chroma-max) / hypot(a, b)))
+      calc(b * min(var(--tone-tint-chroma), var(--tone-tint-chroma-max) / hypot(a, b)))
   );
-  --color-tone-tint-strong: oklch(
+  --color-tone-tint-strong: oklab(
     from var(--tone) calc(var(--tone-tint-l) + 2 * var(--tone-tint-step))
-      min(calc(c * var(--tone-tint-chroma)), var(--tone-tint-chroma-max)) h
+      calc(a * min(var(--tone-tint-chroma), var(--tone-tint-chroma-max) / hypot(a, b)))
+      calc(b * min(var(--tone-tint-chroma), var(--tone-tint-chroma-max) / hypot(a, b)))
   );
-  --color-tone-ink: oklch(
+  --color-tone-ink: oklab(
     from var(--tone) var(--tone-ink-l)
-      min(calc(c * var(--tone-ink-chroma)), var(--tone-ink-chroma-max)) h
+      calc(a * min(var(--tone-ink-chroma), var(--tone-ink-chroma-max) / hypot(a, b)))
+      calc(b * min(var(--tone-ink-chroma), var(--tone-ink-chroma-max) / hypot(a, b)))
   );
-  --color-tone-solid: oklch(
-    from var(--tone) clamp(var(--tone-solid-l-min), l, var(--tone-solid-l-max)) c h
+  --color-tone-solid: oklab(
+    from var(--tone) clamp(var(--tone-solid-l-min), l, var(--tone-solid-l-max)) a b
   );
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
@@ -295,8 +302,8 @@
   --color-track: var(--track);
   /*
    * Radius roles, one --radius (18px) apart by fixed steps: sm 6 a checkbox or key, md 12 a menu row, an
-   * entity tile or a tooltip, lg 18 a menu, popover or a white tile in a group, xl 20 a photo card, a
-   * sheet, a textarea or a frame, 2xl 26 a card or a collapsible, 3xl 28 the shell panel, a dialog or a
+   * entity tile or a tooltip, lg 18 a menu, popover or a white tile in a group, xl 20 a card, a photo
+   * card, a sheet, a textarea, a frame or the shell panel, 2xl 26 a collapsible, 3xl 28 a dialog or a
    * group of tiles. A group pads by 10px, the 3xl - lg step, so its tiles' corners stay concentric.
    * Every single-line control and field is rounded-full. An app tunes --radius between 0.875rem and
    * 1.375rem; below 0.75rem sm reaches 0.
@@ -314,14 +321,13 @@
 }
 
 /*
- * The shell is a grey canvas (sidebar) around a white panel (background); popovers and dialogs are
- * white, cards and groups are grey (muted) holding white tiles, and the panel's controls are muted fills
- * that hover to accent. control, chip, hover, surface and track are the fills neutral children read;
- * a surface utility switches them. Every text level passes WCAG AA (4.5:1) on every neutral surface;
- * on a coloured fill text is tone ink, foreground or muted, never subtle. Neutrals sit on the ink's hue
- * (106.5). highlight is the one coloured surface a page may use; brand (Fieldtrip orange) is
- * decoration, never a status; neutral (stone) is the tone of a status that is neither good nor bad.
- * The --tone-* numbers shape every toned surface.
+ * The shell is a grey canvas (sidebar) around a white panel (background); popovers, dialogs and cards
+ * are white, a card with a faint border. control, chip, hover, surface and track are the fills neutral
+ * children read; a surface utility switches them. Every text level passes WCAG AA (4.5:1) on every
+ * neutral surface; on a coloured fill text is tone ink, foreground or muted, never subtle. Neutrals sit
+ * on the ink's hue (106.5). highlight is the one coloured surface a page may use; brand (Fieldtrip
+ * orange) is decoration, never a status; neutral (stone) is the tone of a status that is neither good
+ * nor bad. The --tone-* numbers shape every toned surface.
  */
 :root {
   --background: oklch(1 0 0);
@@ -353,8 +359,6 @@
   --warning-foreground: color-mix(in oklab, #ea4112 55%, var(--foreground));
   --info: #46bdf0;
   --info-foreground: color-mix(in oklab, #46bdf0 50%, var(--foreground));
-  /* Stone (#a3a39a) in oklch: Chromium 159 drops the hue of an sRGB colour under 0.02 chroma when a
-   * tone recipe reads it, and paints the tint pink. */
   --neutral: oklch(0.7128 0.0128 106.7);
   --brand: #ea4112;
   --tone-tint-l: 0.915;

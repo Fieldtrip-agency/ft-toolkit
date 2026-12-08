@@ -46,9 +46,9 @@ const RADII = [
   ["rounded-sm", "6px. Checkbox, key"],
   ["rounded-md", "12px. Menu row, entity tile, tooltip"],
   ["rounded-lg", "18px. Menu, popover, a white tile in a group"],
-  ["rounded-xl", "20px. Photo card, sheet, textarea, frame"],
-  ["rounded-2xl", "26px. Card, collapsible"],
-  ["rounded-3xl", "28px. Shell panel, dialog, a group of tiles"],
+  ["rounded-xl", "20px. Card, photo card, sheet, textarea, frame, shell panel"],
+  ["rounded-2xl", "26px. Tinted tile, collapsible"],
+  ["rounded-3xl", "28px. Dialog, a group of tiles"],
   ["rounded-full", "Controls, fields, badges, avatars"],
 ] as const;
 
@@ -70,7 +70,7 @@ const TYPE_ROLES = [
   ["text-heading", "Card and sheet title", "SwissNow, 24px. Card, sheet and collapsible title"],
   ["text-lead", "The paragraph under a hero", "18px. The paragraph under a hero"],
   ["text-base", "Reading text and a page description", "16px. Reading text"],
-  ["text-item", "A list row's title", "15px. A list row's title or a nav item"],
+  ["text-item", "A list row's title", "15px. A list row's title"],
   ["text-sm", "Body, controls, captions and badges", "14px. Default, and the floor"],
   ["text-table", "Table cells", "14px. Rows in a table"],
 ] as const;
@@ -109,6 +109,10 @@ const DURATIONS = [
   ["--duration-base", "Menus, popovers, tabs"],
   ["--duration-slow", "Sheets, height changes"],
 ] as const;
+
+// The white swatches sit on the grey canvas, as the shell's white panels do: on the white page their
+// edges and faint shadows vanish.
+const CANVAS_ROW_CLASS = "flex w-fit flex-wrap gap-6 rounded-3xl bg-sidebar p-6";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -168,7 +172,7 @@ export const Colors: Story = {
                 <span className="size-1.5 rounded-full bg-(--tone)" />
                 {tone}
               </div>
-              <div className="surface-tone flex h-16 flex-col justify-end rounded-2xl p-2">
+              <div className="surface-tone flex min-h-16 flex-col justify-end rounded-2xl p-2">
                 <span className="text-sm font-medium text-tone-ink">Tile</span>
                 <span className="text-sm text-subtle-foreground">Subtle reads as muted</span>
               </div>
@@ -212,7 +216,7 @@ export const Faces: Story = {
 export const Radius: Story = {
   render: () => (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap gap-6">
+      <div className={CANVAS_ROW_CLASS}>
         {RADII.map(([radius, use]) => (
           <div key={radius} className="flex w-32 flex-col items-center gap-2 text-center">
             <div className={`size-20 border border-border bg-card ${radius}`} />
@@ -248,7 +252,7 @@ export const Radius: Story = {
 
 export const Elevation: Story = {
   render: () => (
-    <div className="flex flex-wrap gap-6">
+    <div className={CANVAS_ROW_CLASS}>
       {ELEVATIONS.map(([elevation, use]) => (
         <div key={elevation} className="flex w-36 flex-col items-center gap-2 text-center">
           <div

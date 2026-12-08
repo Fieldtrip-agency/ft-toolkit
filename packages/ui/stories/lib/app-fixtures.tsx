@@ -165,7 +165,12 @@ export function CollaborationsTable({
                 />
               </TableCell>
               <TableCell className="font-medium">{row.clientName}</TableCell>
-              <TableCell>{row.projectName}</TableCell>
+              {/* max-w-0 lets the column give up width and w-full hands it the rest, so a long
+                  campaign truncates where the table would otherwise just miss fitting; min-w-48
+                  stops it collapsing where the table scrolls sideways anyway. */}
+              <TableCell className="w-full max-w-0 min-w-48">
+                <span className="block truncate">{row.projectName}</span>
+              </TableCell>
               <TableCell>
                 <RatingBadge rating={row.overallRating} />
               </TableCell>
