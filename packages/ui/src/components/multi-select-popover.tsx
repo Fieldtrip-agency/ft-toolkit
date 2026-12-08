@@ -165,7 +165,7 @@ export function MultiSelectPopover({
   placeholder: string;
   onChange: (values: string[]) => void;
   renderLabel?: (selectedOptions: MultiSelectOption[]) => ReactNode;
-  /** `default` (h-10) matches Input, Select and the page toolbar; `sm` (h-9) a compact row in a card or panel. */
+  /** `default` (44px) matches Input, Select and the page toolbar; `sm` (36px) a compact row in a card or panel. */
   size?: "sm" | "default";
   triggerClassName?: string;
   contentClassName?: string;

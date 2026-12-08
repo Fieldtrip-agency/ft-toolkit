@@ -39,6 +39,8 @@ declare module "@tanstack/react-table" {
     sticky?: TableStickySide;
     /** Dropped on screens narrower than the breakpoint, for detail a phone can live without. */
     hideBelow?: TableHideBelow;
+    /** Takes the table's spare width and cuts long text with an ellipsis instead of widening the table, down to 192px. For one long text column, such as a campaign name. */
+    truncate?: boolean;
   }
 }
 
@@ -245,6 +247,7 @@ export function DataTable<TData, TValue = unknown>({
                       key={column.id}
                       numeric={meta?.numeric}
                       hideBelow={meta?.hideBelow}
+                      truncate={meta?.truncate}
                       sticky={placement?.side}
                       style={placement?.style}
                       className={cn(bodyCellClassName, meta?.cellClassName)}
@@ -280,6 +283,7 @@ export function DataTable<TData, TValue = unknown>({
                         key={cell.id}
                         numeric={meta?.numeric}
                         hideBelow={meta?.hideBelow}
+                        truncate={meta?.truncate}
                         sticky={placement?.side}
                         style={placement?.style}
                         className={cn(bodyCellClassName, meta?.cellClassName)}

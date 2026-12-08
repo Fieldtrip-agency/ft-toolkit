@@ -87,7 +87,7 @@ function InsetDetailLayout({
 // so it cannot be a grid cell inside Page. Closed on a phone it is hidden, not only moved off-screen,
 // so its links leave the tab order; `visibility` waits for the slide to end.
 const RULED_ASIDE_CLASS =
-  "flex w-80 shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain bg-background p-4 pb-8 [scrollbar-width:thin] max-sm:absolute max-sm:inset-y-0 max-sm:z-10 max-sm:shadow-elevated max-sm:transition-[translate,visibility] max-sm:duration-(--duration-base) max-sm:ease-out-expo max-sm:not-data-open:invisible";
+  "flex w-80 shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain bg-background p-4 pb-8 [scrollbar-width:thin] max-sm:absolute max-sm:inset-y-0 max-sm:z-10 max-sm:shadow-floating max-sm:transition-[translate,visibility] max-sm:duration-(--duration-base) max-sm:ease-out-expo max-sm:not-data-open:invisible";
 
 function RuledDetailLayout({
   summary,

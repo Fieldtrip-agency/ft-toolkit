@@ -6,7 +6,7 @@ import { Slot } from "radix-ui";
 import { type ReactElement, type ReactNode, useId } from "react";
 import { navLinkActivationProps } from "../internal/nav-link-props";
 import { usePriorityOverflow } from "../internal/priority-overflow";
-import { EASING_FUNCTION } from "../lib/easing";
+import { DURATION_SECONDS, EASING_FUNCTION } from "../lib/easing";
 import { cn } from "../lib/utils";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./dropdown-menu";
 
@@ -44,7 +44,7 @@ const linkBaseClassName = cn(
   "aria-disabled:pointer-events-none aria-disabled:opacity-50",
 );
 
-const INDICATOR_TRANSITION = { duration: 0.2, ease: EASING_FUNCTION.exponential };
+const INDICATOR_TRANSITION = { duration: DURATION_SECONDS.base, ease: EASING_FUNCTION.exponential };
 
 type NavLinksProps<Item extends NavLinkItem> = {
   items: Item[];

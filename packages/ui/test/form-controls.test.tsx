@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Badge } from "../src/components/badge";
+import { Combobox, ComboboxChips, ComboboxChipsInput } from "../src/components/combobox";
 import { FieldLabel } from "../src/components/field";
 import { MultiSelectPopover } from "../src/components/multi-select-popover";
 import { RadioGroup, RadioGroupItem } from "../src/components/radio-group";
@@ -95,6 +96,22 @@ describe("MultiSelectPopover", () => {
 
   it("takes the compact height with size sm", () => {
     expect(render("sm")).toContain('data-size="sm"');
+  });
+});
+
+describe("ComboboxChips", () => {
+  it("follows the control height tokens, as every other field", () => {
+    const markup = renderToStaticMarkup(
+      <Combobox multiple items={["TikTok"]}>
+        <ComboboxChips>
+          <ComboboxChipsInput aria-label="Platforms" />
+        </ComboboxChips>
+      </Combobox>,
+    );
+    const classes = classesOf(markup, "combobox-chips");
+
+    expect(classes).toContain("min-h-control-default");
+    expect(classes).toContain("data-[size=sm]:min-h-control-sm");
   });
 });
 

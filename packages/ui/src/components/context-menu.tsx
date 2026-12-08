@@ -8,6 +8,7 @@ import { cn } from "../lib/utils";
 import {
   menuCheckableItemClassName,
   menuContentClassName,
+  menuGroupClassName,
   menuIndicatorClassName,
   menuItemClassName,
   menuLabelClassName,
@@ -49,8 +50,17 @@ function ContextMenuContent({
   );
 }
 
-function ContextMenuGroup({ ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Group>) {
-  return <ContextMenuPrimitive.Group data-slot="context-menu-group" {...props} />;
+function ContextMenuGroup({
+  className,
+  ...props
+}: React.ComponentProps<typeof ContextMenuPrimitive.Group>) {
+  return (
+    <ContextMenuPrimitive.Group
+      data-slot="context-menu-group"
+      className={cn(menuGroupClassName, className)}
+      {...props}
+    />
+  );
 }
 
 function ContextMenuItem({
@@ -97,9 +107,16 @@ function ContextMenuCheckboxItem({
 }
 
 function ContextMenuRadioGroup({
+  className,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.RadioGroup>) {
-  return <ContextMenuPrimitive.RadioGroup data-slot="context-menu-radio-group" {...props} />;
+  return (
+    <ContextMenuPrimitive.RadioGroup
+      data-slot="context-menu-radio-group"
+      className={cn(menuGroupClassName, className)}
+      {...props}
+    />
+  );
 }
 
 function ContextMenuRadioItem({

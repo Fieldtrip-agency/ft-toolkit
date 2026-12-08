@@ -56,12 +56,12 @@ function Calendar({
           defaultClassNames.nav
         ),
         button_previous: cn(
-          buttonVariants({ variant: buttonVariant, size: "icon" }),
+          buttonVariants({ variant: buttonVariant, size: "icon-sm" }),
           "size-(--cell-size) text-muted-foreground select-none hover:text-foreground aria-disabled:opacity-50",
           defaultClassNames.button_previous
         ),
         button_next: cn(
-          buttonVariants({ variant: buttonVariant, size: "icon" }),
+          buttonVariants({ variant: buttonVariant, size: "icon-sm" }),
           "size-(--cell-size) text-muted-foreground select-none hover:text-foreground aria-disabled:opacity-50",
           defaultClassNames.button_next
         ),

@@ -8,6 +8,7 @@ import { cn } from "../lib/utils";
 import {
   menuCheckableItemClassName,
   menuContentClassName,
+  menuGroupClassName,
   menuIndicatorClassName,
   menuItemClassName,
   menuLabelClassName,
@@ -55,8 +56,17 @@ function DropdownMenuContent({
   );
 }
 
-function DropdownMenuGroup({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Group>) {
-  return <DropdownMenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />;
+function DropdownMenuGroup({
+  className,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Group>) {
+  return (
+    <DropdownMenuPrimitive.Group
+      data-slot="dropdown-menu-group"
+      className={cn(menuGroupClassName, className)}
+      {...props}
+    />
+  );
 }
 
 function DropdownMenuItem({
@@ -103,9 +113,16 @@ function DropdownMenuCheckboxItem({
 }
 
 function DropdownMenuRadioGroup({
+  className,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
-  return <DropdownMenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />;
+  return (
+    <DropdownMenuPrimitive.RadioGroup
+      data-slot="dropdown-menu-radio-group"
+      className={cn(menuGroupClassName, className)}
+      {...props}
+    />
+  );
 }
 
 function DropdownMenuRadioItem({

@@ -2,13 +2,11 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { useLayoutEffect, useState } from "react";
-import { EASING_FUNCTION } from "../lib/easing";
+import { DURATION_SECONDS, EASING_FUNCTION } from "../lib/easing";
 import { Alert, AlertDescription, AlertTitle } from "./alert";
 import { Button } from "./button";
 
 const DISMISS_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
-// --duration-slow in seconds: motion/react takes a number, not a CSS variable.
-const ENTER_DURATION_SECONDS = 0.32;
 const ENTER_DELAY_SECONDS = 2;
 
 function isDismissed(cookieName: string): boolean {
@@ -43,12 +41,12 @@ function PlatformDisclaimer({ title, description, cookieName }: PlatformDisclaim
         initial={{ opacity: 0, y: reduceMotion ? 0 : 4 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{
-          duration: ENTER_DURATION_SECONDS,
+          duration: DURATION_SECONDS.slow,
           delay: ENTER_DELAY_SECONDS,
           ease: EASING_FUNCTION.exponential,
         }}
       >
-        <Alert className="flex items-center justify-between gap-6 rounded-xl py-4 pr-4 pl-5 shadow-elevated">
+        <Alert className="flex items-center justify-between gap-6 rounded-xl py-4 pr-4 pl-5 shadow-floating">
           <div className="flex min-w-0 flex-col gap-0.5">
             <AlertTitle>{title}</AlertTitle>
             <AlertDescription className="text-table">{description}</AlertDescription>

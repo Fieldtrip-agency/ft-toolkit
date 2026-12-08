@@ -269,7 +269,7 @@ function TableHead({
       data-numeric={numeric || undefined}
       data-sticky={sticky}
       className={cn(
-        "px-2 pt-0 pb-2 text-left align-middle text-sm font-medium whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5",
+        "h-9.5 px-2 py-0 text-left align-middle text-sm font-medium whitespace-nowrap text-subtle-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5",
         edgeInsetClassName,
         stickyCellClassName,
         scrollEdgeClassName,
@@ -285,20 +285,31 @@ function TableHead({
   );
 }
 
+// A max-width of 0 takes the cell's text out of its column's minimum width, so the full width hands
+// the column whatever the other columns leave and the text truncates there, never widening the table.
+const truncateCellClassName = "w-full max-w-0 min-w-48";
+
 function TableCell({
   className,
   numeric = false,
   sticky,
   hideBelow,
+  truncate = false,
+  children,
   ...props
-}: React.ComponentProps<"td"> & TableCellOptions) {
+}: React.ComponentProps<"td"> &
+  TableCellOptions & {
+    /** Gives the column the table's spare width and cuts long text with an ellipsis instead of widening the table; it never narrows below 192px. For one long text column, such as a campaign name. */
+    truncate?: boolean;
+  }) {
   return (
     <td
       data-slot="table-cell"
       data-numeric={numeric || undefined}
       data-sticky={sticky}
+      data-truncate={truncate || undefined}
       className={cn(
-        "h-12 p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5",
+        "h-14 p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5",
         edgeInsetClassName,
         rowEndsClassName,
         stickyCellClassName,
@@ -308,10 +319,13 @@ function TableCell({
         rowFocusRingClassName,
         numeric && "text-right tabular-nums",
         hideBelow && HIDE_BELOW[hideBelow],
+        truncate && truncateCellClassName,
         className,
       )}
       {...props}
-    />
+    >
+      {truncate ? <span className="block truncate">{children}</span> : children}
+    </td>
   );
 }
 

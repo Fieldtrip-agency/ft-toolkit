@@ -110,15 +110,18 @@
 }
 
 /*
- * Control heights. Every single-line control, and anything that sits in a row with one (the topbar's
- * nav pills, avatar and badges), takes its height from these, so a row lines up by construction.
- * Apps use them too: h-control-sm, size-control-sm. The topbar row is control-sm.
+ * Control heights. Every single-line control, and anything that sits in a row with one, takes its
+ * height from these, so a row lines up by construction. default (44px) is buttons, icon buttons,
+ * fields and sidebar items; md (40px) menu rows and the pills, avatars and arrows in a card footer;
+ * sm (36px) a compact row, pagination and the topbar; xs (32px) a control inside a table cell;
+ * lg (48px) a toast or a hero action.
  */
 @theme {
   --spacing-control-xs: 2rem;
   --spacing-control-sm: 2.25rem;
-  --spacing-control-default: 2.5rem;
-  --spacing-control-lg: 2.75rem;
+  --spacing-control-md: 2.5rem;
+  --spacing-control-default: 2.75rem;
+  --spacing-control-lg: 3rem;
 }
 
 /*
@@ -177,7 +180,7 @@
   --text-wordmark--line-height: 1;
   --text-wordmark--letter-spacing: -0.01em;
   --text-wordmark--font-weight: 400;
-  /* Motion: exponential ease-out from an already-visible state; fast for hover and press, base for menus and popovers, slow for sheets and height changes. */
+  /* Motion: exponential ease-out from an already-visible state; fast for hover and press, base for menus and dialogs, slow for sheets, the sidebar and height changes. */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.78, 0, 0.22, 1);
   --animate-dot-pulse: dot-pulse 1.6s var(--ease-out-expo) infinite;
@@ -314,10 +317,17 @@
   --radius-xl: calc(var(--radius) + 2px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 10px);
-  --shadow-hairline: 0px 1px 2px 0px rgb(20 20 16 / 0.04);
-  --shadow-raised: 0px 1px 2px 0px rgb(20 20 16 / 0.06), 0px 0px 0px 1px rgb(20 20 16 / 0.04);
-  --shadow-subtle: 0px 4px 8px -2px rgb(20 20 16 / 0.06), 0px 2px 4px -2px rgb(20 20 16 / 0.04);
-  --shadow-elevated: 0px 12px 24px -8px rgb(20 20 16 / 0.12), 0px 4px 8px -2px rgb(20 20 16 / 0.05);
+  /* Shadows in ink. hairline and raised lift a control; subtle a hovered card; elevated a menu or
+   * popover, with no hairline ring; floating a sheet, the selection bar or a toast; overlay a dialog. */
+  --shadow-hairline: 0px 1px 2px 0px rgb(25 25 16 / 0.04);
+  --shadow-raised: 0px 1px 2px 0px rgb(25 25 16 / 0.08), 0px 0px 0px 1px rgb(25 25 16 / 0.04);
+  --shadow-subtle: 0px 22px 40px -24px rgb(25 25 16 / 0.45);
+  --shadow-elevated:
+    0px 2px 4px 0px rgb(25 25 16 / 0.04),
+    0px 12px 28px -6px rgb(25 25 16 / 0.14),
+    0px 28px 56px -20px rgb(25 25 16 / 0.18);
+  --shadow-floating: 0px 18px 44px -14px rgb(25 25 16 / 0.32), 0px 0px 0px 1px rgb(25 25 16 / 0.06);
+  --shadow-overlay: 0px 40px 80px -24px rgb(25 25 16 / 0.45);
 }
 
 /*
@@ -386,10 +396,11 @@
   --card-padding: 1.5rem;
   --item-padding-x: 1.25rem;
   --item-padding-y: 1rem;
+  --shell-inset: 0.625rem;
   /* Motion durations, read as duration-(--duration-fast|base|slow): Tailwind has no duration namespace in @theme. */
-  --duration-fast: 120ms;
+  --duration-fast: 150ms;
   --duration-base: 200ms;
-  --duration-slow: 320ms;
+  --duration-slow: 400ms;
   --cream: #f3f3f3;
   --sidebar: oklch(0.9507 0.0066 106.5);
   --sidebar-foreground: oklch(0.508 0.0124 106.8);

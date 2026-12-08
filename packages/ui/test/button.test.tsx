@@ -40,3 +40,24 @@ describe("Button loading", () => {
     expect(markup).toContain('aria-busy="true"');
   });
 });
+
+describe("Button geometry", () => {
+  const classesOf = (markup: string) => (markup.match(/class="([^"]*)"/)?.[1] ?? "").split(" ");
+
+  it("sizes icon-md at the 40px control height, for an arrow or disc in a card footer", () => {
+    const markup = renderToStaticMarkup(
+      <Button size="icon-md" aria-label="Open">
+        <BellIcon />
+      </Button>,
+    );
+
+    expect(classesOf(markup)).toContain("size-control-md");
+  });
+
+  it("pads a default button 20px and presses it to 95%", () => {
+    const classes = classesOf(renderToStaticMarkup(<Button>Save changes</Button>));
+
+    expect(classes).toContain("px-5");
+    expect(classes).toContain("active:not-aria-[haspopup]:scale-95");
+  });
+});

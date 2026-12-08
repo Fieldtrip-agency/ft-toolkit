@@ -21,7 +21,7 @@ import { SIMULATED_STATE_CLASS } from "../lib/control-states";
 import { VariantGrid } from "../lib/variant-grid";
 
 const VARIANTS = ["default", "secondary", "outline", "ghost"] as const;
-const SIZES = ["icon-xs", "icon-sm", "icon", "icon-lg"] as const;
+const SIZES = ["icon-xs", "icon-sm", "icon-md", "icon", "icon-lg"] as const;
 const STATES = [
   "default",
   "hover",
@@ -46,7 +46,7 @@ const HOVER_CLASS: Record<Variant, string> = {
 function forcedStateClass(variant: Variant, state: State) {
   if (state === "hover") return HOVER_CLASS[variant];
   if (state === "focus-visible") return SIMULATED_STATE_CLASS.focus;
-  if (state === "pressed") return `${HOVER_CLASS[variant]} scale-98`;
+  if (state === "pressed") return `${HOVER_CLASS[variant]} scale-95`;
   return undefined;
 }
 

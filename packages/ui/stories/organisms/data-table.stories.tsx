@@ -7,12 +7,14 @@ import {
   type RowSelectionState,
   type SortingState,
 } from "@tanstack/react-table";
-import { DownloadIcon } from "lucide-react";
+import { DownloadIcon, FolderPlusIcon, LinkIcon, UserPlusIcon } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { Button } from "../../src/components/button";
 import { Card } from "../../src/components/card";
 import { DataTable, getSelectionColumn } from "../../src/components/data-table";
-import { DataTableSelectionBar } from "../../src/components/data-table-selection-bar";
+import {
+  type DataTableSelectionAction,
+  DataTableSelectionBar,
+} from "../../src/components/data-table-selection-bar";
 import { DataTableShell } from "../../src/components/data-table-shell";
 import { DataTableSortableHeader } from "../../src/components/data-table-sortable-header";
 import { LoadMoreSentinel } from "../../src/components/load-more-sentinel";
@@ -52,6 +54,27 @@ const LOAD_MORE_DELAY_MS = 700;
 
 const selectionColumn = getSelectionColumn<Creator>({
   getRowLabel: (row) => `Select ${row.original.name}`,
+});
+
+const EXPORT_ACTION: DataTableSelectionAction = {
+  label: "Export",
+  icon: <DownloadIcon />,
+  onSelect: () => undefined,
+};
+
+// The creator actions Pool's Database offers, the main one first.
+const CREATOR_ACTIONS: DataTableSelectionAction[] = [
+  { ...EXPORT_ACTION, primary: true },
+  { label: "Add to campaign", icon: <FolderPlusIcon />, onSelect: () => undefined },
+  { label: "Copy shareable link", icon: <LinkIcon />, onSelect: () => undefined },
+];
+
+const inviteAction = (selectedCount: number): DataTableSelectionAction => ({
+  label: "Invite selected",
+  icon: <UserPlusIcon />,
+  primary: true,
+  disabled: selectedCount === 0,
+  onSelect: () => undefined,
 });
 
 const CREATOR_COLUMNS: ColumnDef<Creator>[] = [
@@ -216,12 +239,11 @@ function CreatorsDatabasePreview() {
         total={creators.length}
         onPageChange={(page) => setPagination((current) => ({ ...current, pageIndex: page - 1 }))}
       />
-      <DataTableSelectionBar selectedCount={selectedCount} onClear={() => setRowSelection({})}>
-        <Button variant="ghost" size="sm">
-          <DownloadIcon />
-          Export
-        </Button>
-      </DataTableSelectionBar>
+      <DataTableSelectionBar
+        selectedCount={selectedCount}
+        onClear={() => setRowSelection({})}
+        actions={[EXPORT_ACTION]}
+      />
     </div>
   );
 }
@@ -252,12 +274,8 @@ function SelectionPreview() {
       <DataTableSelectionBar
         selectedCount={Object.keys(rowSelection).length}
         onClear={() => setRowSelection({})}
-      >
-        <Button variant="ghost" size="sm">
-          <DownloadIcon />
-          Export
-        </Button>
-      </DataTableSelectionBar>
+        actions={[EXPORT_ACTION]}
+      />
     </div>
   );
 }
@@ -287,9 +305,8 @@ function InlineSelectionBar({ selected }: { selected: Creator[] }) {
           ? `${formatRates(selected)} in rates`
           : `${INLINE_CREATORS.length} can be invited together`
       }
-    >
-      <Button disabled={selected.length === 0}>Invite selected</Button>
-    </DataTableSelectionBar>
+      actions={[inviteAction(selected.length)]}
+    />
   );
 }
 
@@ -314,9 +331,8 @@ function InlineSelectionPreview() {
             ? `${formatRates(selected)} in rates`
             : `${INLINE_CREATORS.length} can be invited together`
         }
-      >
-        <Button disabled={selected.length === 0}>Invite selected</Button>
-      </DataTableSelectionBar>
+        actions={[inviteAction(selected.length)]}
+      />
       <DataTableShell>
         <DataTable
           columns={[rowSelectionColumn, ...COMPACT_CREATOR_COLUMNS]}
@@ -344,6 +360,68 @@ export const InlineSelectionStates: Story = {
       <InlineSelectionBar selected={INLINE_CREATORS} />
     </div>
   ),
+};
+
+function PhoneSelectionPreview() {
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({
+    "creator-1": true,
+    "creator-3": true,
+  });
+  const selected = INLINE_CREATORS.filter((creator) => rowSelection[creator.id]);
+  return (
+    <div className="flex flex-col gap-3">
+      <DataTableSelectionBar
+        variant="inline"
+        selectedCount={selected.length}
+        totalCount={INLINE_CREATORS.length}
+        onSelectAll={() =>
+          setRowSelection(Object.fromEntries(INLINE_CREATORS.map((creator) => [creator.id, true])))
+        }
+        onClear={() => setRowSelection({})}
+        summary={selected.length > 0 ? `${formatRates(selected)} in rates` : undefined}
+        actions={[inviteAction(selected.length)]}
+      />
+      <DataTableShell>
+        <DataTable
+          columns={[rowSelectionColumn, ...COMPACT_CREATOR_COLUMNS]}
+          data={INLINE_CREATORS}
+          tableOptions={{
+            getRowId: (creator) => creator.id,
+            state: { rowSelection },
+            onRowSelectionChange: setRowSelection,
+          }}
+        />
+      </DataTableShell>
+      <DataTableSelectionBar
+        selectedCount={selected.length}
+        onClear={() => setRowSelection({})}
+        actions={CREATOR_ACTIONS}
+      />
+    </div>
+  );
+}
+
+/** In a 640px column the inline bar holds three actions on one line: it switches to round buttons by its own width, not the window's. */
+export const InlineSelectionInNarrowColumn: Story = {
+  render: () => (
+    <div className="max-w-[640px]">
+      <DataTableSelectionBar
+        variant="inline"
+        selectedCount={2}
+        totalCount={5}
+        onSelectAll={() => undefined}
+        onClear={() => undefined}
+        summary="$4,272 in rates"
+        actions={CREATOR_ACTIONS}
+      />
+    </div>
+  ),
+};
+
+/** On a phone both bars stay one line: the count, then each action as a round icon button with its label as the tooltip; from three actions on, all but the first go in the "…" menu. */
+export const SelectionOnPhone: Story = {
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  render: () => <PhoneSelectionPreview />,
 };
 
 function SortablePreview() {

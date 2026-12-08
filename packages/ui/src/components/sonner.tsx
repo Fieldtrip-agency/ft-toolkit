@@ -26,7 +26,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "!items-center !gap-3 !px-5 !py-4 !font-sans !shadow-elevated",
+          toast: "!items-center !gap-3 !px-5 !py-4 !font-sans !shadow-floating",
           // Sonner pulls the icon 3px left for its own 16px padding; on ours it broke the even inset.
           icon: "!mt-0.5 !ml-0 !size-4 !self-start",
           content: "!gap-0.5",

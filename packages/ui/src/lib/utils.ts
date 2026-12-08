@@ -8,7 +8,7 @@ const twMerge = extendTailwindMerge<"surface">({
   extend: {
     theme: {
       ease: ["out-expo", "in-out-quart"],
-      spacing: ["control-xs", "control-sm", "control-default", "control-lg"],
+      spacing: ["control-xs", "control-sm", "control-md", "control-default", "control-lg"],
     },
     classGroups: {
       "font-size": [
@@ -27,7 +27,7 @@ const twMerge = extendTailwindMerge<"surface">({
           ],
         },
       ],
-      shadow: [{ shadow: ["hairline", "raised", "subtle", "elevated"] }],
+      shadow: [{ shadow: ["hairline", "raised", "subtle", "elevated", "floating", "overlay"] }],
       surface: ["surface-muted", "surface-card", "surface-highlight", "surface-tone"],
     },
   },

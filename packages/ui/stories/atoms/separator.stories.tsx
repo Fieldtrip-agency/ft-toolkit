@@ -44,7 +44,7 @@ export const Horizontal: Story = {
 
 export const Vertical: Story = { ...Horizontal, args: { orientation: "vertical" } };
 
-/** `size="sm"`: a 16px vertical rule centred in a row of taller controls, as in a floating selection bar. */
+/** `size="sm"`: a 16px vertical rule centred in a row of taller controls, as in a floating bar. */
 export const Small: Story = {
   render: () => (
     <div className="flex w-fit items-center gap-3 rounded-full border bg-card py-1 ps-4 pe-1 shadow-elevated">

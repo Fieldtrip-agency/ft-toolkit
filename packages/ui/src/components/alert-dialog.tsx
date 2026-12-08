@@ -100,7 +100,7 @@ function AlertDialogContent({
                 forceMount
                 className={cn(
                   overlayPanelClassName,
-                  "group/alert-dialog-content grid w-full gap-6 rounded-3xl p-7 outline-none data-[size=sm]:gap-5 data-[size=sm]:p-6",
+                  "group/alert-dialog-content grid w-full gap-6 rounded-3xl p-7 shadow-overlay outline-none data-[size=sm]:gap-5 data-[size=sm]:p-6",
                   className
                 )}
                 {...props}

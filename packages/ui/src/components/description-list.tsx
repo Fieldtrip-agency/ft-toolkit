@@ -28,13 +28,13 @@ type DescriptionListProps = ComponentProps<"dl"> & {
 
 const INLINE_COLUMNS = "grid-cols-[auto_minmax(0,1fr)] gap-x-4";
 
-// A divided list's rows share the panel edge's faint line. The panel's 2px plus a row's 8px puts the
-// first label's cap height about 15px under the edge, level with the 16px sides.
-const DIVIDED_ROWS = "gap-y-0 px-4 py-0.5 divide-y divide-foreground/7";
+// A divided list's rows share the panel edge's faint line. A row's 10px puts the first label's cap
+// height about 15px under the edge, level with the 16px sides.
+const DIVIDED_ROWS = "gap-y-0 px-4 py-0 divide-y divide-foreground/7";
 
-// Divided rows take the toolkit's 36px row, a menu item's h-9 (owner, 2026-11-24): a 20px line with 8px
-// above and below. The rule above a row is part of its 36px, so a ruled row gives 1px of its top.
-const DIVIDED_ROW = "py-2 not-first:pt-1.75";
+// Divided rows take a menu row's height, 40px (owner, 2026-11-24): a 20px line with 10px above and
+// below. The rule above a row is part of its 40px, so a ruled row gives 1px of its top.
+const DIVIDED_ROW = "py-2.5 not-first:pt-2.25";
 
 const LIST_LAYOUT: Record<DescriptionLayout, string> = {
   inline: cn("grid gap-y-3", INLINE_COLUMNS),
@@ -88,7 +88,7 @@ type DescriptionItemProps = Omit<ComponentProps<"div">, "children"> & {
 // Side by side, label and value share a 26px first line, the height of a Badge: the value is one box
 // the dd centres on that line, its first text line is 26px (the rest stay 20px).
 // Baselines would not do: a value led by an avatar has no text baseline, and the label sank below it.
-// A divided panel keeps the 36px row's 20px line instead; a value taller than that grows its row.
+// A divided panel keeps the 40px row's 20px line instead; a value taller than that grows its row.
 function itemClasses(layout: DescriptionLayout, list: ListContext, wide: boolean, total: boolean) {
   if (layout === "inline")
     return {

@@ -82,7 +82,7 @@ const HEADER_VARIANTS = {
 
 const CONTENT_ID = "app-shell-content";
 
-// Scroll padding keeps a focused row clear of a sticky `PageToolbar` (its offset, h-10 controls and backdrop).
+// Scroll padding keeps a focused row clear of a sticky `PageToolbar` (its offset, 44px controls and backdrop).
 const CONTENT_CLASS =
   "flex min-h-0 min-w-0 flex-1 scroll-pt-16 flex-col overflow-y-auto outline-none";
 

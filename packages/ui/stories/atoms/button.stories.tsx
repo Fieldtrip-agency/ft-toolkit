@@ -32,7 +32,7 @@ const HOVER_CLASS: Record<Variant, string> = {
 function forcedStateClass(variant: Variant, state: State) {
   if (state === "hover") return HOVER_CLASS[variant];
   if (state === "focus-visible") return SIMULATED_STATE_CLASS.focus;
-  if (state === "pressed") return `${HOVER_CLASS[variant]} ${variant === "link" ? "" : "scale-98"}`;
+  if (state === "pressed") return `${HOVER_CLASS[variant]} ${variant === "link" ? "" : "scale-95"}`;
   return undefined;
 }
 
@@ -60,7 +60,7 @@ export const AllStates: Story = {
           className={forcedStateClass(variant, state)}
         >
           {variant === "destructive" ? null : <Plus />}
-          {variant === "destructive" ? "Delete campaign" : "New campaign"}
+          {variant === "destructive" ? "Delete campaign" : "New request"}
         </Button>
       )}
     />

@@ -1,19 +1,36 @@
 "use client";
 
+import { EllipsisIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Checkbox } from "./checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./dropdown-menu";
+import { IconButton } from "./icon-button";
 import { overlayPanelClassName, useOverlayMotion } from "../internal/overlay-motion";
-import { Separator } from "./separator";
+
+export type DataTableSelectionAction = {
+  label: string;
+  /** Leads the label; on a narrow bar it stands alone in a round button, with the label as its tooltip. */
+  icon: ReactNode;
+  onSelect: () => void;
+  disabled?: boolean;
+  /** The bar's main action, in ink. Put it first. */
+  primary?: boolean;
+};
 
 export type DataTableSelectionBarProps = {
   selectedCount: number;
   onClear: () => void;
-  /** The bulk actions: ghost `sm` Buttons when floating, the batch action Button when inline. */
-  children?: ReactNode;
+  /** The bulk actions, the main one first. On a narrow bar the pill stays one line: each action is a round icon button, and from three actions on, all but the first go in a "…" menu. */
+  actions?: DataTableSelectionAction[];
   clearLabel?: string;
   /** Positions the bar; floats at the bottom centre of the viewport by default. */
   className?: string;
@@ -28,6 +45,39 @@ export type DataTableSelectionBarProps = {
   summary?: ReactNode;
 };
 
+type ActionSize = "sm" | "default";
+
+// The switch to round buttons follows the bar's own width, not the window's: an inline bar in a
+// narrow column on a wide screen would otherwise squeeze its count under labelled actions.
+const BAR_FORM = {
+  inline: { labelled: "@max-3xl/selection-bar:hidden", compact: "@3xl/selection-bar:hidden" },
+  floating: { labelled: "@max-2xl/selection-bar:hidden", compact: "@2xl/selection-bar:hidden" },
+} as const;
+
+type BarForm = (typeof BAR_FORM)[keyof typeof BAR_FORM];
+
+const ICON_SIZE = { sm: "icon-sm", default: "icon" } as const;
+
+// Two round buttons fit beside the count and Clear on a 390px phone; a third would push the bar off
+// the screen, so from three actions on the first keeps its button and the rest share the menu.
+const COMPACT_BUTTON_LIMIT = 2;
+
+const MENU_GAP = 4;
+
+type MenuSide = "top" | "bottom";
+
+// The menu clears the whole pill, not only its trigger. The inline bar grows when its summary wraps,
+// so a fixed sideOffset would cover its edge; the distance is measured when the menu opens.
+function getMenuOffset(trigger: HTMLElement, side: MenuSide) {
+  const bar = trigger.closest("[data-slot='data-table-selection-bar']");
+  if (!bar) return MENU_GAP;
+  const triggerBox = trigger.getBoundingClientRect();
+  const barBox = bar.getBoundingClientRect();
+  const triggerToBarEdge =
+    side === "top" ? triggerBox.top - barBox.top : barBox.bottom - triggerBox.bottom;
+  return triggerToBarEdge + MENU_GAP;
+}
+
 function getCountLabel(selectedCount: number, totalCount: number | undefined) {
   if (selectedCount === 0) return "None selected";
   return totalCount === undefined
@@ -35,11 +85,121 @@ function getCountLabel(selectedCount: number, totalCount: number | undefined) {
     : `${selectedCount} of ${totalCount} selected`;
 }
 
+function SelectionActions({
+  actions,
+  size,
+  menuSide,
+  form,
+}: {
+  actions: DataTableSelectionAction[];
+  size: ActionSize;
+  menuSide: MenuSide;
+  form: BarForm;
+}) {
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const [menuOffset, setMenuOffset] = useState(MENU_GAP);
+  const compactButtons =
+    actions.length > COMPACT_BUTTON_LIMIT ? actions.slice(0, COMPACT_BUTTON_LIMIT - 1) : actions;
+  const compactMenuActions = actions.slice(compactButtons.length);
+  const variantOf = (action: DataTableSelectionAction) => (action.primary ? "default" : "ghost");
+
+  return (
+    <>
+      {actions.map((action) => (
+        <Button
+          key={action.label}
+          variant={variantOf(action)}
+          size={size}
+          disabled={action.disabled}
+          onClick={action.onSelect}
+          className={form.labelled}
+        >
+          {action.icon}
+          {action.label}
+        </Button>
+      ))}
+      {compactButtons.map((action) => (
+        <IconButton
+          key={action.label}
+          label={action.label}
+          variant={variantOf(action)}
+          size={ICON_SIZE[size]}
+          disabled={action.disabled}
+          onClick={action.onSelect}
+          className={form.compact}
+        >
+          {action.icon}
+        </IconButton>
+      ))}
+      {compactMenuActions.length > 0 ? (
+        <DropdownMenu
+          onOpenChange={(open) => {
+            if (open && menuTriggerRef.current) {
+              setMenuOffset(getMenuOffset(menuTriggerRef.current, menuSide));
+            }
+          }}
+        >
+          <DropdownMenuTrigger asChild ref={menuTriggerRef}>
+            <IconButton label="More actions" variant="ghost" size={ICON_SIZE[size]} className={form.compact}>
+              <EllipsisIcon />
+            </IconButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" side={menuSide} sideOffset={menuOffset}>
+            {compactMenuActions.map((action) => (
+              <DropdownMenuItem
+                key={action.label}
+                disabled={action.disabled}
+                onSelect={action.onSelect}
+              >
+                {action.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
+    </>
+  );
+}
+
+function ClearSelection({
+  label,
+  size,
+  onClear,
+  form,
+}: {
+  label: string;
+  size: ActionSize;
+  onClear: () => void;
+  form: BarForm;
+}) {
+  return (
+    <>
+      <Button
+        variant="ghost"
+        size={size}
+        className={cn("text-muted-foreground", form.labelled)}
+        onClick={onClear}
+      >
+        {label}
+      </Button>
+      <IconButton
+        label={label}
+        variant="ghost"
+        size={ICON_SIZE[size]}
+        className={cn("text-muted-foreground", form.compact)}
+        onClick={onClear}
+      >
+        <XIcon />
+      </IconButton>
+    </>
+  );
+}
+
 function InlineSelectionBar({
   selectedCount,
   onClear,
-  children,
-  clearLabel,
+  actions = [],
+  clearLabel = "Clear",
   className,
   totalCount,
   onSelectAll,
@@ -54,7 +214,7 @@ function InlineSelectionBar({
       data-slot="data-table-selection-bar"
       data-variant="inline"
       className={cn(
-        "flex min-w-0 flex-wrap items-center gap-x-(--gap-md) gap-y-(--gap-sm) rounded-full border border-border bg-card px-5 py-3.5",
+        "@container/selection-bar flex min-w-0 items-center gap-(--gap-md) rounded-full border border-border bg-card px-5 py-3.5",
         className,
       )}
     >
@@ -66,19 +226,19 @@ function InlineSelectionBar({
           onCheckedChange={(checked) => (checked === true ? onSelectAll() : onClear())}
         />
       ) : null}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div className="flex min-w-min flex-1 flex-col gap-0.5">
         <span aria-live="polite" className="text-sm font-medium whitespace-nowrap tabular-nums">
           {getCountLabel(selectedCount, totalCount)}
         </span>
         {summary ? <span className="text-sm text-pretty text-muted-foreground">{summary}</span> : null}
       </div>
-      {!onSelectAll && selectedCount > 0 ? (
-        <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={onClear}>
-          {clearLabel}
-        </Button>
-      ) : null}
-      {children ? (
-        <div className="flex items-center gap-(--gap-sm) max-sm:w-full max-sm:*:flex-1">{children}</div>
+      {(!onSelectAll && selectedCount > 0) || actions.length > 0 ? (
+        <div className="flex shrink-0 items-center gap-(--gap-sm)">
+          {!onSelectAll && selectedCount > 0 ? (
+            <ClearSelection label={clearLabel} size="sm" onClear={onClear} form={BAR_FORM.inline} />
+          ) : null}
+          <SelectionActions actions={actions} size="default" menuSide="bottom" form={BAR_FORM.inline} />
+        </div>
       ) : null}
     </div>
   );
@@ -87,8 +247,8 @@ function InlineSelectionBar({
 function FloatingSelectionBar({
   selectedCount,
   onClear,
-  children,
-  clearLabel,
+  actions = [],
+  clearLabel = "Clear",
   className,
   totalCount,
 }: DataTableSelectionBarProps) {
@@ -107,7 +267,7 @@ function FloatingSelectionBar({
         <div
           key="data-table-selection-bar"
           className={cn(
-            "pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-4",
+            "@container/selection-bar pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-4",
             className,
           )}
         >
@@ -118,23 +278,15 @@ function FloatingSelectionBar({
             data-variant="floating"
             {...panel}
             className={cn(
-              "pointer-events-auto flex h-12 items-center gap-1.5 rounded-full py-1.5 pr-1.5 pl-5",
+              "pointer-events-auto flex h-12 items-center gap-1 rounded-full py-1.5 pr-1.5 pl-5",
               overlayPanelClassName,
             )}
           >
             <span className="pr-2 text-sm font-medium whitespace-nowrap tabular-nums">
               {countLabel}
             </span>
-            {children ? (
-              <>
-                <Separator orientation="vertical" size="sm" />
-                <div className="flex items-center gap-0.5 px-1">{children}</div>
-              </>
-            ) : null}
-            <Separator orientation="vertical" size="sm" />
-            <Button variant="ghost" size="sm" className="ml-1 text-muted-foreground" onClick={onClear}>
-              {clearLabel}
-            </Button>
+            <SelectionActions actions={actions} size="sm" menuSide="top" form={BAR_FORM.floating} />
+            <ClearSelection label={clearLabel} size="sm" onClear={onClear} form={BAR_FORM.floating} />
           </motion.div>
         </div>
       ) : null}
@@ -145,11 +297,10 @@ function FloatingSelectionBar({
 
 export function DataTableSelectionBar({
   variant = "floating",
-  clearLabel = "Clear",
   selectAllLabel = "Select all",
   ...props
 }: DataTableSelectionBarProps) {
-  const barProps = { clearLabel, selectAllLabel, ...props };
+  const barProps = { selectAllLabel, ...props };
   return variant === "inline" ? (
     <InlineSelectionBar {...barProps} />
   ) : (

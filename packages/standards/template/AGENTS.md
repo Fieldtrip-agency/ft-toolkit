@@ -137,10 +137,12 @@ UI is in exactly one of three layers:
   is the app's wordmark only (`AppShellTitle`); never set a face on a role. To change the scale,
   change it in ft-toolkit.
 - Control heights: anything that sits in a row with a control takes one of the
-  `--spacing-control-*` heights, never a number of its own: `control-xs` 32px, `control-sm`
-  36px, `control-default` 40px (forms and the page toolbar), `control-lg` 44px. The topbar row is
-  `control-sm`: nav pills, the account avatar, a count badge (`Badge size="lg"`) and any app pill
-  or avatar beside them (`h-control-sm`, `size-control-sm`, a Clerk avatar too).
+  `--spacing-control-*` heights, never a number of its own: `control-xs` 32px (in a table cell),
+  `control-sm` 36px (compact rows, pagination, Tabs triggers, the topbar row), `control-md` 40px
+  (menu rows; pills, avatars and arrows in a card footer), `control-default` 44px (buttons, icon
+  buttons, fields, sidebar items, the Tabs track), `control-lg` 48px (a toast, a hero action). The
+  topbar row is `control-sm`: nav pills, the account avatar, a count badge (`Badge size="lg"`) and
+  any app pill or avatar beside them (`h-control-sm`, `size-control-sm`, a Clerk avatar too).
 - Copy (the Fieldtrip voice, interface register): plain and specific, written for the person
   doing the thing. Lead with the outcome ("Request sent", not "Your request has been successfully
   submitted"). Say the specific thing ("Delete 3 requests?", not "Are you sure?"). Active voice,

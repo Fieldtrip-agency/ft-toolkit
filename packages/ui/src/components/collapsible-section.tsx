@@ -4,7 +4,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Slot } from "radix-ui";
 import { createContext, useContext, useId, useState } from "react";
-import { EASING_FUNCTION } from "../lib/easing";
+import { DURATION_SECONDS, EASING_FUNCTION } from "../lib/easing";
 import { cn } from "../lib/utils";
 
 type CollapsibleContextValue = {
@@ -35,9 +35,6 @@ const SURFACE = {
   default: "rounded-lg",
   card: "rounded-2xl [--collapsible-pad:var(--card-padding)]",
 } as const;
-
-// --duration-slow in seconds: motion/react takes a number, not a CSS variable.
-const HEIGHT_DURATION_SECONDS = 0.32;
 
 interface CollapsibleSectionProps {
   children: React.ReactNode;
@@ -208,7 +205,7 @@ export function CollapsibleContent({ children, className }: CollapsibleContentPr
           animate={{ height: "auto", opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
           transition={{
-            duration: reduceMotion ? 0 : HEIGHT_DURATION_SECONDS,
+            duration: reduceMotion ? 0 : DURATION_SECONDS.slow,
             ease: EASING_FUNCTION.exponential,
           }}
           className={cn("overflow-hidden", divider && "border-t border-border", className)}

@@ -6,7 +6,7 @@ import { Tabs as TabsPrimitive } from "radix-ui";
 import * as React from "react";
 import { growWithEmptyStateClassName } from "../internal/empty-state-fill";
 import { usePriorityOverflow } from "../internal/priority-overflow";
-import { EASING_FUNCTION } from "../lib/easing";
+import { DURATION_SECONDS, EASING_FUNCTION } from "../lib/easing";
 import { cn } from "../lib/utils";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./dropdown-menu";
 
@@ -33,7 +33,7 @@ const triggerBaseClassName =
 
 const triggerClassName: Record<TabsVariant, string> = {
   default:
-    "rounded-full data-[size=default]:h-8 data-[size=default]:px-3.5 data-[size=sm]:h-7 data-[size=sm]:px-3",
+    "rounded-full data-[size=default]:h-control-sm data-[size=default]:px-3.5 data-[size=sm]:h-control-xs data-[size=sm]:px-3",
   line: "rounded-md px-1 data-[size=default]:h-10 data-[size=sm]:h-9",
 };
 
@@ -117,7 +117,7 @@ function TabsList({
   const reduceMotion = useReducedMotion();
   const indicatorTransition = reduceMotion
     ? { duration: 0 }
-    : { duration: 0.2, ease: EASING_FUNCTION.exponential };
+    : { duration: DURATION_SECONDS.base, ease: EASING_FUNCTION.exponential };
   const trackRef = React.useRef<HTMLDivElement>(null);
   const focusActiveTabOnCloseRef = React.useRef(false);
   const { frameRef, measureRef, visibleIndices } = usePriorityOverflow({

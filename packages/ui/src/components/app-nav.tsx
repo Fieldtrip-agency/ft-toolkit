@@ -4,7 +4,7 @@ import { ChevronRight, type LucideIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReactElement, type ReactNode, useId, useState } from "react";
 import { navLinkActivationProps } from "../internal/nav-link-props";
-import { EASING_FUNCTION } from "../lib/easing";
+import { DURATION_SECONDS, EASING_FUNCTION } from "../lib/easing";
 import { cn } from "../lib/utils";
 import {
   SidebarGroup,
@@ -58,8 +58,6 @@ type AppNavProps<Item extends AppNavItem, SubItem extends AppNavSubItem> = {
   /** A control beside the label, such as an "Add product" `IconButton size="icon-xs"`. */
   action?: ReactNode;
 };
-
-const SLOW_SECONDS = 0.32;
 
 const ROW_GROUP_CLASS = "group/app-nav-row";
 
@@ -142,7 +140,7 @@ function AppNavCollapse({
           initial={{ height: 0, opacity: 0, overflow: "hidden" }}
           animate={{ height: "auto", opacity: 1, transitionEnd: { overflow: "visible" } }}
           exit={{ height: 0, opacity: 0, overflow: "hidden" }}
-          transition={{ duration: reduceMotion ? 0 : SLOW_SECONDS, ease: EASING_FUNCTION.exponential }}
+          transition={{ duration: reduceMotion ? 0 : DURATION_SECONDS.slow, ease: EASING_FUNCTION.exponential }}
         >
           {children}
         </motion.div>

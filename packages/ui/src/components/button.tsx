@@ -7,7 +7,7 @@ import { cn } from "../lib/utils"
 import { controlHeightClassName, controlSquareClassName } from "../internal/control-styles"
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center rounded-full text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale] duration-(--duration-fast) ease-out-expo outline-none select-none active:not-aria-[haspopup]:scale-98 focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 aria-busy:disabled:opacity-100 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center rounded-full text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale] duration-(--duration-fast) ease-out-expo outline-none select-none active:not-aria-[haspopup]:scale-95 focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 aria-busy:disabled:opacity-100 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -27,7 +27,7 @@ const buttonVariants = cva(
       size: {
         default: cn(
           controlHeightClassName.default,
-          "gap-2 px-4 has-[>svg:not([data-icon=inline-end])]:pl-3.5 has-data-[icon=inline-end]:pr-3.5",
+          "gap-2 px-5 has-[>svg:not([data-icon=inline-end])]:pl-4 has-data-[icon=inline-end]:pr-4",
         ),
         xs: cn(
           controlHeightClassName.xs,
@@ -45,6 +45,7 @@ const buttonVariants = cva(
         "icon-2xs": cn(controlSquareClassName["2xs"], "[&_svg:not([class*='size-'])]:size-3.5"),
         "icon-xs": cn(controlSquareClassName.xs, "[&_svg:not([class*='size-'])]:size-3.5"),
         "icon-sm": controlSquareClassName.sm,
+        "icon-md": controlSquareClassName.md,
         "icon-lg": cn(controlSquareClassName.lg, "[&_svg:not([class*='size-'])]:size-5"),
       },
     },
@@ -58,7 +59,7 @@ const buttonVariants = cva(
       // A dots menu beside a page header's buttons takes their icon size, so the row keeps one height.
       {
         variant: "dots",
-        size: ["icon-sm", "icon", "icon-lg"],
+        size: ["icon-sm", "icon-md", "icon", "icon-lg"],
         class: "[&_svg:not([class*='size-'])]:size-4",
       },
     ],

@@ -113,7 +113,7 @@ function DialogContent({
                 data-close-button={showCloseButton}
                 className={cn(
                   overlayPanelClassName,
-                  "group/dialog pointer-events-auto relative flex max-h-full w-full flex-col overflow-hidden rounded-3xl p-7 outline-none",
+                  "group/dialog pointer-events-auto relative flex max-h-full w-full flex-col overflow-hidden rounded-3xl p-7 shadow-overlay outline-none",
                   dialogWidthClassName[size],
                   className,
                 )}

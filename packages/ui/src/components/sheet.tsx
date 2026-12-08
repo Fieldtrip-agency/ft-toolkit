@@ -42,10 +42,12 @@ function SheetPortal({ ...props }: React.ComponentProps<typeof SheetPrimitive.Po
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
 }
 
+// A side sheet floats inside the shell's inset, so it slides its width plus the inset: by its width
+// alone it would rest on the screen's edge as a sliver while the exit eases out.
 const sheetSideClassName = {
   right:
-    "inset-y-0 right-0 h-full w-3/4 data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right",
-  left: "inset-y-0 left-0 h-full w-3/4 data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left",
+    "inset-y-(--shell-inset) right-(--shell-inset) w-3/4 rounded-xl data-[state=open]:slide-in-from-right-[calc(100%+var(--shell-inset))] data-[state=closed]:slide-out-to-right-[calc(100%+var(--shell-inset))]",
+  left: "inset-y-(--shell-inset) left-(--shell-inset) w-3/4 rounded-xl data-[state=open]:slide-in-from-left-[calc(100%+var(--shell-inset))] data-[state=closed]:slide-out-to-left-[calc(100%+var(--shell-inset))]",
   bottom:
     "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-xl data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
   top: "inset-x-0 top-0 max-h-[85dvh] rounded-b-xl data-[state=open]:slide-in-from-top data-[state=closed]:slide-out-to-top",
@@ -66,7 +68,7 @@ function SheetOverlay({
       data-slot="sheet-overlay"
       className={cn(
         overlayClassName,
-        "duration-(--duration-slow) ease-out-expo data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-(--duration-base)",
+        "bg-foreground/16 duration-(--duration-slow) ease-out-expo data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-(--duration-base)",
         className,
       )}
       {...props}
@@ -100,7 +102,7 @@ function SheetContent({
         data-size={size}
         className={cn(
           overlayPanelClassName,
-          "group/sheet fixed z-50 flex flex-col text-sm outline-none",
+          "group/sheet fixed z-50 flex flex-col overflow-hidden text-sm outline-none",
           "duration-(--duration-slow) ease-out-expo data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-(--duration-base)",
           sheetSideClassName[side],
           isVertical && sheetSizeClassName[size],

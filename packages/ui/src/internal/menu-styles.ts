@@ -1,5 +1,6 @@
 import { cn } from "../lib/utils";
 import {
+  listboxGroupClassName,
   listboxIndicatorClassName,
   listboxItemClassName,
   listboxLabelClassName,
@@ -13,26 +14,28 @@ export const menuContentClassName = cn(
   listboxPanelClassName,
   radixPanelMotionClassName,
   listboxPanelPaddingClassName,
-  "z-50 min-w-36 overflow-x-hidden overflow-y-auto",
+  "z-50 min-w-42 overflow-x-hidden overflow-y-auto",
 );
 
 export const menuItemClassName = cn(
   listboxItemClassName,
   "cursor-pointer transition-colors duration-(--duration-fast) ease-out-expo",
-  "focus:bg-accent focus:text-accent-foreground data-[inset]:pl-8.5",
+  "focus:bg-hover focus:text-accent-foreground data-[inset]:pl-9.5",
   "data-[variant=destructive]:text-destructive-foreground data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive-foreground data-[variant=destructive]:[&_svg]:text-destructive!",
 );
 
-export const menuCheckableItemClassName = cn(menuItemClassName, "pr-9");
+export const menuCheckableItemClassName = cn(menuItemClassName, "pr-10");
 
 export const menuSubTriggerClassName = cn(
   menuItemClassName,
-  "data-[state=open]:bg-accent data-[state=open]:text-accent-foreground",
+  "data-[state=open]:bg-hover data-[state=open]:text-accent-foreground",
 );
+
+export const menuGroupClassName = listboxGroupClassName;
 
 export const menuIndicatorClassName = listboxIndicatorClassName;
 
-export const menuLabelClassName = cn(listboxLabelClassName, "data-[inset]:pl-8.5");
+export const menuLabelClassName = cn(listboxLabelClassName, "data-[inset]:pl-9.5");
 
 export const menuSeparatorClassName = listboxSeparatorClassName;
 

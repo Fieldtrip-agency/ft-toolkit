@@ -1,13 +1,14 @@
 // A .ts file under components is outside the package's `./components/*` (.tsx) export: these
 // strings are shared by the form controls without becoming public API.
 
-/** `default` (40px) for forms and the page toolbar; `sm` (36px) for a compact row inside a card or panel. */
+/** `default` (44px) for forms and the page toolbar; `sm` (36px) for a compact row inside a card or panel. */
 export type ControlSize = "sm" | "default";
 
 /** One height scale for every single-line control, so mixed rows line up: the --spacing-control-* tokens in theme.css. */
 export const controlHeightClassName = {
   xs: "h-control-xs",
   sm: "h-control-sm",
+  md: "h-control-md",
   default: "h-control-default",
   lg: "h-control-lg",
 } as const;
@@ -16,6 +17,7 @@ export const controlSquareClassName = {
   "2xs": "size-7",
   xs: "size-control-xs",
   sm: "size-control-sm",
+  md: "size-control-md",
   default: "size-control-default",
   lg: "size-control-lg",
 } as const;
@@ -56,21 +58,24 @@ export const chipRemoveClassName =
   "text-muted-foreground hover:bg-foreground/8 hover:text-foreground";
 
 export const listboxPanelClassName =
-  "rounded-lg bg-popover text-popover-foreground shadow-elevated ring-1 ring-foreground/5";
+  "rounded-lg bg-popover text-popover-foreground shadow-elevated";
 
 // Panel rounded-lg (18px) with p-1.5 (6px) leaves 12px for the items, so they are rounded-md.
-export const listboxPanelPaddingClassName = "p-1.5";
+export const listboxPanelPaddingClassName = "flex flex-col gap-0.5 p-1.5";
+
+// A group is one child of the panel's flex column, so its rows would lose the 2px between them.
+export const listboxGroupClassName = "flex flex-col gap-0.5";
 
 export const listboxItemClassName = [
-  "relative flex min-h-9 w-full cursor-default items-center gap-2 rounded-md px-2.5 py-2 text-sm outline-hidden select-none focus-visible:focus-ring-inset pointer-coarse:min-h-10",
+  "relative flex min-h-control-md w-full cursor-default items-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium outline-hidden select-none focus-visible:focus-ring-inset data-[state=checked]:font-semibold aria-selected:font-semibold",
   "data-disabled:pointer-events-none data-disabled:opacity-50",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
 ].join(" ");
 
 export const listboxIndicatorClassName =
-  "pointer-events-none absolute right-2.5 flex size-4 items-center justify-center text-foreground";
+  "pointer-events-none absolute right-3.5 flex size-4 items-center justify-center text-foreground";
 
-export const listboxLabelClassName = "px-2.5 pt-2 pb-1 text-sm text-subtle-foreground";
+export const listboxLabelClassName = "px-3.5 pt-2 pb-1 text-sm text-subtle-foreground";
 
 export const listboxSeparatorClassName = "pointer-events-none my-1.5 h-px shrink-0 bg-border";
 

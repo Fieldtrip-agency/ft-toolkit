@@ -16,7 +16,7 @@ type ChipProps = Omit<ComponentProps<"span">, "children"> & {
   onRemove?: () => void;
   /** The remove button's name; defaults to "Remove <label>" for a text label. */
   removeLabel?: string;
-  /** `sm` (h-9) in a compact row; `default` (h-10) beside default buttons and in the page toolbar. */
+  /** `sm` (36px) in a compact row; `default` (44px) beside default buttons and in the page toolbar. */
   size?: "sm" | "default";
   disabled?: boolean;
 };

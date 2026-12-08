@@ -83,7 +83,7 @@ every marker. Then sort it:
   avatars and nav items. A textarea, a block InputGroup or a wrapping chips field
   (`ComboboxChips`) is `rounded-xl`. A group of tiles is `rounded-3xl` and pads and spaces its
   `rounded-lg` tiles by the step between the two (10px), so their corners stay concentric for any
-  `--radius`. Shadows `shadow-hairline|raised|subtle|elevated`.
+  `--radius`. Shadows `shadow-hairline|raised|subtle|elevated|floating|overlay`.
 - Card is the container for any custom content; Stat parts give a figure its look; there is no
   stat card component. `CardTitle` is an `h2` so screen readers can jump between cards; inside a
   titled `PageSection` give it `level={3}` (`RecordCardHeader titleLevel={3}`).
@@ -107,8 +107,12 @@ every marker. Then sort it:
   make it the link home). No logo tile, no version; `AppShellWorkspace` and `AppShellLogo` are
   deprecated.
 - Control heights: a row lines up by sharing one `--spacing-control-*` height, never a number of
-  its own. The topbar row is `control-sm` (36px): nav pills, the account avatar, a count badge
-  (`Badge size="lg"`), and any app pill or avatar beside them (`h-control-sm`, `size-control-sm`).
+  its own: `control-xs` (32px) a control inside a table cell, `control-sm` (36px) a compact row,
+  pagination and Tabs triggers, `control-md` (40px) a menu row and the pills, avatars and arrows in
+  a card footer (`Button size="icon-md"`), `control-default` (44px) buttons, icon buttons, fields,
+  sidebar items and the Tabs track, `control-lg` (48px) a toast or a hero action. The topbar row is
+  `control-sm` (36px): nav pills, the account avatar, a count badge (`Badge size="lg"`), and any
+  app pill or avatar beside them (`h-control-sm`, `size-control-sm`).
 - Edges: a line under a dot, icon or avatar starts under the label, never under the dot, and
   nothing sits in a container's padding (no negative margin or padding maths to pull content into
   it). A status with a line under it is `StatusDot description`; a row with media is `Item` with
@@ -120,7 +124,7 @@ every marker. Then sort it:
   prompt file is marked `// not-interface-copy: <what>`. Marketing copy goes to `fieldtrip-voice`.
 - Variants are only the ones an app uses. `Button`: default, secondary, outline, ghost, link,
   dots, destructive (only the confirm of a delete); sizes xs, sm, default, lg (the
-  `control-*` heights: 32, 36, 40, 44px), icon*; always `rounded-full`. `Badge`: default, secondary, and the status tones (`outline` is deprecated). `TabsList` is a segmented control (filters and view
+  `control-*` heights: 32, 36, 44, 48px), icon*; always `rounded-full`. `Badge`: default, secondary, and the status tones (`outline` is deprecated). `TabsList` is a segmented control (filters and view
   toggles too) or `variant="line"` underline tabs for page sections. No counts in tabs.
 - Tabs: `Tabs` + `TabsList tabs={[{ value, label, count? }]}` + `TabsContent`; drop
   `TabsContent` for a filter bar.
@@ -130,7 +134,8 @@ every marker. Then sort it:
   `onOpenChange(false)` on success, so a pending or failed action keeps it open.
 - Action menus: `Button variant="dots"` + `DropdownMenu`. Inside an element with `data-row` it
   reveals on row hover, focus or selection (always shown on touch); elsewhere it stays visible.
-  Several actions on a row go in `TableRowActions`.
+  Several actions on a row go in `TableRowActions`. A separator goes before a destructive item
+  (Delete, Blacklist).
 - Icon-only buttons are `IconButton` (required `label` = tooltip + `aria-label`), except `dots`.
   It works as a `DropdownMenuTrigger asChild` child; with `asChild` it renders a link. Show/hide
   toggles: `label="Show filters" pressedLabel="Hide filters" pressed={isOpen}`; `pressed` owns the
@@ -142,8 +147,10 @@ every marker. Then sort it:
 - Column widths: the primary column (the person, creator or record) gets `w-1/3` (30 to 40%); a
   money column gets a compact width (`w-[12%]`) so its figure stays under its header; every other
   column sets no width and shares what is left. With few columns, cap the primary column and let
-  the last column absorb the rest, never a dead gap in the middle. Freezing a column
-  (`meta.sticky`) sizes every column to its content instead.
+  the last column absorb the rest, never a dead gap in the middle. One long text column (a
+  campaign name) that would push the table past its page takes the spare width and truncates
+  instead: `TableCell truncate`, or `meta.truncate` in DataTable (never narrower than 192px).
+  Freezing a column (`meta.sticky`) sizes every column to its content instead.
 - Cards or a table: a table when people compare or sort records across many columns; a grid of
   record cards (`RecordCard` + `RecordCardHeader`, `<Grid cols={3}>`) when each record has few fields or a
   visual identity and is opened rather than compared. Offering both is a segmented `TabsList`
@@ -190,7 +197,7 @@ the default; a page that needs something else is recorded under **Deliberate dev
   at most one hero figure, `StatValue size="lg"`, first, its Card spanning two columns) >
   `PageSection`s for what needs attention.
 - **Spacing** comes from these components, as a rhythm of tight and generous intervals: page
-  padding 24px (48px at the bottom); title (36 to 54px) to description (16px) 8px; header to toolbar 24px; toolbar to its table 24px;
+  padding 24px (48px at the bottom); title (36 to 54px) to description (16px) 8px; header to toolbar 24px; toolbar to its table 20px;
   sections 40px apart; a section heading to its content 12px. A count in a section heading is muted
   text after the title, `PageSection meta="20 profiles"` ("2,847 customers · sorted by last seen"),
   never a pill or `NumberDot`; with actions the title row centres on them. `Page` and `PageSection` set these,
@@ -246,7 +253,7 @@ Every module of `@fieldtripagency/ui`, imported as `@fieldtripagency/ui/<path>`.
 ### Forms
 - `components/field`: Field, FieldLabel (`optional` adds a muted "(optional)"; mark only the rarer kind, required `*` or optional), FieldDescription, FieldError (red message with an icon; the label stays neutral), FieldGroup, FieldSet, and FieldRow (two fields side by side, stacked below `sm`, sharing columns with choice-card RadioGroups) for form layout.
 - `components/label`: accessible form Label.
-- `components/input`: text Input; `size` default (h-10, forms and the page toolbar) or sm (h-9, a compact row in a card or panel). The same `size` exists on InputGroup, SearchInput, DatePicker, ComboboxInput, MultiSelectPopover and Chip.
+- `components/input`: text Input; `size` default (44px, `control-default`; forms and the page toolbar) or sm (36px, `control-sm`; a compact row in a card or panel). The same `size` exists on InputGroup, SearchInput, DatePicker, ComboboxInput, MultiSelectPopover and Chip.
 - `components/textarea`: multi-line Textarea.
 - `components/checkbox`: Checkbox; `checked="indeterminate"` shows a dash for a partial select-all.
 - `components/radio-group`: RadioGroup and RadioGroupItem, one choice from a few; inside a FieldLabel they become choice cards.
@@ -273,7 +280,7 @@ Every module of `@fieldtripagency/ui`, imported as `@fieldtripagency/ui/<path>`.
 - `components/number-dot`: small count pill, renders nothing at zero; never beside a heading (a heading's count is `PageSection meta`).
 - `components/labeled-field`: read-only label and value pair.
 - `components/info-hint`: InfoHint, a small info icon whose tooltip explains a figure or term (hover, focus or tap); `label` names it.
-- `components/description-list`: DescriptionList and DescriptionItem, label and value pairs separated by spacing: `layout` inline (a properties list, muted labels in one column and each value beside its label, for panels and sheets), stacked (label over value in as many columns as fit, for a record's details) or tiles (a few short facts side by side, one line each), also per row; `align="end"` right-aligns amounts and `total` sets the result row apart (a budget receipt); `frame` sets the list on the toolkit's panel (`panelClassName`), the same surface each tile sits on; `divided` (with `frame`, inline only) adds faint rules between rows of the toolkit's 36px row height (a menu item's h-9: a 20px line with 8px above and below, the rule included), for a contained panel of label and value pairs whose values sit far from their labels (a sheet's details, a receipt with `align="end"`), never on a page list or between sections; `wide` gives a stacked row the whole width; a row with an empty value is left out.
+- `components/description-list`: DescriptionList and DescriptionItem, label and value pairs separated by spacing: `layout` inline (a properties list, muted labels in one column and each value beside its label, for panels and sheets), stacked (label over value in as many columns as fit, for a record's details) or tiles (a few short facts side by side, one line each), also per row; `align="end"` right-aligns amounts and `total` sets the result row apart (a budget receipt); `frame` sets the list on the toolkit's panel (`panelClassName`), the same surface each tile sits on; `divided` (with `frame`, inline only) adds faint rules between rows of a menu row's 40px (a 20px line with 10px above and below, the rule included), for a contained panel of label and value pairs whose values sit far from their labels (a sheet's details, a receipt with `align="end"`), never on a page list or between sections; `wide` gives a stacked row the whole width; a row with an empty value is left out.
 - `components/empty-state`: EmptyState with icon, title, description, an optional `action` and a quieter `secondaryAction` (`onClick`, or `href` so a Server Component can link; pass `renderLink` for the router Link, it must forward props and ref, which `next/link` does) and `meta`, a quiet line under them (a support reference, the signed-in account). It grows into the room its flex parent leaves and centres there, else it is its content's height; `frame={false}` drops the card inside something already framed, `frame="dashed"` marks an empty slot to fill; `tone="destructive"` for a load error; `size="page"` for a 404, error, maintenance or access-denied page (h1 title, body-size description on a 33rem measure, large actions), never framed.
 - `components/card`: Card, the bordered surface for a group of content (a form, key facts, a stat), with CardHeader, CardTitle, CardDescription, CardAction and CardFooter; padding and gap built in; `asChild` makes a whole card a link; CardLink makes the card clickable while CardAction keeps its own menu; CardSection splits a card with full-width rules; `CardFooter fill` sets a decision's paired actions (Approve and Request changes) side by side in equal columns, main action first, stacking full width only when the card is too narrow.
 - `components/record-card`: a record card in a grid (a campaign, a discovery request): RecordCard (a Card at record density, 16px padding), RecordCardHeader (`media`, `title` (a CardLink opens the whole card), `description` up to two lines, `action` a dots menu), RecordCardMark (`name` gives one letter for a client or brand, or an icon as children; `size` md/lg) for any record that is not a person, people take PersonAvatar (two letters), RecordCardTags (a plan Badge and a StatusDot), RecordCardFacts (`DescriptionItem`s label over value, two per row, ruled off and pinned to the bottom so a row of cards lines up), RecordCardMeter (`label` left, `valueLabel` right, `value` the bar) and RecordCardSkeleton (`tags`, `meter`, matching the loaded cards) for loading at the same height; all inside a `RecordCard`.
@@ -314,11 +321,11 @@ Every module of `@fieldtripagency/ui`, imported as `@fieldtripagency/ui/<path>`.
 - `components/portal-container`: PortalContainerProvider and usePortalContainer to portal overlays into a chosen element.
 
 ### Data
-- `components/data-table`: DataTable driven by TanStack `columns` and `data` (one comfortable row height); `isLoading` (skeleton rows), `empty`, `error`, `stickyHeader`, column `meta.numeric` to right-align money and amounts (counts stay left), `meta.sticky` to freeze an identity column, `meta.hideBelow` to drop a column on phones; `getSelectionColumn()` adds row selection and DataTableSelectionBar shows the bulk actions.
-- `components/data-table-selection-bar`: DataTableSelectionBar for selected rows: floating by default ("3 selected", actions, Clear), or `variant="inline"` above the list with `onSelectAll`, `totalCount` ("2 of 5 selected"), a `summary` line and the batch action.
-- `components/data-table-shell`: the table's card frame (white, rounded, faint border) that scrolls a DataTable; while a table scrolls sideways a soft shadow shades each frame edge with more columns past it; holding an empty, no-results or error state it grows to the room left on the page; inside a Card it drops its frame, `frame={false}` for a dialog or section that already frames it.
+- `components/data-table`: DataTable driven by TanStack `columns` and `data` (one comfortable row height); `isLoading` (skeleton rows), `empty`, `error`, `stickyHeader`, column `meta.numeric` to right-align money and amounts (counts stay left), `meta.sticky` to freeze an identity column, `meta.hideBelow` to drop a column on phones, `meta.truncate` for the one long text column that takes the spare width; `getSelectionColumn()` adds row selection and DataTableSelectionBar shows the bulk actions.
+- `components/data-table-selection-bar`: DataTableSelectionBar for selected rows: floating by default ("3 selected", actions, Clear), or `variant="inline"` above the list with `onSelectAll`, `totalCount` ("2 of 5 selected"), a `summary` line and the batch action. Bulk actions go in `actions` (`label`, `icon`, `onSelect`, `primary` for the main one, listed first); when the bar is narrow (under 768px inline, 672px floating, measured on the bar, not the window) the pill stays one line, each action a round icon button named by its label, and from three actions on all but the first go in a "…" menu.
+- `components/data-table-shell`: scrolls a DataTable whose rows float on the page, lined up with the content around it; `frame` boxes the rows (white, rounded, faint border) for a list that must read as one box, such as rows scrolling under a toolbar, and a Card drops that frame on its own; while a table scrolls sideways a soft shadow shades each edge with more columns past it; holding an empty, no-results or error state it grows to the room left on the page.
 - `components/data-table-sortable-header`: sortable column header for DataTable columns.
-- `components/table`: Table, TableHeader, TableBody, TableRow, TableHead and TableCell primitives: the header is a tinted strip flush with the frame, rows run the full width separated by hairlines; `hideBelow` sm or md on head and cells drops a column on narrow screens; TableGroupRow (`colSpan`, `count`) is a subtle band titling a group of rows under the one header, one TableBody per group (never a table per group); TableCaption names the table (`sr-only` when a heading already says it), TableFooter holds totals; TableRowActions holds a row's actions, hidden until the row is hovered, focused or selected (always shown on touch).
+- `components/table`: Table, TableHeader, TableBody, TableRow, TableHead and TableCell primitives: rows float 6px apart at a 62px pitch under quiet subtle labels, with no header strip and no rules, and a hovered or selected row takes the hover fill; `hideBelow` sm or md on head and cells drops a column on narrow screens; `truncate` on a cell gives its column the spare width and an ellipsis; TableGroupRow (`colSpan`, `count`) is a subtle band titling a group of rows under the one header, one TableBody per group (never a table per group); TableCaption names the table (`sr-only` when a heading already says it), TableFooter holds totals; TableRowActions holds a row's actions, hidden until the row is hovered, focused or selected (always shown on touch).
 - `components/load-more-sentinel`: invisible marker that triggers infinite loading.
 
 ### Layout
@@ -331,7 +338,7 @@ Every module of `@fieldtripagency/ui`, imported as `@fieldtripagency/ui/<path>`.
 ### Hooks and lib
 - `hooks/use-mobile`: `useIsMobile()` breakpoint hook.
 - `lib/utils`: `cn()` class merging.
-- `lib/easing`: `EASING_FUNCTION` curves shared with motion animations.
+- `lib/easing`: `EASING_FUNCTION` curves and `DURATION_SECONDS` (fast, base, slow) shared with motion animations.
 - `lib/initials`: `getInitials(name, fallback)`.
 - `lib/surface`: `panelClassName`, the quiet near-white panel with a faint edge that framed and tiled DescriptionLists sit on; a tile of figures in a card (I&R's pay tiles: a Stat with padding) uses it too, never `bg-muted` or a second tint.
 

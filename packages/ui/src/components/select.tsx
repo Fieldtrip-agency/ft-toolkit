@@ -7,6 +7,7 @@ import * as React from "react";
 import { cn } from "../lib/utils";
 import {
   controlSurfaceClassName,
+  listboxGroupClassName,
   listboxIndicatorClassName,
   listboxItemClassName,
   listboxLabelClassName,
@@ -65,8 +66,14 @@ function Select({
   );
 }
 
-function SelectGroup({ ...props }: React.ComponentProps<typeof SelectPrimitive.Group>) {
-  return <SelectPrimitive.Group data-slot="select-group" {...props} />;
+function SelectGroup({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Group>) {
+  return (
+    <SelectPrimitive.Group
+      data-slot="select-group"
+      className={cn(listboxGroupClassName, className)}
+      {...props}
+    />
+  );
 }
 
 function SelectValue({ ...props }: React.ComponentProps<typeof SelectPrimitive.Value>) {
@@ -218,7 +225,7 @@ function SelectContent({
           {clearable && (
             <SelectPrimitive.Item
               value={CLEAR_SENTINEL}
-              className={cn(listboxItemClassName, "pr-9 text-muted-foreground focus:bg-muted")}
+              className={cn(listboxItemClassName, "pr-10 text-muted-foreground focus:bg-hover")}
             >
               <SelectPrimitive.ItemText>{clearLabel}</SelectPrimitive.ItemText>
             </SelectPrimitive.Item>
@@ -251,7 +258,7 @@ function SelectItem({
       data-slot="select-item"
       className={cn(
         listboxItemClassName,
-        "pr-9 focus:bg-muted focus:text-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2.5",
+        "pr-10 focus:bg-hover focus:text-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2.5",
         className,
       )}
       {...props}

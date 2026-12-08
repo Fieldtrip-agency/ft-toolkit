@@ -55,11 +55,12 @@ const RADII = [
 ] as const;
 
 const ELEVATIONS = [
-  ["border", "Card: a faint line, no shadow"],
-  ["shadow-hairline", "Inputs and outline buttons"],
-  ["shadow-raised", "Active pill, selected nav item"],
-  ["shadow-subtle", "Hover lift"],
-  ["shadow-elevated", "Menus, popovers, dialogs, sheets"],
+  ["shadow-hairline", "A control that keeps an edge: outline button, checkbox"],
+  ["shadow-raised", "The selected segment, the switch thumb"],
+  ["shadow-subtle", "A link card lifted on hover"],
+  ["shadow-elevated", "Menus, listboxes, popovers, with no hairline ring"],
+  ["shadow-floating", "Side sheet, selection bar, toast"],
+  ["shadow-overlay", "Dialog"],
 ] as const;
 
 const TYPE_ROLES = [
@@ -107,9 +108,9 @@ const GAPS = [
 ] as const;
 
 const DURATIONS = [
-  ["--duration-fast", "Hover, press"],
-  ["--duration-base", "Menus, popovers, tabs"],
-  ["--duration-slow", "Sheets, height changes"],
+  ["--duration-fast", "150ms. Hover and press"],
+  ["--duration-base", "200ms. Menus, dialogs, tabs"],
+  ["--duration-slow", "400ms. Sheets, the sidebar, height changes, a card's lift"],
 ] as const;
 
 // The white swatches sit on the grey canvas, as the shell's white panels do: on the white page their
@@ -258,9 +259,7 @@ export const Elevation: Story = {
     <div className={CANVAS_ROW_CLASS}>
       {ELEVATIONS.map(([elevation, use]) => (
         <div key={elevation} className="flex w-36 flex-col items-center gap-2 text-center">
-          <div
-            className={`size-24 rounded-xl bg-card ${elevation === "border" ? "border border-border" : elevation}`}
-          />
+          <div className={`size-24 rounded-xl bg-card ${elevation}`} />
           <code className="text-sm text-muted-foreground">{elevation}</code>
           <span className="text-sm text-subtle-foreground">{use}</span>
         </div>

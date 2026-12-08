@@ -140,8 +140,9 @@ rounded:
 spacing:
   control-xs: "2rem"
   control-sm: "2.25rem"
-  control-default: "2.5rem"
-  control-lg: "2.75rem"
+  control-md: "2.5rem"
+  control-default: "2.75rem"
+  control-lg: "3rem"
   gap-xs: "0.375rem"
   gap-sm: "0.5rem"
   gap-md: "1rem"
@@ -150,6 +151,7 @@ spacing:
   card-padding: "1.5rem"
   item-padding-x: "1.25rem"
   item-padding-y: "1rem"
+  shell-inset: "0.625rem"
 ---
 
 # Design System: Fieldtrip UI
@@ -261,20 +263,22 @@ A group of tiles pads its tiles by its radius minus theirs, so nested corners st
 
 Layout components own spacing; nothing writes padding, margin or gap by hand. `Page`, `PageSection`, `Card` and `Item` pad themselves, and `Stack`, `Inline` and `Grid` space their children by role: `gap-xs` a label and its hint, `gap-sm` an icon and its text, `gap-md` items of a list, `gap-lg` blocks inside a card or form, `gap-xl` groups of blocks. An app changes its density once, by overriding the gap and padding tokens in its `globals.css`.
 
-Every single-line control takes its height from the `control-*` tokens, so a row lines up by construction. The topbar row is `control-sm`.
+Every single-line control takes its height from the `control-*` tokens, so a row lines up by construction: `control-xs` (32px) a control inside a table cell; `control-sm` (36px) a compact row, pagination, a Tabs trigger and the topbar row; `control-md` (40px) a menu row and the pills, avatars and arrows in a card footer; `control-default` (44px) buttons, icon buttons, fields, sidebar items and the Tabs track; `control-lg` (48px) a toast or a hero action.
 
 Every page is `Page` > `PageHeader` > content, inside `AppShell`. List, detail, form and settings patterns are in the ft-ui skill and Storybook "Layout/Page".
 
 ## Elevation & Depth
 
-Mostly flat, layered by tone: the grey canvas, then the white panel with white cards and popovers on it. Shadows are quiet and structural, never decorative.
+Layered by tone, lifted by soft shadow: the grey canvas, then the white panel, with cards and popovers on it. What floats above the page casts a soft ink shadow instead of drawing an edge.
 
 ### Shadow Vocabulary
 
-- **Hairline** (`shadow-hairline`): the faintest lift, for a surface that only needs to separate from the canvas.
-- **Raised** (`shadow-raised`): a resting card or control with a 1px ring.
-- **Subtle** (`shadow-subtle`): a hovered or lifted element.
-- **Elevated** (`shadow-elevated`): menus, popovers and dialogs above the page.
+- **Hairline** (`shadow-hairline`): a control that keeps an edge, such as the outline button or a checkbox.
+- **Raised** (`shadow-raised`): the selected segment of a Tabs track and the switch thumb, with a 1px ring.
+- **Subtle** (`shadow-subtle`): a link card that lifts on hover.
+- **Elevated** (`shadow-elevated`): menus, listboxes and popovers, with no hairline ring.
+- **Floating** (`shadow-floating`): the side sheet, the selection bar and a toast.
+- **Overlay** (`shadow-overlay`): a dialog.
 
 Values live in `theme.css` (`@theme inline`); the DESIGN.md token schema has no shadow group.
 
@@ -308,8 +312,9 @@ The catalog is `src/components`, shown in Storybook (atoms, molecules, organisms
 - **Buttons:** fully rounded at the `control-*` heights; `default` (ink) is the one primary action, the rest `secondary`, `outline`, `ghost` or an icon. `destructive` only confirms a delete.
 - **Cards:** white with a faint border on the panel, `rounded-xl`, padded by `card-padding`. The container for any custom content. `CardTitle` is an `h2`; inside a titled `PageSection` it takes `level={3}`.
 - **Inputs:** pills like the buttons beside them, a textarea `xl`; `input` border, focus ring on focus.
+- **Menus:** the Soft menu: a white `lg` panel lifted by `shadow-elevated`, padded 6px, its 40px `md` rows 2px apart in medium weight; a focused row takes the `hover` fill and the checked one turns semibold with a trailing check (a dot for a radio item). A separator goes only before a destructive item.
 - **Navigation:** `AppShell` + `AppNav`; the shell shows the app's name only.
-- **Tables:** `DataTableShell` + `DataTable` in a framed container; people appear as avatar stacks.
+- **Tables:** `DataTableShell` + `DataTable`. Rows float on the page at a 62px pitch (56px rows 6px apart) under a 38px header of subtle labels, with no header strip and no rules; a hovered or selected row takes the `hover` fill. `frame` boxes the rows for a list that scrolls under a toolbar. One long text column (a campaign name) can take the spare width and truncate (`TableCell truncate`, `meta.truncate` in DataTable) instead of widening the table, down to 192px. People appear as avatar stacks.
 
 ## Do's and Don'ts
 
