@@ -56,6 +56,7 @@ function UploadProgress() {
 }
 
 export const Animated: Story = {
+  tags: ["no-visual"],
   render: () => <UploadProgress />,
 };
 

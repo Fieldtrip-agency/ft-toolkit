@@ -43,12 +43,24 @@ export function storybook() {
   return { baseUrl: `http://localhost:${server.port}`, stop: () => server.stop() };
 }
 
-export async function storyIds(baseUrl: string, filter = argument("--filter") ?? "") {
+/** The ids of the stories to check; `withoutTag` leaves out the stories that carry that Storybook tag. */
+export async function storyIds(
+  baseUrl: string,
+  {
+    filter = argument("--filter") ?? "",
+    withoutTag,
+  }: { filter?: string; withoutTag?: string } = {},
+) {
   const index = (await (await fetch(`${baseUrl}/index.json`)).json()) as {
-    entries: Record<string, { type: string }>;
+    entries: Record<string, { type: string; tags?: string[] }>;
   };
   return Object.entries(index.entries)
-    .filter(([id, entry]) => entry.type === "story" && id.includes(filter))
+    .filter(
+      ([id, entry]) =>
+        entry.type === "story" &&
+        id.includes(filter) &&
+        !(withoutTag && entry.tags?.includes(withoutTag)),
+    )
     .map(([id]) => id);
 }
 
