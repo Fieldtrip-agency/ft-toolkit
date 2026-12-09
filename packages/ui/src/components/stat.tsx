@@ -11,7 +11,8 @@ import { cn } from "../lib/utils";
 const SKELETON_ON_LINE =
   "*:data-[slot=skeleton]:inline-block *:data-[slot=skeleton]:h-[0.8em] *:data-[slot=skeleton]:align-middle";
 
-/** A figure with its label and context, stacked with a tight gap. It sets no padding or surface. */
+/** A figure with its label and context, stacked with a tight gap. It sets no padding or surface.
+ * Directly in a Card stretched by a taller neighbour, its StatMeta drops to the card's foot. */
 function Stat({ className, ...props }: ComponentProps<"div">) {
   return (
     <div

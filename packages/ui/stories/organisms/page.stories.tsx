@@ -11,6 +11,7 @@ import { EmptyState } from "../../src/components/empty-state";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "../../src/components/field";
 import { Input } from "../../src/components/input";
 import { Grid, Inline } from "../../src/components/layout";
+import { Meter } from "../../src/components/meter";
 import {
   Page,
   PageBackLink,
@@ -20,7 +21,7 @@ import {
   PageToolbar,
 } from "../../src/components/page";
 import { SearchInput } from "../../src/components/search-input";
-import { Stat, StatLabel, StatMeta, StatValue } from "../../src/components/stat";
+import { Stat, StatDelta, StatLabel, StatMeta, StatValue } from "../../src/components/stat";
 import { Textarea } from "../../src/components/textarea";
 import {
   COLLABORATION_TOTAL,
@@ -281,33 +282,36 @@ export const FormPage: Story = {
   ),
 };
 
-const OVERVIEW_STATS = [
-  ["Applications", "128", "32 this week"],
-  ["Spent", "$12,400", "of $20,000 budget"],
-] as const;
-
 /** A bento row on `Grid cols={4}`: each figure a Card with a Stat; the hero figure's Card spans two columns from md. */
 export const OverviewPage: Story = {
   render: () => (
     <Page>
       <PageHeader title="Overview" description="November across 14 campaigns · synced 2 min ago" />
       <Grid cols={4}>
-        <Card className="md:col-span-2">
+        <Card solid className="md:col-span-2">
           <Stat>
             <StatLabel>Content delivered</StatLabel>
             <StatValue size="lg">1,284</StatValue>
             <StatMeta>+18% on October</StatMeta>
           </Stat>
         </Card>
-        {OVERVIEW_STATS.map(([label, value, meta]) => (
-          <Card key={label}>
-            <Stat>
-              <StatLabel>{label}</StatLabel>
-              <StatValue>{value}</StatValue>
-              <StatMeta>{meta}</StatMeta>
-            </Stat>
-          </Card>
-        ))}
+        <Card>
+          <Stat>
+            <StatLabel>Applications</StatLabel>
+            <StatValue>128</StatValue>
+            <StatMeta>
+              <StatDelta value="32" direction="up" /> this week
+            </StatMeta>
+          </Stat>
+        </Card>
+        <Card>
+          <Stat>
+            <StatLabel>Spent</StatLabel>
+            <StatValue>$12,400</StatValue>
+            <StatMeta>of $20,000 budget</StatMeta>
+          </Stat>
+          <Meter value={62} fill aria-label="Budget spent" />
+        </Card>
       </Grid>
       <PageSection title="Recent collaborations" description="Closed in the last 30 days.">
         <CollaborationsTable rows={COLLABORATIONS.slice(0, 4)} />

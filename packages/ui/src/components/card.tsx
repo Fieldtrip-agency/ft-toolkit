@@ -51,6 +51,8 @@ function Card({
         "in-data-[slot=card]:rounded-lg in-data-[slot=card-group]:rounded-lg in-data-[slot=collapsible-section]:rounded-lg",
         "in-data-[slot=card]:p-5 in-data-[slot=card-group]:p-5 in-data-[slot=collapsible-section]:p-5",
         surfaceClassName({ tone, color, solid }),
+        // On the card, not on Stat: a Stat centred in a chart or a row must keep its lines together.
+        "*:data-[slot=stat]:grow [&>[data-slot=stat]>[data-slot=stat-meta]]:mt-auto",
         "transition-[box-shadow] duration-(--duration-fast) ease-out-expo",
         "[a&,button&]:text-left [a&,button&]:outline-none",
         "[a&,button&]:hover:control-edge [a&,button&]:focus-visible:focus-ring",
