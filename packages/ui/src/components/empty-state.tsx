@@ -55,7 +55,7 @@ const TILE_FRAME_CLASS = `rounded-2xl px-6 ${tileSurfaceClassName}`;
 
 const SIZE_CLASS = {
   default: {
-    icon: "mb-2 size-10 [&>svg]:size-5",
+    icon: "mb-2 size-14 [&>svg]:size-6",
     root: "gap-4",
     header: "max-w-sm gap-2",
     title: "text-heading",
@@ -64,7 +64,7 @@ const SIZE_CLASS = {
     button: "default",
   },
   page: {
-    icon: "mb-3 size-12 [&>svg]:size-6",
+    icon: "mb-3 size-16 [&>svg]:size-7",
     root: "gap-5",
     header: "max-w-xl gap-3",
     title: "text-title-sm face-diplomat",
