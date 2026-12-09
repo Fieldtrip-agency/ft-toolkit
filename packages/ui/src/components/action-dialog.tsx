@@ -16,12 +16,19 @@ import { Field } from "./field";
 import { Input } from "./input";
 import { Label } from "./label";
 
-interface DestructiveActionDialogBaseProps {
+const TONE = {
+  default: { button: "default", confirmLabel: "Confirm", pendingLabel: "Working…" },
+  destructive: { button: "destructive", confirmLabel: "Delete", pendingLabel: "Deleting…" },
+} as const;
+
+interface ActionDialogBaseProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   description: ReactNode;
   onConfirm: () => void;
+  /** `destructive` for an action that cannot be undone: the confirm button turns red and reads "Delete". */
+  tone?: keyof typeof TONE;
   isPending?: boolean;
   cancelLabel?: string;
   confirmLabel?: string;
@@ -31,35 +38,36 @@ interface DestructiveActionDialogBaseProps {
   confirmDisabled?: boolean;
 }
 
-export type DestructiveActionDialogProps =
-  | (DestructiveActionDialogBaseProps & {
+export type ActionDialogProps =
+  | (ActionDialogBaseProps & {
       variant?: "simple";
       resourceName?: never;
     })
-  | (DestructiveActionDialogBaseProps & {
+  | (ActionDialogBaseProps & {
       variant: "typed";
       resourceName: string;
     });
 
 /**
- * The confirm button does not close the dialog: the caller closes it through `onOpenChange`
+ * One question and its answer: a title, what will happen, Cancel and the action. The confirm button does not close the dialog: the caller closes it through `onOpenChange`
  * once the action succeeds, so a pending or failed action keeps it open.
  */
-export function DestructiveActionDialog({
+export function ActionDialog({
   open,
   onOpenChange,
   title,
   description,
   onConfirm,
+  tone = "default",
   isPending = false,
   cancelLabel = "Cancel",
-  confirmLabel = "Delete",
-  pendingLabel = "Deleting…",
+  confirmLabel = TONE[tone].confirmLabel,
+  pendingLabel = TONE[tone].pendingLabel,
   children,
   confirmDisabled = false,
   variant = "simple",
   resourceName,
-}: DestructiveActionDialogProps) {
+}: ActionDialogProps) {
   const typedInputId = useId();
   const [typed, setTyped] = useState("");
   const requiredPhrase = variant === "typed" ? `DELETE ${resourceName}` : "";
@@ -106,12 +114,12 @@ export function DestructiveActionDialog({
         ) : null}
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline" disabled={isPending}>
+            <Button variant="secondary" disabled={isPending}>
               {cancelLabel}
             </Button>
           </DialogClose>
           <Button
-            variant="destructive"
+            variant={TONE[tone].button}
             loading={isPending}
             disabled={!canConfirm}
             onClick={onConfirm}
