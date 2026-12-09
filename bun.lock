@@ -18,7 +18,7 @@
     },
     "packages/config": {
       "name": "@fieldtripagency/config",
-      "version": "0.19.1",
+      "version": "0.23.0",
       "devDependencies": {
         "vitest": "^4.1.1",
       },
@@ -33,7 +33,7 @@
     },
     "packages/core": {
       "name": "@fieldtripagency/core",
-      "version": "0.19.1",
+      "version": "0.23.0",
       "devDependencies": {
         "@fieldtripagency/config": "workspace:^",
         "vitest": "^4.1.1",
@@ -45,7 +45,7 @@
     },
     "packages/next": {
       "name": "@fieldtripagency/next",
-      "version": "0.19.1",
+      "version": "0.23.0",
       "dependencies": {
         "@fieldtripagency/core": "workspace:^",
         "@upstash/ratelimit": "^2.0.6",
@@ -87,7 +87,7 @@
     },
     "packages/standards": {
       "name": "@fieldtripagency/standards",
-      "version": "0.19.1",
+      "version": "0.23.0",
       "bin": {
         "ft": "./src/cli.ts",
       },
@@ -142,7 +142,7 @@
     },
     "packages/ui": {
       "name": "@fieldtripagency/ui",
-      "version": "0.19.1",
+      "version": "0.23.0",
       "dependencies": {
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
