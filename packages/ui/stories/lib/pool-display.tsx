@@ -112,7 +112,7 @@ export function CampaignCard({
       />
       <RecordCardFacts>
         <DescriptionItem label="Team">
-          <MemberAvatarStack members={project.members} emptyLabel="No team" />
+          <MemberAvatarStack members={project.members} size="md" emptyLabel="No team" />
         </DescriptionItem>
         <DescriptionItem label="Created">{project.createdAt}</DescriptionItem>
       </RecordCardFacts>

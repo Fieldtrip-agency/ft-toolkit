@@ -73,7 +73,7 @@ function DiscoveryRequestCard({
       </RecordCardTags>
       <RecordCardFacts>
         <DescriptionItem label="Assignees">
-          <MemberAvatarStack members={request.assignees} emptyLabel="Unassigned" />
+          <MemberAvatarStack members={request.assignees} size="md" emptyLabel="Unassigned" />
         </DescriptionItem>
       </RecordCardFacts>
       <RecordCardMeter

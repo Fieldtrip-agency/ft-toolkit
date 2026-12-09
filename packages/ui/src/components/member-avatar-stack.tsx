@@ -50,8 +50,15 @@ export function memberSummary(members: NamedMember[]): string {
   return `${names.join(", ")}${hiddenCount > 0 ? ` +${hiddenCount}` : ""}`;
 }
 
+const EMPTY_LABEL_HEIGHT = {
+  xs: "h-6",
+  md: "h-8",
+} as const;
+
 type MemberAvatarStackProps = {
   members?: MemberAvatarProfile[] | null;
+  /** `xs` (24px) in a table row, `md` (32px) in a card, where the faces are the fact. */
+  size?: keyof typeof EMPTY_LABEL_HEIGHT;
   /** Writes "Maya, Theo +2" beside the avatars, where faces alone would not say who is on it. */
   showNames?: boolean;
   /** Says what no members means here: "No team", "Unassigned". */
@@ -61,6 +68,7 @@ type MemberAvatarStackProps = {
 
 export function MemberAvatarStack({
   members,
+  size = "xs",
   showNames = false,
   emptyLabel = "Empty",
   className,
@@ -70,7 +78,12 @@ export function MemberAvatarStack({
   if (visibleMembers.length === 0)
     return (
       <div className={cn("flex w-full items-center justify-start", className)}>
-        <p className="rounded-md bg-foreground/8 px-1.5 py-0.5 text-sm leading-4 text-muted-foreground">
+        <p
+          className={cn(
+            "flex items-center rounded-full bg-chip px-2.5 text-sm text-muted-foreground",
+            EMPTY_LABEL_HEIGHT[size],
+          )}
+        >
           {emptyLabel}
         </p>
       </div>
@@ -86,7 +99,13 @@ export function MemberAvatarStack({
   const avatars = (
     <AvatarGroup className="shrink-0 -space-x-0.5">
       {shown.map((m) => (
-        <PersonAvatar key={m.id} imageUrl={m.imageUrl} name={displayName(m) ?? ""} decorative />
+        <PersonAvatar
+          key={m.id}
+          imageUrl={m.imageUrl}
+          name={displayName(m) ?? ""}
+          size={size}
+          decorative
+        />
       ))}
       {extra > 0 ? <AvatarGroupCount>+{extra}</AvatarGroupCount> : null}
     </AvatarGroup>
