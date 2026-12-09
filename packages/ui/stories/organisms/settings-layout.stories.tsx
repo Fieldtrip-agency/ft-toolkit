@@ -95,7 +95,7 @@ function GeneralSection({ codeError }: { codeError?: string }) {
               </ItemDescription>
             </ItemContent>
             <ItemActions>
-              <Button variant="outline" size="sm">
+              <Button variant="destructive" size="sm">
                 Delete
               </Button>
             </ItemActions>
