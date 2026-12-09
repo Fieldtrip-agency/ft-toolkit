@@ -124,6 +124,19 @@ describe("uiRuleProblems", () => {
     ]);
   });
 
+  it("reports icons that rotate or spin on hover, and lets a chevron turn to show open", () => {
+    const appDir = appWith({
+      "src/toolbar.tsx":
+        '<RefreshCw className="hover:rotate-90 group-hover/row:rotate-180" />\n<Loader className="hover:animate-spin" />\n<ChevronDown className="data-[state=open]:rotate-180" />',
+    });
+
+    expect(uiRuleProblems(appDir).sort()).toEqual([
+      "src/toolbar.tsx:1 group-hover/row:rotate-180 (no rotating or spinning icons on hover)",
+      "src/toolbar.tsx:1 hover:rotate-90 (no rotating or spinning icons on hover)",
+      "src/toolbar.tsx:2 hover:animate-spin (no rotating or spinning icons on hover)",
+    ]);
+  });
+
   it("reports each hand-set size and weight with its file and line", () => {
     const appDir = appWith({
       "src/features/list.tsx": '<p>ok</p>\n<p className="text-[13px] font-bold">Name</p>',

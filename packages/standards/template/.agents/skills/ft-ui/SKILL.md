@@ -52,9 +52,9 @@ every marker. Then sort it:
   (secondary) and `text-subtle-foreground` (meta). Status is
   `success|warning|info|destructive|neutral`; warning is yellow and has no solid; `brand` (orange) is
   for decoration, never a status. The
-  highlight (`surface-highlight`) is the one coloured surface a page may use, for a hero figure. A
-  grey panel is `surface-muted`, never `bg-muted/NN`, and never `bg-muted` or `bg-background` on a
-  neutral child. Entity and letter tiles use `bg-chip`.
+  highlight is the one coloured surface a page may use: a hero figure's `Card highlight`. A group of
+  related tiles is a `CardGroup`; a grey panel is `surface-muted`, never `bg-muted/NN`, and never
+  `bg-muted` or `bg-background` on a neutral child. Entity and letter tiles use `bg-chip`.
   On a coloured fill, text is tone ink, foreground or muted, never subtle. Status text sits on
   neutral fills; `text-destructive` only on white or muted. Apps are light only: no `dark:`
   variants (`ft check` fails on them) and no theme switch.
@@ -65,9 +65,10 @@ every marker. Then sort it:
   fixed): `text-sm` (14px) body, controls, captions, tags and column headers, `text-table` (14px)
   table cells, `text-item` (15px) a list row's title (ItemTitle), `text-base` (16px)
   reading text, `text-lead` (18px) the paragraph under a hero. Display roles (SwissNow, regular):
-  `text-heading` (24px) a card, sheet or collapsible title, `text-title-sm` (28 to 34px) a section
-  or dialog title and the page title of forms and settings, `text-title` (36 to 54px) the page title
-  (PageHeader picks by page size), `text-stat-sm` (28 to 34px), `text-stat` (32 to 40px) and
+  `text-heading` (24px) a card, sheet or collapsible title and a section of a form or settings
+  page, `text-title-sm` (28 to 34px) a section or dialog title and the page title of forms and
+  settings, `text-title` (36 to 54px) the page title (PageHeader and PageSection pick by page size: a
+  section is one step below its page), `text-stat-sm` (28 to 34px), `text-stat` (32 to 40px) and
   `text-display` (44 to 64px) the figures and the one hero statement (StatValue picks the figures).
   The fluid roles run from a 360px to a 1280px window, each at most 2.5x its floor so browser zoom
   still reaches 200%. `text-wordmark` (Diplomat) is the app's name, set only by `AppShellTitle`.
@@ -76,17 +77,20 @@ every marker. Then sort it:
 - Radius by role, all from one `--radius`: `rounded-sm` (6px) a checkbox or key, `rounded-md`
   (12px) a menu or listbox row, a list row, an entity tile, a tooltip or a skeleton, `rounded-lg`
   (18px) a menu, popover or calendar panel, a white tile in a group or a table row, `rounded-xl`
-  (20px) a card, a photo card, a table frame, an alert, a sheet, a textarea or the shell panel,
-  `rounded-2xl` (26px) a tinted tile, a collapsible or a wrapped tab track, `rounded-3xl` (28px) a
-  dialog or a group of tiles. Every single-line field and control is `rounded-full`: buttons,
+  (20px) a photo card, a table frame, an alert, a sheet or a textarea, `rounded-2xl` (26px) a
+  card, a tinted tile, a collapsible or a wrapped tab track, `rounded-3xl` (28px) the shell panel,
+  a dialog or a group of tiles. Every single-line field and control is `rounded-full`: buttons,
   Input, SearchInput, Select, Combobox, DatePicker, a single-line InputGroup, badges, chips, tabs,
   avatars and nav items. A textarea, a block InputGroup or a wrapping chips field
   (`ComboboxChips`) is `rounded-xl`. A group of tiles is `rounded-3xl` and pads and spaces its
   `rounded-lg` tiles by the step between the two (10px), so their corners stay concentric for any
-  `--radius`. Shadows `shadow-hairline|raised|subtle|elevated|floating|overlay`.
-- Card is the container for any custom content; Stat parts give a figure its look; there is no
-  stat card component. `CardTitle` is an `h2` so screen readers can jump between cards; inside a
-  titled `PageSection` give it `level={3}` (`RecordCardHeader titleLevel={3}`).
+  `--radius`. Shadows `shadow-elevated|floating|overlay`, on what floats above the page only.
+- Card is the container for any custom content, a grey tile on the panel; related tiles go in a
+  `CardGroup`, where each Card turns white (so does a Card inside a CollapsibleSection or another
+  Card, and a CollapsibleSection inside a Card or a group). `Card tone` (or `color`) tints the one
+  figure that stands out; `Card highlight` is the hero figure. Stat parts give a figure its look; there is no stat card component. `CardTitle` is an
+  `h2` so screen readers can jump between cards; inside a titled `PageSection` give it `level={3}`
+  (`RecordCardHeader titleLevel={3}`).
 - Spacing: never write `p-*`, `m-*`, `gap-*` or `space-*` yourself; `ft check` fails on them.
   Components own it: `Page`, `PageSection`, `Card` and `Item` pad themselves, and children are
   spaced by `Stack` (one under the other), `Inline` (side by side, wraps) or `Grid` (equal
@@ -95,12 +99,13 @@ every marker. Then sort it:
   form, `xl` groups of blocks. Rows in a bordered list are `Item`s in an `ItemGroup`, never a
   `div` with padding and `border-b`. A signature surface (a game board, a canvas, a hero) may
   space itself: mark its file `// signature-surface: <what>`. Density is the app's choice, made
-  once in `globals.css` by overriding `--gap-xs` … `--gap-xl`, `--card-padding` and
-  `--item-padding-x|y`.
+  once in `globals.css` by overriding `--gap-xs` … `--gap-xl`, `--card-padding`,
+  `--item-padding-x|y` and `--page-padding`.
 - App shells: `AppShell` + `AppNav`, never Sidebar primitives. Links come in via `renderLink`;
   app sidebar content goes in the `sidebar` slot: one `AppNav` per group (`label` is the group
   label, `count` on an item a right-aligned number). Even a
-  one- or two-page app uses the shell. Products differ only through `AppShell` props
+  one- or two-page app uses the shell. By default the sidebar sits on the grey canvas beside the
+  inset white panel and collapses to an icon rail; products differ only through `AppShell` props
   (`variant`, `collapsible`, `sidebarWidth`, `headerVariant`), never classes or local shell markup.
 - App identity is the same in every app: the top-left of the shell is the app's name as a Diplomat
   wordmark, `<AppShellTitle>Pool</AppShellTitle>` in `sidebarHeader` or `topbarBrand` (`asChild` to
@@ -128,16 +133,18 @@ every marker. Then sort it:
   toggles too) or `variant="line"` underline tabs for page sections. No counts in tabs.
 - Tabs: `Tabs` + `TabsList tabs={[{ value, label, count? }]}` + `TabsContent`; drop
   `TabsContent` for a filter bar.
-- Destructive flows open `DestructiveActionDialog` (owns the confirm step; `variant="typed"`
+- Confirmations open `ActionDialog`, with `tone="destructive"` for destructive flows (owns the confirm step; `variant="typed"`
   makes the user type `DELETE <name>`). Fields the action needs, such as a required reason, go in
   as children with `confirmDisabled` until they are valid. Confirm never closes it: call
   `onOpenChange(false)` on success, so a pending or failed action keeps it open.
-- Action menus: `Button variant="dots"` + `DropdownMenu`. Inside an element with `data-row` it
+- Action menus: `IconButton variant="dots" label="Actions"` + `DropdownMenu`. Inside an element with `data-row` it
   reveals on row hover, focus or selection (always shown on touch); elsewhere it stays visible.
   Several actions on a row go in `TableRowActions`. A separator goes before a destructive item
   (Delete, Blacklist).
-- Icon-only buttons are `IconButton` (required `label` = tooltip + `aria-label`), except `dots`.
-  It works as a `DropdownMenuTrigger asChild` child; with `asChild` it renders a link. Show/hide
+- Icon-only buttons are `IconButton` (required `label` = tooltip + `aria-label`), `dots` included.
+  They fill with ink on hover and while their menu is open; never colour their icon or override
+  their hover (put a colour on the button). A count goes in `IconButton count`, said in the label
+  too. It works as a `DropdownMenuTrigger asChild` child; with `asChild` it renders a link. Show/hide
   toggles: `label="Show filters" pressedLabel="Hide filters" pressed={isOpen}`; `pressed` owns the
   look. Menu and popover triggers are not toggles: static label, no `pressed`.
 - Labels are one to three words, no ids or emails.
@@ -185,19 +192,21 @@ the default; a page that needs something else is recorded under **Deliberate dev
   `DescriptionList layout="tiles"` (it fills the row; a grid of Cards leaves empty columns), many short
   details as `DescriptionList layout="stacked"` (a compact grid, not one long column), related
   lists as tables, or as `Item`s in an `ItemGroup` when they are short. A "…" menu beside header
-  buttons is `Button variant="dots" size="icon-sm"`; a header avatar is `Avatar size="xl"`.
+  buttons is `IconButton variant="dots" size="icon-sm"`; a header avatar is `Avatar size="xl"`.
 - **Form and settings**: `Page size="narrow"` > `PageHeader` > one `PageSection` per topic, each
   holding a `Card` with a `FieldGroup`; the save `Button` ends its card. Destructive settings go in
-  a last section and open `DestructiveActionDialog`.
+  a last section and open `ActionDialog tone="destructive"`.
 - **Error pages** (404, error, maintenance, access denied): `Page size="centered"` > `EmptyState
-  size="page"` (the title is the page's h1, the description on a 33rem measure). Never framed, on a
-  bare page or inside the app shell: a page-level message sits on the page. `meta` for the digest or
+  size="page"` (the title is the page's h1, the description on a 33rem measure). The message
+  never takes `EmptyState frame`, inside the app shell or out: a page-level message sits on the
+  page. Outside the shell, the page itself takes `Page frame`, the white panel inside the grey
+  canvas. `meta` for the digest or
   "Signed in as".
 - **Overview**: `Page` > `PageHeader` > a grid of `Card`s each holding a `Stat` (`<Grid min="sm">`;
   at most one hero figure, `StatValue size="lg"`, first, its Card spanning two columns) >
   `PageSection`s for what needs attention.
 - **Spacing** comes from these components, as a rhythm of tight and generous intervals: page
-  padding 24px (48px at the bottom); title (36 to 54px) to description (16px) 8px; header to toolbar 24px; toolbar to its table 20px;
+  padding 32px (`--page-padding`, 48px at the bottom); title (36 to 54px) to description (16px) 8px; header to toolbar 24px; toolbar to its table 20px;
   sections 40px apart; a section heading to its content 12px. A count in a section heading is muted
   text after the title, `PageSection meta="20 profiles"` ("2,847 customers · sorted by last seen"),
   never a pill or `NumberDot`; with actions the title row centres on them. `Page` and `PageSection` set these,
@@ -217,7 +226,7 @@ Render in this order: loading, then error, then empty, then the content.
 - **Frame**: empty states are frameless. On a list page (empty, no results, a failed load) the
   message sits on the page background, centred in the room under the header or toolbar; in a Card
   or a panel it sits on that surface. Never a solid white box around an empty state. The one frame
-  is `frame="dashed"`, for an "add something" slot inside a section among other content (Proof's
+  is `frame="tile"`, for an "add something" slot inside a section among other content (Proof's
   "No languages yet").
 - **Empty**: one `EmptyState`. Nothing yet: say what is missing and give the one action that adds
   it, verb + noun ("Create campaign", primary). No results: "No requests match" + "Try another
@@ -248,7 +257,7 @@ Every module of `@fieldtripagency/ui`, imported as `@fieldtripagency/ui/<path>`.
 ### Actions
 - `components/button`: Button with variants, sizes and `buttonVariants` for link styling; `variant="destructive"` for a confirm that deletes; `loading` swaps the leading icon (else the trailing one, else the label's place) for a spinner, so the width never changes; mark a trailing icon `data-icon="inline-end"`.
 - `components/text-link`: TextLink, a quiet inline link for text, footers and values (`tone` muted or default, `asChild` for router links).
-- `components/icon-button`: icon-only Button with a required label, tooltip and toggle state; `tooltip` for a longer explanation than the label, `indicator` for an unread dot, `tone="warning"` for a stale or risky action.
+- `components/icon-button`: icon-only Button with a required label, tooltip and toggle state; `tooltip` for a longer explanation than the label, `indicator` for an unread dot, `count` for a number in the corner (applied filters), `tone="warning"` for a stale or risky action.
 
 ### Forms
 - `components/field`: Field, FieldLabel (`optional` adds a muted "(optional)"; mark only the rarer kind, required `*` or optional), FieldDescription, FieldError (red message with an icon; the label stays neutral), FieldGroup, FieldSet, and FieldRow (two fields side by side, stacked below `sm`, sharing columns with choice-card RadioGroups) for form layout.
@@ -282,37 +291,36 @@ Every module of `@fieldtripagency/ui`, imported as `@fieldtripagency/ui/<path>`.
 - `components/info-hint`: InfoHint, a small info icon whose tooltip explains a figure or term (hover, focus or tap); `label` names it.
 - `components/description-list`: DescriptionList and DescriptionItem, label and value pairs separated by spacing: `layout` inline (a properties list, muted labels in one column and each value beside its label, for panels and sheets), stacked (label over value in as many columns as fit, for a record's details) or tiles (a few short facts side by side, one line each), also per row; `align="end"` right-aligns amounts and `total` sets the result row apart (a budget receipt); `frame` sets the list on the toolkit's panel (`panelClassName`), the same surface each tile sits on; `divided` (with `frame`, inline only) adds faint rules between rows of a menu row's 40px (a 20px line with 10px above and below, the rule included), for a contained panel of label and value pairs whose values sit far from their labels (a sheet's details, a receipt with `align="end"`), never on a page list or between sections; `wide` gives a stacked row the whole width; a row with an empty value is left out.
 - `components/empty-state`: EmptyState with icon, title, description, an optional `action` and a quieter `secondaryAction` (`onClick`, or `href` so a Server Component can link; pass `renderLink` for the router Link, it must forward props and ref, which `next/link` does) and `meta`, a quiet line under them (a support reference, the signed-in account). It grows into the room its flex parent leaves and centres there, else it is its content's height; `frame={false}` drops the card inside something already framed, `frame="dashed"` marks an empty slot to fill; `tone="destructive"` for a load error; `size="page"` for a 404, error, maintenance or access-denied page (h1 title, body-size description on a 33rem measure, large actions), never framed.
-- `components/card`: Card, the bordered surface for a group of content (a form, key facts, a stat), with CardHeader, CardTitle, CardDescription, CardAction and CardFooter; padding and gap built in; `asChild` makes a whole card a link; CardLink makes the card clickable while CardAction keeps its own menu; CardSection splits a card with full-width rules; `CardFooter fill` sets a decision's paired actions (Approve and Request changes) side by side in equal columns, main action first, stacking full width only when the card is too narrow.
-- `components/record-card`: a record card in a grid (a campaign, a discovery request): RecordCard (a Card at record density, 16px padding), RecordCardHeader (`media`, `title` (a CardLink opens the whole card), `description` up to two lines, `action` a dots menu), RecordCardMark (`name` gives one letter for a client or brand, or an icon as children; `size` md/lg) for any record that is not a person, people take PersonAvatar (two letters), RecordCardTags (a plan Badge and a StatusDot), RecordCardFacts (`DescriptionItem`s label over value, two per row, ruled off and pinned to the bottom so a row of cards lines up), RecordCardMeter (`label` left, `valueLabel` right, `value` the bar) and RecordCardSkeleton (`tags`, `meter`, matching the loaded cards) for loading at the same height; all inside a `RecordCard`.
+- `components/card`: Card, the grey tile for a group of content (a form, key facts, a stat), with CardHeader, CardTitle, CardDescription, CardAction and CardFooter; padding and gap built in; `tone` (a status or `brand`) or `color` tints it, `highlight` makes it the hero figure's card; CardGroup holds related tiles in one grey group and turns each Card in it white (columns from `className`, such as `sm:grid-cols-2`); `asChild` makes a whole card a link that lifts on hover; CardLink makes the card clickable while CardAction keeps its own menu; CardArrow is a link card's open arrow, filling with ink on the card's hover; CardSection splits a card with full-width rules; `CardFooter fill` sets a decision's paired actions (Approve and Request changes) side by side in equal columns, main action first, stacking full width only when the card is too narrow.
+- `components/record-card`: a record card in a grid (a campaign, a discovery request): RecordCard (a Card at record density, 16px padding), RecordCardHeader (`media`, `title` up to two lines (a CardLink opens the whole card), `description` up to two lines, `action` a dots menu), RecordCardMark (`name` gives one letter for a client or brand, or an icon as children; `size` md/lg) for any record that is not a person, people take PersonAvatar (two letters), RecordCardTags (a plan Badge and a StatusDot), RecordCardFacts (`DescriptionItem`s label over value, two per row, ruled off and pinned to the bottom so a row of cards lines up), RecordCardMeter (`label` left, `valueLabel` right, `value` the bar) and RecordCardSkeleton (`tags`, `meter`, matching the loaded cards) for loading, sized for a two-line title and an avatar row so the cards land without a shift; all inside a `RecordCard`.
 - `components/stat`: parts that give a figure its look, with no padding or surface: Stat (a column with a tight gap), StatLabel (muted; an InfoHint may follow the words), StatValue (tabular figure; `size` sm for a secondary figure, default a card figure, lg the one hero figure; `tone` success, warning or destructive colours the figure only, with the reason in a StatMeta), StatMeta (a subtle context line) and StatDelta (a coloured change with its arrow, up, down or flat, leading a StatMeta). Put them in a `Card` and lay the card out for its content: a Meter or MemberAvatarStack under the Stat, several Stats in a `Grid`, a Stat in a header's corner. Loading: a `Skeleton` with a width inside StatValue or StatMeta sits on the line at the text's height.
-- `components/item`: Item rows (ItemMedia, ItemContent with ItemTitle and ItemDescription, ItemActions) inside an ItemGroup frame with dividers, for lists of people, files or settings; `frame={false}` for a list inside a dialog or sheet (rows separated by spacing, text lined up with the content); `disabled` greys out a row that cannot be picked (disable its control too); padding built in, `asChild` makes a row a link, a `label` or an `li`. ItemColumn lines a value up across rows and stacks on a phone, ItemControl holds a leading checkbox, ItemLink makes the row open the record while its controls stay clickable.
+- `components/item`: Item rows (ItemMedia, ItemContent with ItemTitle and ItemDescription, ItemActions) inside an ItemGroup frame, separated by spacing, for lists of people, files or settings; `frame={false}` for a list inside a dialog or sheet (rows separated by spacing, text lined up with the content); `disabled` greys out a row that cannot be picked (disable its control too); padding built in, `asChild` makes a row a link, a `label` or an `li`. ItemColumn lines a value up across rows and stacks on a phone, ItemControl holds a leading checkbox, ItemLink makes the row open the record while its controls stay clickable.
 - `components/pagination`: Pagination (page pills, prev/next, ellipsis, "Showing 1–25 of 2,847"; `onPageChange`, or `getHref` with `renderLink`) and PaginationLoadMore (shown, total, onLoadMore, loading).
 - `components/dropzone`: Dropzone and DropzoneFile, a keyboard-accessible file drop on `input type=file` (`onFiles(accepted, rejected)`, accept, maxSize, multiple, error, disabled); file rows show progress, uploaded, error with retry, and remove; `formatFileSize`.
 - `components/prose`: Prose, typography for rendered markdown or HTML on the type roles; `asChild` for an `article`.
 - `components/separator`: horizontal or vertical Separator; `size="sm"` is a 16px vertical rule centred between the items of a header or a floating bar.
 - `components/carousel`: Embla Carousel, CarouselContent and CarouselItem.
-- `components/collapsible-section`: animated CollapsibleSection. Use `CollapsibleHeader` (title, `meta`, `actions`) and `CollapsibleBody`; pick the look with `variant="card"` (a card surface), `divider` (line under the header, or none with equal spacing), `chevron="start"|"end"` and `size="sm"|"md"`, never with padding classes. `CollapsibleTrigger` and `CollapsibleContent` are the bare parts for a header the app draws itself.
+- `components/collapsible-section`: animated CollapsibleSection. Use `CollapsibleHeader` (title, `meta`, `actions`) and `CollapsibleBody`; pick the look with `variant="card"` (a Card's radius beside cards, its body holding white tiles 8px in), `divider` (line under the header, or none with equal spacing), `chevron="start"|"end"` and `size="sm"|"md"`, never with padding classes. `CollapsibleTrigger` and `CollapsibleContent` are the bare parts for a header the app draws itself.
 
 ### Feedback
 - `components/alert`: Alert, AlertTitle, AlertDescription and AlertAction (default, info, success, warning, destructive); a toned alert sets icon, title and description in the tone, and a `secondary` Button in AlertAction takes the tone; the title wraps, `className="line-clamp-1"` keeps it to one line.
 - `components/sonner`: Toaster for `sonner` toasts; mount once in the root layout.
 - `components/spinner`: Spinner (pass `label` when it is the only sign of loading) and SectionSpinner for a panel whose layout is unknown (appears after 200ms).
-- `components/skeleton`: Skeleton, a pulsing `bg-muted` bar; give it a height and width, `rounded-full` only for avatars and pills.
+- `components/skeleton`: Skeleton, a pulsing `bg-chip` bar (white on a grey card); give it a height and width, `rounded-full` only for avatars and pills.
 - `components/progress`: Progress bar.
 - `components/platform-disclaimer`: dismissible notice whose dismissal is stored in a cookie.
 
 ### Navigation
 - `components/app-nav`: sidebar navigation list driven by `items` and `renderLink`; `label` is the group label, `count` on an item a right-aligned number, `items` on an item a collapsible sub-menu (`defaultOpen`), `trailing` a status (Spinner, StatusDot) and `actions` a row menu revealed on hover; on the group, `collapsible` + `defaultOpen` and `action` (a control beside the label). One AppNav per group.
 - `components/nav-links`: NavLinks, the top bar's links (`items`, `renderLink`, `variant` pill or underline, `orientation`); a sliding indicator marks the active link.
-- `components/nav-user`: user menu with name, email, avatar and dropdown; `onSignOut` adds the sign-out item; `variant` sidebar (collapses to the avatar) or avatar (top bar; `showName` adds the name and a chevron from md). The account menu holds account items only, never app content; NavUserMenu is its items, to open it from another trigger.
+- `components/nav-user`: user menu with name, email, avatar and dropdown; `onSignOut` adds the sign-out item; `variant` sidebar (collapses to the avatar) or avatar (top bar; `showName` adds the name and a chevron from md). The account menu holds account items only, never app content, as text rows with no icons and no separator (Sign out is not destructive); NavUserMenu is its items, to open it from another trigger.
 - `components/breadcrumb`: Breadcrumb from `links` + `page` (pass `renderLink` for the router Link); renderLink must return an element that forwards props and ref, which `next/link` does. It truncates the page title and collapses links into a … menu below `lg` and when there are more than 2 links.
 - `components/tabs`: Tabs, TabsList (from a `tabs` array: a segmented control with a sliding thumb, or `variant="line"` underline tabs; tabs that do not fit collapse into a trailing "…" menu and the active tab always stays in the row; `wrap` for a second row instead; never put counts in tabs, show them in the section header) and TabsContent.
 - `components/sidebar`: Sidebar primitives that AppShell is built from; apps do not use them directly.
 
 ### Overlays
 - `components/dialog`: modal Dialog; `size` sm (28rem, the floor), md or lg; DialogBody scrolls long content between a fixed header and footer; `frame` scrolls it inside a bordered box lined up with the fields around it, for a list under a search.
-- `components/alert-dialog`: AlertDialog for interrupting confirmations; `default` is Dialog `md` wide, `sm` Dialog `sm`.
-- `components/destructive-action-dialog`: confirm step for destructive actions in the Dialog look, optionally typed; children add fields (a required reason) and `confirmDisabled` holds confirm until they are valid.
+- `components/action-dialog`: the one confirm step, a question with Cancel and its action; `tone="destructive"` for actions that cannot be undone, optionally typed; children add fields (a required reason) and `confirmDisabled` holds confirm until they are valid.
 - `components/sheet`: side Sheet panel (right, left, bottom, top; `size`); SheetHeader is ruled off and padded like SheetBody, and with `showCloseButton` holds the close button centred on its first row; SheetBody scrolls under a sticky footer; SheetSection titles a part of the body (`aside` at the end), 32px apart, with no boxes or rules. A record's details drawer is a right Sheet. Compose a sheet or side panel as titled sections, one group each: a SheetSection title, then at most one framed `DescriptionList` (a card holds one framed panel too). Never box a single value: a status or a count is the section's `aside`, a progress bar sits under its title. Nothing trails the panels: "Requested by" is the last row of its group, a note is its own titled section.
 - `components/popover`: Popover, with PopoverHeader, PopoverTitle, PopoverDescription and PopoverFooter for a filter or form popover.
 - `components/dropdown-menu`: DropdownMenu; shortcuts as `Kbd` in DropdownMenuShortcut.
@@ -329,8 +337,8 @@ Every module of `@fieldtripagency/ui`, imported as `@fieldtripagency/ui/<path>`.
 - `components/load-more-sentinel`: invisible marker that triggers infinite loading.
 
 ### Layout
-- `components/app-shell`: AppShell page frame. `layout="sidebar"` (default: sidebarHeader, sidebar, sidebarFooter, header) or `layout="topbar"` (topbarBrand, topbarNav, topbarActions; a menu sheet on phones); AppShellTitle (the app's name, the only identity at the top-left; `asChild` for the home link), and AppShellHeaderActions (`children` inline from md, `menu` items in a "…" menu below md).
-- `components/page`: Page (body column, 24px padding; `size` default (fills up to 1536px), narrow (forms, a single-column settings page), medium (1024px, settings with a SettingsLayout nav, centred with its title) or full (no cap); `asChild` to render `main`; `size="centered"` (a column up to 36rem) with `footer` for sign-in, waiting, 404 and maintenance; `fill` lets the last child fill the remaining height and scroll inside, for boards and split views), PageHeader (`title`, `description`, `actions`, `back` for a detail page's parent link, `pager` for a PagePager ("2 of 3" with previous and next) on the back row, `media` for an avatar or logo beside the title, `meta` for status badges), PageToolbar (`sticky` filter bar; controls keep their default size, fields become pills), PageScroll (the scrolling region of a `fill` page, running to the window edge) and PageSection (optional `title`, `meta` (muted text after the title: a count, "20 profiles"), `description`, `actions`, then content). Page grows to the shell's height so an empty state fills the room under its header.
+- `components/app-shell`: AppShell page frame. `layout="sidebar"` (default: sidebarHeader, sidebar, sidebarFooter, header; `variant` inset by default, the sidebar on the grey canvas beside the white panel, `collapsible` icon by default, an 84px rail with the active item in ink) or `layout="topbar"` (topbarBrand, topbarNav, topbarActions; a menu sheet on phones); AppShellTitle (the app's name, the only identity at the top-left; `asChild` for the home link; `monogram` for the collapsed rail, the name's first character by default), and AppShellHeaderActions (`children` inline from md, `menu` items in a "…" menu below md).
+- `components/page`: Page (body column, 32px padding (`--page-padding`); `size` default (fills up to 1536px), narrow (forms, a single-column settings page), medium (1024px, settings with a SettingsLayout nav, centred with its title) or full (no cap); `asChild` to render `main`; `size="centered"` (a column up to 36rem) with `footer` for sign-in, waiting, 404 and maintenance; `fill` lets the last child fill the remaining height and scroll inside, for boards and split views; `frame` sets a full-screen flow outside the shell (a wizard, sign-in, an error or maintenance page) on the white panel inside the grey canvas), PageHeader (`title`, `description`, `actions`, `back` for a detail page's parent link, `pager` for a PagePager ("2 of 3" with previous and next) on the back row, `media` for an avatar or logo beside the title, `meta` for status badges), PageToolbar (`sticky` filter bar; controls keep their default size), PageScroll (the scrolling region of a `fill` page, running to the window edge) and PageSection (optional `title` (one step below the page title: `heading` on a narrow or medium page), `meta` (muted text after the title: a count, "20 profiles"), `description`, `actions`, then content). Page grows to the shell's height so an empty state fills the room under its header.
 - `components/detail-layout`: DetailLayout inside Page: the main content beside a sticky side column from lg (`summary` first, `aside` after); on a phone summary, main, aside. Also a form with its summary (`aside` only). `asidePosition="start"` puts the column on the left; `variant="ruled"` goes around a Page instead, a full-height 320px column ruled off (a record's info column, Pool's creator profile), sliding over the content on a phone while `asideOpen`.
 - `components/settings-layout`: SettingsLayout, a settings page with a grouped section nav (`groups`, `renderLink`) beside PageSections, inside `Page size="medium"`; a scrolling pill row on phones. A simple settings page without a nav is `Page size="narrow"` with PageSections.
 - `components/layout`: Stack (one under the other), Inline (side by side, wraps; `justify="between"` for a toolbar) and Grid (equal columns that reflow; `min` sm, md or lg, or fixed `cols` 2, 3 or 4; `phoneCols={2}` keeps two columns on a phone; `stretch` lets a few cards fill the row), each with `gap` xs, sm, md, lg or xl and `asChild`.
@@ -340,7 +348,7 @@ Every module of `@fieldtripagency/ui`, imported as `@fieldtripagency/ui/<path>`.
 - `lib/utils`: `cn()` class merging.
 - `lib/easing`: `EASING_FUNCTION` curves and `DURATION_SECONDS` (fast, base, slow) shared with motion animations.
 - `lib/initials`: `getInitials(name, fallback)`.
-- `lib/surface`: `panelClassName`, the quiet near-white panel with a faint edge that framed and tiled DescriptionLists sit on; a tile of figures in a card (I&R's pay tiles: a Stat with padding) uses it too, never `bg-muted` or a second tint.
+- `lib/surface`: `panelClassName`, the near-white panel for a framed DescriptionList; a group of related tiles is a `CardGroup`, not this panel.
 
 ## Setup in an app
 
@@ -363,7 +371,7 @@ SwissNow titles, the Fieldtrip palette. Record under "Look" in the app's `AGENTS
 override (the token, the value and why), or "Fieldtrip default".
 
 - Allowed, in `globals.css` after the import: `--radius`; density (`--gap-*`, `--card-padding`,
-  `--item-padding-x|y`); `--brand`; `--font-display` only for a product that cannot use SwissNow;
+  `--item-padding-x|y`, `--page-padding`); `--brand`; `--font-display` only for a product that cannot use SwissNow;
   the app's own category colours as `--color-<name>` in `@theme`, passed to `color` props.
 - Never: classes that restyle a kit component, shadows, borders or radii beside the roles, a second
   display face, a dark theme.

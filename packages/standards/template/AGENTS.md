@@ -107,9 +107,9 @@ UI is in exactly one of three layers:
   `Stack`, `Inline` and `Grid` space their children by role (`xs` … `xl`). `ft check` fails on
   `p-*`, `m-*`, `gap-*` and `space-*` in app code; an app that has them already runs
   `ft check --baseline` once, which allows today's and fails new ones. Density is a Look choice:
-  override `--gap-*`, `--card-padding` and `--item-padding-*` in `globals.css`. An app that is
-  mostly signature surfaces (an album, a game) deletes `.ft-spacing-baseline`; the rule then
-  only counts.
+  override `--gap-*`, `--card-padding`, `--item-padding-*` and `--page-padding` in
+  `globals.css`. An app that is mostly signature surfaces (an album, a game) deletes
+  `.ft-spacing-baseline`; the rule then only counts.
 - The toolkit ships one design skill, `impeccable`, for critique, audits and polish; other taste
   skills are each developer's choice. Whatever any of them say, the rules here and in `ft-ui` win
   for plumbing and page layout: they improve a page with toolkit components and tokens, never by
@@ -124,17 +124,18 @@ UI is in exactly one of three layers:
   set by `TableHead`; a list row's title `text-item`
   (15px); reading text `text-base` (16px); the paragraph under a hero `text-lead` (18px). The
   display roles, all SwissNow regular and carrying their face: `text-heading` (24px) a card,
-  sheet or collapsible title, set by `CardTitle`, `SheetTitle` and `CollapsibleHeader`;
-  `text-title-sm` (28 to 34px) a section or dialog title, set by `PageSection` and
-  `DialogTitle`, and the page title of forms and settings; `text-title` (36 to 54px) the page
-  title, set by `PageHeader`; `text-stat-sm`, `text-stat` and `text-display` the figures, set by
-  `StatValue`. Body strong `text-sm font-medium`: a row's identifying cell, form labels,
-  buttons, tabs. Caption `text-sm` in `text-subtle-foreground`. Tag `text-sm font-medium`. No
-  overlines. Nothing smaller than 14px: `ft check` fails on `text-xs`, `text-2xs` and
-  `text-3xs`. Secondary information is `text-muted-foreground`, meta `text-subtle-foreground`.
-  Weights are regular, medium and semibold. Never override a kit title's size; truncate a
-  display role with `overflow-x-clip text-ellipsis whitespace-nowrap`, not `truncate`. Diplomat
-  is the app's wordmark only (`AppShellTitle`); never set a face on a role. To change the scale,
+  sheet or collapsible title, set by `CardTitle`, `SheetTitle` and `CollapsibleHeader`, and a
+  section of a form or settings page; `text-title-sm` (28 to 34px) a section or dialog title, set
+  by `PageSection` and `DialogTitle`, and the page title of forms and settings; `text-title` (36
+  to 54px) the page title, set by `PageHeader`; a section is always one step below its page;
+  `text-stat-sm`, `text-stat` and `text-display` the figures, set by `StatValue`. Body strong
+  `text-sm font-medium`: a row's identifying cell, form labels, buttons, tabs. Caption `text-sm`
+  in `text-subtle-foreground`. Tag `text-sm font-medium`. No overlines. Nothing smaller than 14px:
+  `ft check` fails on `text-xs`, `text-2xs` and `text-3xs`. Secondary information is
+  `text-muted-foreground`, meta `text-subtle-foreground`. Weights are regular, medium and
+  semibold. Never override a kit title's size; truncate a display role with
+  `overflow-x-clip text-ellipsis whitespace-nowrap`, not `truncate`. Diplomat is the app's
+  wordmark only (`AppShellTitle`); never set a face on a role. To change the scale,
   change it in ft-toolkit.
 - Control heights: anything that sits in a row with a control takes one of the
   `--spacing-control-*` heights, never a number of its own: `control-xs` 32px (in a table cell),

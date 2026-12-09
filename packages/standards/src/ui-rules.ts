@@ -20,6 +20,10 @@ const RULES = [
     pattern: /(?<![\w-])text-(?:xs|2xs|3xs)\b/g,
     reason: "below the 14px floor, use text-sm",
   },
+  {
+    pattern: /(?<![\w-])(?:group-|peer-)?hover(?:\/[\w-]+)?:[^\s"'`]*(?:rotate|spin)[^\s"'`]*/g,
+    reason: "no rotating or spinning icons on hover",
+  },
   { pattern: /\bfont-\[\d+\]/g, reason: "hand-set font weight" },
   {
     pattern: /\bfont-(?:bold|extrabold|black)\b/g,
