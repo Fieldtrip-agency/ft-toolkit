@@ -263,3 +263,44 @@ export const ViewSwitch: Story = {
     </Tabs>
   ),
 };
+
+/** The 20px mark beside a name alone, in a table cell: a letter for a client, an icon for a campaign.
+ * It sits on the text line, so the row is no taller than a row of names. */
+export const SmallMarkInATable: Story = {
+  render: () => (
+    <DataTableShell>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Client</TableHead>
+            <TableHead>Campaigns</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {["Bloom Haircare", "Lumen Skincare", "Northwind Coffee"].map((name, index) => (
+            <TableRow key={name}>
+              <TableCell>
+                <Inline gap="sm" align="center">
+                  <RecordCardMark name={name} size="sm" />
+                  <span className="font-medium">{name}</span>
+                </Inline>
+              </TableCell>
+              <TableCell className="text-muted-foreground">{campaignCount(index + 1)}</TableCell>
+            </TableRow>
+          ))}
+          <TableRow>
+            <TableCell>
+              <Inline gap="sm" align="center">
+                <RecordCardMark size="sm">
+                  <FolderKanbanIcon />
+                </RecordCardMark>
+                <span className="font-medium">Northwind - Fall Launch</span>
+              </Inline>
+            </TableCell>
+            <TableCell className="text-muted-foreground">Campaign</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </DataTableShell>
+  ),
+};
