@@ -94,7 +94,7 @@ type Story = StoryObj<typeof meta>;
 /** The three layouts. `inline` is a properties list for a panel or a sheet: muted labels in one column, each value beside its label. `stacked` sets label over value in as many columns as fit, for a record's details. `tiles` sets a few short facts side by side. Rows are separated by spacing; `frame` sets a list on a near-white panel with a faint edge, and `divided` adds faint rules between a framed inline list's rows. A row without a value (Completed here) is left out. */
 export const AllStates: Story = {
   render: () => (
-    <div className="grid w-6xl grid-cols-[24rem_minmax(0,1fr)] items-start gap-x-12 gap-y-10">
+    <div className="grid w-full max-w-6xl grid-cols-1 items-start sm:grid-cols-[24rem_minmax(0,1fr)] gap-x-12 gap-y-10">
       {([false, true] as const).map((frame) => (
         <div key={`inline-${frame}`} className="contents">
           <div className="flex flex-col gap-3">
@@ -148,7 +148,7 @@ export const Properties: Story = {
 /** `stacked`: label over value in as many columns as fit, so a record's details read as a compact grid instead of a long column. `wide` gives a row of tags the whole width. Pool's creator profile. */
 export const Details: Story = {
   render: () => (
-    <DescriptionList layout="stacked" className="w-3xl">
+    <DescriptionList layout="stacked" className="w-full max-w-3xl">
       <CreatorFacts />
     </DescriptionList>
   ),

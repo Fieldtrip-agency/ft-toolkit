@@ -1,5 +1,6 @@
 import {
   BadgeCheck,
+  Download,
   FolderIcon,
   type LucideIcon,
   MoreHorizontal,
@@ -8,7 +9,6 @@ import {
   Users,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { Button } from "../../src/components/button";
 import { DataTableShell } from "../../src/components/data-table-shell";
 import {
   DropdownMenu,
@@ -16,9 +16,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../../src/components/dropdown-menu";
+import { IconButton } from "../../src/components/icon-button";
 import { Inline } from "../../src/components/layout";
 import { MultiSelectPopover } from "../../src/components/multi-select-popover";
-import { PageToolbar } from "../../src/components/page";
+import { Page, PageHeader, PageToolbar } from "../../src/components/page";
+import { Pagination } from "../../src/components/pagination";
 import { PersonIdentity } from "../../src/components/person-identity";
 import { SearchInput } from "../../src/components/search-input";
 import {
@@ -30,9 +32,11 @@ import {
   TableRow,
   TableRowActions,
 } from "../../src/components/table";
+import { formatShortDate } from "./creator-cells";
 import { RatingBadge, TablePlaceholder } from "./pool-display";
 import {
   COLLABORATION_FILTER_OPTIONS,
+  COLLABORATION_TOTAL,
   COLLABORATIONS,
   type CollaborationListItem,
   formatMoney,
@@ -61,7 +65,12 @@ export function CollaborationsToolbar({ sticky }: { sticky?: boolean }) {
   return (
     <PageToolbar sticky={sticky}>
       <CollaborationsSearch className="w-full sm:w-80" />
-      <CollaborationsFilters className="sm:ml-auto" />
+      <Inline gap="sm" wrap={false} className="sm:ml-auto">
+        <CollaborationsFilters />
+        <IconButton label="Export as CSV">
+          <Download />
+        </IconButton>
+      </Inline>
     </PageToolbar>
   );
 }
@@ -116,9 +125,9 @@ function RowMenu() {
     <TableRowActions>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="dots" aria-label="Actions">
+          <IconButton variant="dots" label="Actions">
             <MoreHorizontal />
-          </Button>
+          </IconButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem>Edit</DropdownMenuItem>
@@ -174,7 +183,7 @@ export function CollaborationsTable({
               </TableCell>
               <TableCell>{row.piecesOfContent ?? <TablePlaceholder />}</TableCell>
               <TableCell className="text-muted-foreground">
-                {row.closedAt ?? <TablePlaceholder />}
+                {row.closedAt ? formatShortDate(row.closedAt) : <TablePlaceholder />}
               </TableCell>
               <TableCell>
                 {row.closedBy ? (
@@ -191,6 +200,24 @@ export function CollaborationsTable({
         </TableBody>
       </Table>
     </DataTableShell>
+  );
+}
+
+/** Pool's Collaborations page: the title and count, search and filters with the export at the end, the closed collaborations and their pages. */
+export function CollaborationsPage() {
+  const [page, setPage] = useState(1);
+  return (
+    <Page>
+      <PageHeader title="Collaborations" count={COLLABORATION_TOTAL} />
+      <CollaborationsToolbar sticky />
+      <CollaborationsTable rows={COLLABORATIONS} />
+      <Pagination
+        page={page}
+        pageSize={COLLABORATIONS.length}
+        total={COLLABORATION_TOTAL}
+        onPageChange={setPage}
+      />
+    </Page>
   );
 }
 

@@ -1,6 +1,8 @@
 // Synthetic data in the shape of Impact & Recognition's design fixtures (src/app/design/_fixtures.ts).
 // Names, pay and dates are fictional.
 
+import type { FieldtripColor } from "../../src/internal/tone-styles";
+
 export type RequestStatus =
   | "draft"
   | "people_review"
@@ -41,11 +43,11 @@ export const STATUS_LABEL: Record<RequestStatus, string> = {
   closed: "Closed",
 };
 
-// I&R's --color-turn-* tokens are the Fieldtrip sky, yellow and mauve.
-export const HOLDER_COLOR: Record<Holder, string | undefined> = {
-  people: "var(--color-fieldtrip-sky)",
-  finance: "var(--color-fieldtrip-yellow)",
-  requester: "var(--color-fieldtrip-mauve)",
+// I&R's --color-turn-* tokens are the Fieldtrip cyan, yellow and mauve.
+export const HOLDER_COLOR: Record<Holder, FieldtripColor | undefined> = {
+  people: "cyan",
+  finance: "yellow",
+  requester: "mauve",
   none: undefined,
 };
 export type Pay = { amount: number; currency: string; frequency: "annual" | "hourly" };

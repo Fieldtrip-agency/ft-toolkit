@@ -133,7 +133,7 @@ function SettingsPage({
   const { activeTitle, markActive, renderLink } = useActiveTitle(initialTitle);
   const isProduct = PRODUCTS.includes(activeTitle);
   return (
-    <Page size="medium">
+    <Page>
       <PageHeader
         title="Settings"
         description={`${CLIENT.name}'s rules, languages and products.`}
@@ -178,7 +178,7 @@ export const AllStates: Story = {
         },
       ];
       return (
-        <Page size="medium">
+        <Page>
           <SettingsLayout
             groups={groups.map((group) => ({ ...group, items: markActive(group.items) }))}
             renderLink={renderLink}

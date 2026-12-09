@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { TextLink } from "../../src/components/text-link";
-import { SIMULATED_STATE_CLASS } from "../lib/control-states";
+import { FOCUS_RING_CLASS } from "../lib/control-states";
 import { VariantGrid } from "../lib/variant-grid";
 
 const TONES = ["muted", "default"] as const;
@@ -10,12 +10,12 @@ const SIMULATED_STATE: Record<(typeof TONES)[number], Record<(typeof STATES)[num
   muted: {
     default: "",
     hover: "text-foreground decoration-current",
-    "focus-visible": `text-foreground decoration-current ${SIMULATED_STATE_CLASS.focus}`,
+    "focus-visible": `text-foreground decoration-current ${FOCUS_RING_CLASS}`,
   },
   default: {
     default: "",
     hover: "decoration-current",
-    "focus-visible": `decoration-current ${SIMULATED_STATE_CLASS.focus}`,
+    "focus-visible": `decoration-current ${FOCUS_RING_CLASS}`,
   },
 };
 

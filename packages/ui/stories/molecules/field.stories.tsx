@@ -59,7 +59,7 @@ type Story = StoryObj<typeof meta>;
 /** Every field state with copy from the apps: Pool's create client, Proof's client settings and rule dialogs, I&R's request form and invite dialog. */
 export const AllStates: Story = {
   render: () => (
-    <div className="grid w-3xl grid-cols-2 gap-x-10">
+    <div className="grid w-3xl max-w-full grid-cols-2 gap-x-10">
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="all-name" required>
@@ -270,7 +270,7 @@ export const FieldSetWithLegend: Story = {
 /** I&R's promotion request: choice cards, then two-column rows that share the cards' columns. */
 export const PromotionRequest: Story = {
   render: () => (
-    <div className="w-2xl rounded-xl border border-border bg-card p-8">
+    <div className="w-2xl rounded-2xl surface-muted p-8">
       <FieldGroup>
         <FieldSet>
           <FieldLegend variant="label">Request type</FieldLegend>

@@ -19,7 +19,7 @@ type Story = StoryObj<typeof meta>;
 
 export const AllStates: Story = {
   render: () => (
-    <div className="flex items-start gap-6">
+    <div className="flex flex-wrap items-start gap-6">
       <div className="flex flex-col gap-2">
         <code className="text-sm text-muted-foreground">single, today, disabled weekends</code>
         <Calendar

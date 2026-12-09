@@ -31,7 +31,7 @@ export const AllStates: Story = {
       rows={CONTROL_STATES}
       columns={["placeholder", "filled"] as const}
       renderCell={(state, content) => (
-        <div className="flex w-72 flex-col gap-1.5">
+        <div className="flex w-64 flex-col gap-1.5">
           <Textarea
             {...stateProps(state)}
             aria-label={`${state} ${content}`}

@@ -1,4 +1,4 @@
-import { Bell, Settings, UserRound } from "lucide-react";
+import { Bell } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { AppNav } from "../../src/components/app-nav";
 import { AppShell, AppShellTitle } from "../../src/components/app-shell";
@@ -11,14 +11,8 @@ import { POOL_NAV, POOL_USER, useActiveTitle } from "./app-fixtures";
 function AccountItems() {
   return (
     <>
-      <DropdownMenuItem>
-        <UserRound />
-        Account
-      </DropdownMenuItem>
-      <DropdownMenuItem>
-        <Settings />
-        Settings
-      </DropdownMenuItem>
+      <DropdownMenuItem>Account</DropdownMenuItem>
+      <DropdownMenuItem>Settings</DropdownMenuItem>
     </>
   );
 }
@@ -40,18 +34,24 @@ export type PoolSidebarShellProps = Partial<
   >
 > & {
   sidebarHeader?: ReactNode;
+  /** The page the shell opens on, from Pool's navigation. */
+  active?: string;
+  /** The record open under the active page: it becomes the breadcrumb's page and the active page its ancestor. */
+  record?: string;
   header?: (activeTitle: string) => ReactNode;
   children: ReactNode;
 };
 
-/** Pool in the sidebar shell, on its Collaborations page: the frame every list-page story sits in. */
+/** Pool in the sidebar shell, on its Collaborations page unless `active` names another: the frame every page story sits in. */
 export function PoolSidebarShell({
   sidebarHeader = POOL_TITLE,
+  active = "Collaborations",
+  record,
   header,
   children,
   ...shellProps
 }: PoolSidebarShellProps) {
-  const { activeTitle, markActive, renderLink } = useActiveTitle("Collaborations");
+  const { activeTitle, markActive, renderLink } = useActiveTitle(active);
   return (
     <AppShell
       {...shellProps}
@@ -61,7 +61,10 @@ export function PoolSidebarShell({
       header={
         header?.(activeTitle) ?? (
           <>
-            <Breadcrumb links={[{ label: "Pool", href: "#pool" }]} page={activeTitle} />
+            <Breadcrumb
+              links={record ? [{ label: activeTitle, href: `#${activeTitle.toLowerCase()}` }] : []}
+              page={record ?? activeTitle}
+            />
             <IconButton label="Notifications" variant="ghost" size="icon-sm">
               <Bell />
             </IconButton>

@@ -13,6 +13,7 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
+  selectTriggerClassName,
 } from "../../src/components/select";
 import { StatusDot } from "../../src/components/status-dot";
 import { CONTROL_STATES, stateProps } from "../lib/control-states";
@@ -40,16 +41,6 @@ function StatusItems() {
 
 type TriggerColumn = (typeof TRIGGER_COLUMNS)[number];
 
-function triggerClassName(
-  state: (typeof CONTROL_STATES)[number],
-  column: TriggerColumn,
-  className: string | undefined,
-) {
-  if (state !== "hover") return className;
-  if (column === "badge") return "bg-tone-tint-hover";
-  return column === "ghost" ? "bg-muted" : className;
-}
-
 function defaultValue(column: TriggerColumn) {
   if (column === "placeholder") return undefined;
   return column === "badge" ? "done" : "high";
@@ -62,14 +53,18 @@ function TriggerCell({
   state: (typeof CONTROL_STATES)[number];
   column: TriggerColumn;
 }) {
-  const { className, ...props } = stateProps(state);
   const isBadge = column === "badge";
+  const variant = isBadge ? "badge" : column === "ghost" ? "ghost" : "default";
+  const { className, ...props } = stateProps(
+    state,
+    selectTriggerClassName({ variant, tone: isBadge ? DISCOVERY_STATUSES[3].tone : undefined }),
+  );
   // A status pill picks from fixed options, so it has no invalid state to show.
   if (isBadge && props["aria-invalid"]) return null;
   const triggerProps = {
     "aria-label": `${state} ${column}`,
     "aria-invalid": props["aria-invalid"],
-    className: triggerClassName(state, column, className),
+    className,
     children: <SelectValue placeholder="Pick a priority" />,
   };
   const trigger = isBadge ? (

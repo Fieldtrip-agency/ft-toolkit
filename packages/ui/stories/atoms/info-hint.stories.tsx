@@ -3,6 +3,8 @@ import { Card } from "../../src/components/card";
 import { InfoHint } from "../../src/components/info-hint";
 import { Grid } from "../../src/components/layout";
 import { Stat, StatLabel, StatValue } from "../../src/components/stat";
+import { inkHoverClassName } from "../../src/internal/control-styles";
+import { forcedStateClass } from "../lib/control-states";
 import { VariantGrid } from "../lib/variant-grid";
 
 const POSITION_HINT =
@@ -21,7 +23,7 @@ const STATES = ["default", "hover", "focus-visible"] as const;
 
 const SIMULATED_STATE: Record<(typeof STATES)[number], string | undefined> = {
   default: undefined,
-  hover: "bg-muted text-foreground",
+  hover: forcedStateClass(inkHoverClassName, "hover"),
   "focus-visible": "text-foreground focus-ring-inset!",
 };
 
@@ -63,7 +65,7 @@ export const Open: Story = {
 export const InStatLabel: Story = {
   parameters: { layout: "padded" },
   render: () => (
-    <Grid cols={3} className="w-3xl">
+    <Grid cols={3} className="w-full max-w-3xl">
       {[
         { label: "Now in band", value: "48%", hint: true },
         { label: "Proposed in band", value: "Above maximum", hint: true, tone: "warning" as const },

@@ -10,6 +10,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { useState } from "react";
+import { buttonVariants } from "../../src/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,7 +18,9 @@ import {
   DropdownMenuTrigger,
 } from "../../src/components/dropdown-menu";
 import { IconButton } from "../../src/components/icon-button";
-import { SIMULATED_STATE_CLASS } from "../lib/control-states";
+import { inkHoverClassName } from "../../src/internal/control-styles";
+import { cn } from "../../src/lib/utils";
+import { FOCUS_RING_CLASS, forcedStateClass } from "../lib/control-states";
 import { VariantGrid } from "../lib/variant-grid";
 
 const VARIANTS = ["default", "secondary", "outline", "ghost"] as const;
@@ -36,17 +39,11 @@ const STATES = [
 type Variant = (typeof VARIANTS)[number];
 type State = (typeof STATES)[number];
 
-const HOVER_CLASS: Record<Variant, string> = {
-  default: "bg-primary/90",
-  secondary: "bg-accent",
-  outline: "bg-muted",
-  ghost: "bg-muted",
-};
-
-function forcedStateClass(variant: Variant, state: State) {
-  if (state === "hover") return HOVER_CLASS[variant];
-  if (state === "focus-visible") return SIMULATED_STATE_CLASS.focus;
-  if (state === "pressed") return `${HOVER_CLASS[variant]} scale-95`;
+function stateClass(variant: Variant, state: State) {
+  const variantClassName = cn(buttonVariants({ variant, size: "icon" }), inkHoverClassName);
+  if (state === "hover" || state === "focus-visible")
+    return forcedStateClass(variantClassName, state);
+  if (state === "pressed") return cn(forcedStateClass(variantClassName, "hover"), "scale-95");
   return undefined;
 }
 
@@ -65,7 +62,7 @@ function StateCell({ variant, state }: { variant: Variant; state: State }) {
       disabled={state === "disabled"}
       loading={state === "loading"}
       data-state={state === "open" ? "open" : undefined}
-      className={forcedStateClass(variant, state)}
+      className={stateClass(variant, state)}
     >
       <Plus />
     </IconButton>
@@ -177,6 +174,24 @@ export const Indicator: Story = {
   ),
 };
 
+/** `count` puts a number in the corner, such as the filters applied; the label says it too. */
+export const Count: Story = {
+  render: () => (
+    <VariantGrid
+      rows={VARIANTS}
+      columns={["3 applied", "12 applied"] as const}
+      renderCell={(variant, column) => {
+        const count = Number.parseInt(column, 10);
+        return (
+          <IconButton label={`Filters, ${count} applied`} variant={variant} count={count}>
+            <Filter />
+          </IconButton>
+        );
+      }}
+    />
+  ),
+};
+
 /** `tone="warning"` flags an action that is due; `tooltip` explains why while the label stays short. */
 export const WarningTone: Story = {
   render: () => (
@@ -192,9 +207,9 @@ export const WarningTone: Story = {
           disabled={state === "disabled"}
           className={
             state === "hover"
-              ? "bg-tone-tint-hover"
+              ? forcedStateClass(inkHoverClassName, "hover")
               : state === "focus-visible"
-                ? SIMULATED_STATE_CLASS.focus
+                ? FOCUS_RING_CLASS
                 : undefined
           }
         >

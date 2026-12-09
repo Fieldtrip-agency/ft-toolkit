@@ -107,11 +107,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 function Tile({ children }: { children: ReactNode }) {
-  return (
-    <Card className="mb-5 break-inside-avoid gap-3 p-5 shadow-[0_24px_40px_-28px_rgb(0_0_0/0.3)]">
-      {children}
-    </Card>
-  );
+  return <Card className="mb-5 break-inside-avoid gap-3 p-5">{children}</Card>;
 }
 
 function ToggleRow({ label, checked }: { label: string; checked: boolean }) {
@@ -472,14 +468,14 @@ const TILES: ReactNode[] = [
     </div>
   </Tile>,
   <Tile key="collapsible">
-    <CollapsibleSection defaultOpen divider={false} chevron="start" size="sm">
+    <CollapsibleSection defaultOpen chevron="start" size="sm">
       <CollapsibleHeader meta="Nov 18, 2026">Submission 2</CollapsibleHeader>
       <CollapsibleBody>
         <div className="grid grid-cols-3 gap-2">
           {["Hook", "Demo", "Call to action"].map((clip) => (
             <div
               key={clip}
-              className="flex aspect-[9/16] items-end rounded-md bg-muted p-2 text-sm text-muted-foreground"
+              className="flex aspect-[9/16] items-end rounded-md bg-chip p-2 text-sm text-muted-foreground"
             >
               {clip}
             </div>
@@ -503,7 +499,7 @@ export const Cover: Story = {
           </p>
         </div>
       </div>
-      <div className="relative flex-1 bg-muted">
+      <div className="relative flex-1">
         <div className="absolute -top-2 left-16 h-[1280px] w-[2000px] origin-top-left scale-125 columns-6 gap-5 [column-fill:auto]">
           {TILES}
         </div>

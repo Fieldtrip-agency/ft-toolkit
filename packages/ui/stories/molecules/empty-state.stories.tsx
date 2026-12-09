@@ -41,10 +41,10 @@ function Labelled({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** The states the apps show, with their copy: nothing yet (a create action), no results (clear filters), a failed load (try again), nothing to do (no action), an empty slot to fill (dashed) and a title alone. Frameless on the page, never a white box; `dashed` only for an "add something" slot inside a section among other content. In a grid row each takes the height of its content; in a flex column (a page, a section, a card, a table) it fills the room left. */
+/** The states the apps show, with their copy: nothing yet (a create action), no results (clear filters), a failed load (try again), nothing to do (no action), an empty slot to fill (a tile) and a title alone. Frameless on the page, never a white box; `tile` only for an "add something" slot inside a section among other content. In a grid row each takes the height of its content; in a flex column (a page, a section, a card, a table) it fills the room left. */
 export const AllStates: Story = {
   render: () => (
-    <div className="grid w-6xl grid-cols-3 items-start gap-x-4 gap-y-6">
+    <div className="grid w-full max-w-6xl grid-cols-1 items-start sm:grid-cols-3 gap-x-4 gap-y-6">
       <Labelled label="nothing yet · Pool campaigns">
         <EmptyState
           icon={FolderKanban}
@@ -80,7 +80,7 @@ export const AllStates: Story = {
       </Labelled>
       <Labelled label="empty slot · Proof client languages">
         <EmptyState
-          frame="dashed"
+          frame="tile"
           icon={Languages}
           title="No languages yet"
           description="Add a language to start configuring source-of-truth."
@@ -120,10 +120,10 @@ export const LoadError: Story = {
   },
 };
 
-/** `frame="dashed"`: an "add something" slot inside a section among other content, waiting for the user to add the first item. The only frame an empty state takes. */
+/** `frame="tile"`: an "add something" slot inside a section among other content, waiting for the user to add the first item. The only frame an empty state takes. */
 export const Dashed: Story = {
   args: {
-    frame: "dashed",
+    frame: "tile",
     icon: Languages,
     title: "No languages yet",
     description: "Add a language to start configuring source-of-truth.",

@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Download, Trash2 } from "lucide-react";
+import { ArrowUpRight, Download, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "../../src/components/badge";
 import { Button } from "../../src/components/button";
+import { Card } from "../../src/components/card";
 import {
   CollapsibleBody,
   CollapsibleContent,
@@ -11,8 +12,11 @@ import {
   CollapsibleTrigger,
 } from "../../src/components/collapsible-section";
 import { IconButton } from "../../src/components/icon-button";
+import { Stat, StatLabel } from "../../src/components/stat";
+import { formatShortDate } from "../lib/creator-cells";
+import { CollaborationTiles } from "../lib/patterns";
+import { CREATOR_PROFILE } from "../lib/pool-fixtures";
 
-const DIVIDERS = [true, false] as const;
 const CHEVRONS = ["end", "start"] as const;
 const SIZES = ["md", "sm"] as const;
 
@@ -21,7 +25,6 @@ const meta = {
   component: CollapsibleSection,
   args: {
     defaultOpen: true,
-    divider: true,
     chevron: "end",
     size: "md",
     variant: "default",
@@ -45,34 +48,39 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every divider × chevron × size, open and closed. */
+/** Every chevron × size, open and closed, at the width of a detail column. */
 export const AllStates: Story = {
+  parameters: { layout: "padded" },
   render: () => (
-    <div className="grid w-5xl grid-cols-4 items-start gap-4">
+    <div className="grid w-full max-w-5xl grid-cols-2 items-start gap-x-6 gap-y-8">
       {SIZES.flatMap((size) =>
-        DIVIDERS.flatMap((divider) =>
-          CHEVRONS.flatMap((chevron) =>
-            [true, false].map((open) => (
-              <div key={`${size}-${divider}-${chevron}-${open}`} className="flex flex-col gap-2">
-                <code className="text-sm text-muted-foreground">
-                  {size} · {divider ? "divider" : "no divider"} · {chevron} ·{" "}
-                  {open ? "open" : "closed"}
-                </code>
-                <CollapsibleSection
-                  defaultOpen={open}
-                  divider={divider}
-                  chevron={chevron}
-                  size={size}
-                >
-                  <CollapsibleHeader meta="Nov 18">Submission 2</CollapsibleHeader>
-                  <CollapsibleBody className="text-sm text-muted-foreground">
-                    Three videos delivered for review.
-                  </CollapsibleBody>
-                </CollapsibleSection>
-              </div>
-            )),
-          ),
-        ),
+        CHEVRONS.map((chevron) => (
+          <div key={`${size}-${chevron}`} className="flex flex-col gap-2">
+            <code className="text-sm text-muted-foreground">
+              {size} · {chevron} · open, closed
+            </code>
+            {[true, false].map((open) => (
+              <CollapsibleSection
+                key={String(open)}
+                defaultOpen={open}
+                chevron={chevron}
+                size={size}
+              >
+                <CollapsibleHeader meta={formatShortDate(collaboration.closedAt)}>
+                  {collaboration.projectName}
+                </CollapsibleHeader>
+                <CollapsibleBody>
+                  <Card>
+                    <Stat>
+                      <StatLabel>Review notes</StatLabel>
+                      <p className="text-base text-pretty">{collaboration.reviewNotes}</p>
+                    </Stat>
+                  </Card>
+                </CollapsibleBody>
+              </CollapsibleSection>
+            ))}
+          </div>
+        )),
       )}
     </div>
   ),
@@ -86,43 +94,55 @@ const HISTORY = [
   { id: "finance", text: "Harper Cole approved it", date: "Apr 15" },
 ];
 
-/** Both variants are a white surface with a hairline frame; `card` takes the card radius, for a section on the page canvas beside cards. */
+const collaboration = CREATOR_PROFILE.closedCollaborations[0];
+
+/** Both variants are grey. `card` stands beside cards with their radius and holds white tiles 8px in, like a creator's collaboration; `default` holds text at the section's padding. */
 export const CardSurface: Story = {
   parameters: { layout: "padded" },
   render: () => (
-    <div className="grid w-3xl grid-cols-2 items-start gap-4">
-      {(["card", "default"] as const).map((variant) => (
-        <div key={variant} className="flex flex-col gap-2">
-          <code className="text-sm text-muted-foreground">{variant}</code>
-          <CollapsibleSection variant={variant} defaultOpen>
-            <CollapsibleHeader meta={HISTORY.length}>History</CollapsibleHeader>
-            <CollapsibleBody>
-              <ol className="flex flex-col gap-3 text-sm">
-                {HISTORY.map((event) => (
-                  <li key={event.id} className="flex justify-between gap-4">
-                    <span>{event.text}</span>
-                    <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-                      {event.date}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </CollapsibleBody>
-          </CollapsibleSection>
-        </div>
-      ))}
+    <div className="flex w-full max-w-3xl flex-col gap-4">
+      <code className="text-sm text-muted-foreground">card</code>
+      <CollapsibleSection variant="card" defaultOpen>
+        <CollapsibleHeader
+          meta={collaboration.closedAt}
+          actions={
+            <IconButton label="Open campaign" size="icon-md">
+              <ArrowUpRight />
+            </IconButton>
+          }
+        >
+          {collaboration.projectName}
+        </CollapsibleHeader>
+        <CollapsibleBody>
+          <CollaborationTiles collaboration={collaboration} />
+        </CollapsibleBody>
+      </CollapsibleSection>
+      <code className="text-sm text-muted-foreground">default</code>
+      <CollapsibleSection defaultOpen className="w-full max-w-md">
+        <CollapsibleHeader meta={HISTORY.length}>History</CollapsibleHeader>
+        <CollapsibleBody>
+          <ol className="flex flex-col gap-3 text-sm">
+            {HISTORY.map((event) => (
+              <li key={event.id} className="flex justify-between gap-4">
+                <span>{event.text}</span>
+                <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+                  {event.date}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </CollapsibleBody>
+      </CollapsibleSection>
     </div>
   ),
 };
-
-export const NoDivider: Story = { args: { divider: false } };
 
 export const ChevronStart: Story = { args: { chevron: "start" } };
 
 /** Controls that must not toggle the section go in actions, outside the button. */
 export const WithActions: Story = {
   render: () => (
-    <CollapsibleSection defaultOpen divider={false} chevron="start" size="sm" className="w-md">
+    <CollapsibleSection defaultOpen chevron="start" size="sm" className="w-md">
       <CollapsibleHeader
         meta="Nov 18, 2026"
         actions={
@@ -138,7 +158,7 @@ export const WithActions: Story = {
           {["Hook", "Demo", "Call to action"].map((clip) => (
             <div
               key={clip}
-              className="flex aspect-9/16 items-end rounded-md bg-muted p-2 text-sm text-muted-foreground"
+              className="flex aspect-9/16 items-end rounded-md bg-chip p-2 text-sm text-muted-foreground"
             >
               {clip}
             </div>

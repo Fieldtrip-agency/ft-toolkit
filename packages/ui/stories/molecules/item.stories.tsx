@@ -82,7 +82,7 @@ export const AllStates: Story = {
             <ChevronRight className="size-4 text-subtle-foreground" />
           </a>
         </Item>
-        <Item asChild className="bg-muted/60 focus-ring-inset!">
+        <Item asChild className="bg-hover focus-ring-inset!">
           <a href="#focus">
             <ItemMedia>
               <Bell />

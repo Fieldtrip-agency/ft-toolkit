@@ -11,6 +11,22 @@ const withAppProviders: Decorator = (Story) => (
   </TooltipProvider>
 );
 
+// Component stories sit where apps put them: on the white panel inside the grey canvas from md, and on the
+// full-bleed white page below it, as in the app's phone layout. A wider story scrolls inside the panel, as
+// in the app's content area: a panel that grew with its story would also grow with every table's own
+// scroller. Fullscreen stories (shells and pages) are left alone.
+const withPanel: Decorator = (Story, context) =>
+  context.parameters.layout === "fullscreen" ? (
+    <Story />
+  ) : (
+    <>
+      <div aria-hidden className="fixed inset-0 -z-10 bg-sidebar max-md:hidden" />
+      <div className="overflow-x-auto rounded-3xl bg-background p-(--page-padding) max-md:contents">
+        <Story />
+      </div>
+    </>
+  );
+
 const withInspectTools: Decorator = (Story, context) => (
   <>
     <Story />
@@ -63,7 +79,7 @@ const preview: Preview = {
       },
     },
   },
-  decorators: [withAppProviders, withInspectTools],
+  decorators: [withAppProviders, withPanel, withInspectTools],
 };
 
 export default preview;

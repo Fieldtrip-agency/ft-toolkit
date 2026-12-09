@@ -19,7 +19,7 @@ function StateFrame({
   return (
     <MediaFrame
       aspect={aspect}
-      className="w-28"
+      className={aspect === "video" ? "w-56" : "w-40"}
       alt="Maya Chen, creator photo"
       src={
         state === "image" ? photo(5) : state === "broken" ? "https://invalid.example/x.jpg" : null
@@ -68,9 +68,9 @@ export const Thumbnails: Story = {
 /** Children draw over the media: a play mark and the duration on a video poster. */
 export const VideoPoster: Story = {
   render: () => (
-    <MediaFrame aspect="9/16" radius="xl" className="w-40" alt="Unboxing, take two" src={photo(32)}>
+    <MediaFrame aspect="9/16" radius="xl" className="w-56" alt="Unboxing, take two" src={photo(32)}>
       <span className="absolute inset-0 flex items-center justify-center">
-        <span className="flex size-9 items-center justify-center rounded-full bg-background/80 text-foreground">
+        <span className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
           <Play aria-hidden className="size-4 fill-current" />
         </span>
       </span>

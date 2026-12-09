@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type ReactNode, useState } from "react";
-import { toneColorClassName } from "../src/internal/tone-styles";
+import { type ReactNode, useEffect, useState } from "react";
+import { FIELDTRIP_COLORS, toneColorClassName } from "../src/internal/tone-styles";
 import { cn } from "../src/lib/utils";
 
 type TokenPair = readonly [token: string, textToken?: string];
@@ -29,7 +29,6 @@ const COLOR_GROUPS: ReadonlyArray<{ title: string; tokens: readonly TokenPair[] 
     ],
   },
   { title: "Text", tokens: [["foreground"], ["muted-foreground"], ["subtle-foreground"]] },
-  { title: "Highlight", tokens: [["highlight", "highlight-foreground"]] },
   { title: "Neutral status and brand decoration", tokens: [["neutral"], ["brand"]] },
   { title: "Lines", tokens: [["border"], ["input"], ["ring"]] },
   {
@@ -42,22 +41,21 @@ const COLOR_GROUPS: ReadonlyArray<{ title: string; tokens: readonly TokenPair[] 
   },
 ];
 
+const GREY_LADDER = ["ink", "grey-1", "grey-2", "grey-3", "grey-4", "grey-5"] as const;
+
 const TONES = ["success", "warning", "info", "destructive", "neutral", "brand"] as const;
 
 const RADII = [
   ["rounded-sm", "6px. Checkbox, key"],
   ["rounded-md", "12px. Menu row, entity tile, tooltip"],
   ["rounded-lg", "18px. Menu, popover, a white tile in a group"],
-  ["rounded-xl", "20px. Card, photo card, sheet, textarea, frame, shell panel"],
-  ["rounded-2xl", "26px. Tinted tile, collapsible"],
-  ["rounded-3xl", "28px. Dialog, a group of tiles"],
+  ["rounded-xl", "20px. Photo card, sheet, textarea, frame"],
+  ["rounded-2xl", "26px. Card, tinted tile, collapsible"],
+  ["rounded-3xl", "28px. Shell panel, dialog, a group of tiles"],
   ["rounded-full", "Controls, fields, badges, avatars"],
 ] as const;
 
 const ELEVATIONS = [
-  ["shadow-hairline", "A control that keeps an edge: outline button, checkbox"],
-  ["shadow-raised", "The selected segment, the switch thumb"],
-  ["shadow-subtle", "A link card lifted on hover"],
   ["shadow-elevated", "Menus, listboxes, popovers, with no hairline ring"],
   ["shadow-floating", "Side sheet, selection bar, toast"],
   ["shadow-overlay", "Dialog"],
@@ -130,7 +128,7 @@ function Swatch({ token, textToken }: { token: string; textToken?: string }) {
   return (
     <div className="flex flex-col gap-1.5">
       <div
-        className="flex h-16 w-40 items-end rounded-lg border p-2 text-sm font-medium"
+        className="flex h-20 w-44 items-end rounded-lg border p-4 text-sm font-medium"
         style={{
           background: `var(--${token})`,
           color: textToken ? `var(--${textToken})` : undefined,
@@ -139,6 +137,57 @@ function Swatch({ token, textToken }: { token: string; textToken?: string }) {
         {textToken ? "Aa" : null}
       </div>
       <code className="text-sm text-muted-foreground">--{token}</code>
+    </div>
+  );
+}
+
+// Read from the page, so the hex shown is the one theme.css ships.
+function useTokenValue(token: string) {
+  const [value, setValue] = useState("");
+  useEffect(() => {
+    setValue(getComputedStyle(document.documentElement).getPropertyValue(token).trim());
+  }, [token]);
+  return value;
+}
+
+function TokenValue({ token }: { token: string }) {
+  return <code className="text-sm text-muted-foreground">{useTokenValue(token)}</code>;
+}
+
+function FamilySwatch({ family }: { family: string }) {
+  const base = `--color-fieldtrip-${family}`;
+  return (
+    <div className="flex w-44 flex-col gap-1.5">
+      <div className="flex h-20 overflow-hidden rounded-lg">
+        <div
+          className="flex flex-1 items-end p-4 text-sm font-medium"
+          style={{ background: `var(${base})`, color: `var(--color-fieldtrip-on-${family})` }}
+        >
+          Aa
+        </div>
+        <div
+          className="flex flex-1 items-end p-4 text-sm font-medium text-foreground"
+          style={{ background: `var(${base}-light)` }}
+        >
+          Aa
+        </div>
+      </div>
+      <span className="text-sm font-medium">{family}</span>
+      <span className="flex gap-2">
+        <TokenValue token={base} />
+        <TokenValue token={`${base}-light`} />
+      </span>
+    </div>
+  );
+}
+
+function LadderSwatch({ step }: { step: string }) {
+  const token = `--color-fieldtrip-${step}`;
+  return (
+    <div className="flex w-44 flex-col gap-1.5">
+      <div className="h-20 rounded-lg border" style={{ background: `var(${token})` }} />
+      <span className="text-sm font-medium">{step}</span>
+      <TokenValue token={token} />
     </div>
   );
 }
@@ -163,25 +212,34 @@ export const Colors: Story = {
           </div>
         </Section>
       ))}
-      <Section title="Tones: a toned surface takes its tint, ink and dot from --tone; a tinted tile (surface-tone) takes more colour. Brand is decoration, never a status">
+      <Section title="Tones: a toned surface reads its brand family; a pill takes the light tint, or the base where the light sinks into cream. Brand is decoration, never a status">
         <div className="flex flex-wrap gap-4">
           {TONES.map((tone) => (
-            <div key={tone} className={cn("flex w-40 flex-col gap-1.5", toneColorClassName[tone])}>
-              <div className="flex h-16 flex-col justify-end gap-1 rounded-lg bg-tone-tint p-2 text-sm font-medium text-tone-ink">
-                <span
-                  className={cn(
-                    "size-1.5 rounded-full",
-                    tone === "warning" ? "bg-tone-ink" : "bg-(--tone)",
-                  )}
-                />
+            <div key={tone} className={cn("flex w-44 flex-col gap-2", toneColorClassName[tone])}>
+              <div className="flex h-20 flex-col justify-end gap-1.5 rounded-lg bg-tone-pill p-4 text-sm font-medium text-foreground">
+                <span className="size-1.5 rounded-full bg-tone-dot" />
                 {tone}
               </div>
-              <div className="surface-tone flex min-h-16 flex-col justify-end rounded-2xl p-2">
-                <span className="text-sm font-medium text-tone-ink">Tile</span>
-                <span className="text-sm text-subtle-foreground">Subtle reads as muted</span>
+              <div className="surface-tone flex min-h-28 flex-col justify-end gap-0.5 rounded-2xl p-5">
+                <span className="text-sm font-medium">Tile</span>
+                <span className="text-sm text-subtle-foreground">Every text is ink</span>
               </div>
               <code className="text-sm text-muted-foreground">--{tone}</code>
             </div>
+          ))}
+        </div>
+      </Section>
+      <Section title="Fieldtrip brand palette: 21 families, each a base with its on-colour and a light tint with ink. Apps pick one through a color prop">
+        <div className="flex flex-wrap gap-4">
+          {FIELDTRIP_COLORS.map((family) => (
+            <FamilySwatch key={family} family={family} />
+          ))}
+        </div>
+      </Section>
+      <Section title="Grey ladder: every neutral fill and line is one of these steps">
+        <div className="flex flex-wrap gap-4">
+          {GREY_LADDER.map((step) => (
+            <LadderSwatch key={step} step={step} />
           ))}
         </div>
       </Section>
@@ -193,10 +251,15 @@ export const Typography: Story = {
   render: () => (
     <div className="flex flex-col divide-y">
       {TYPE_ROLES.map(([role, sample, use]) => (
-        <div key={role} className="grid grid-cols-[8rem_1fr_14rem] items-baseline gap-6 py-4">
+        <div
+          key={role}
+          className="grid grid-cols-[8rem_minmax(0,1fr)] items-baseline gap-x-6 gap-y-1 py-4 sm:grid-cols-[8rem_1fr_14rem]"
+        >
           <code className="text-sm text-muted-foreground">{role}</code>
           <span className={`${role} tabular-nums`}>{sample}</span>
-          <span className="text-sm text-subtle-foreground">{use}</span>
+          <span className="col-start-2 text-sm text-subtle-foreground sm:col-start-auto">
+            {use}
+          </span>
         </div>
       ))}
     </div>
@@ -207,10 +270,15 @@ export const Faces: Story = {
   render: () => (
     <div className="flex flex-col divide-y">
       {FACES.map(({ name, className, token, use }) => (
-        <div key={name} className="grid grid-cols-[8rem_1fr_20rem] items-baseline gap-6 py-6">
+        <div
+          key={name}
+          className="grid grid-cols-[8rem_minmax(0,1fr)] items-baseline gap-x-6 gap-y-1 py-6 lg:grid-cols-[8rem_1fr_20rem]"
+        >
           <code className="text-sm text-muted-foreground">{token}</code>
           <span className={className}>{name}</span>
-          <span className="text-sm text-subtle-foreground">{use}</span>
+          <span className="col-start-2 text-sm text-subtle-foreground lg:col-start-auto">
+            {use}
+          </span>
         </div>
       ))}
     </div>
@@ -242,7 +310,7 @@ export const Radius: Story = {
         </div>
       </Section>
       <Section title="A group of tiles: rounded-3xl, p-2.5 and gap-2.5, so its rounded-lg tiles stay concentric">
-        <div className="surface-muted grid w-md grid-cols-2 gap-2.5 rounded-3xl p-2.5">
+        <div className="surface-muted grid w-full max-w-md grid-cols-2 gap-2.5 rounded-3xl p-2.5">
           {["Followers", "Engagement", "Posts", "Reach"].map((label) => (
             <div key={label} className="surface-card rounded-lg p-(--item-padding-x) text-sm">
               {label}
@@ -274,7 +342,7 @@ export const Spacing: Story = {
       {GAPS.map(([gap, use]) => (
         <div key={gap} className="grid grid-cols-[8rem_6rem_1fr] items-center gap-6">
           <code className="text-sm text-muted-foreground">{gap}</code>
-          <div className="h-4 rounded-sm bg-highlight" style={{ width: `var(${gap})` }} />
+          <div className="h-4 rounded-sm bg-primary" style={{ width: `var(${gap})` }} />
           <span className="text-sm text-subtle-foreground">{use}</span>
         </div>
       ))}
@@ -299,7 +367,7 @@ export const Motion: Story = {
             <code className="text-sm text-muted-foreground">{duration}</code>
             <div className="h-8 rounded-full bg-muted p-1">
               <div
-                className="size-6 rounded-full bg-card shadow-raised transition-transform ease-out-expo"
+                className="size-6 rounded-full bg-primary transition-transform ease-out-expo"
                 style={{
                   transitionDuration: `var(${duration})`,
                   transform: moved ? "translateX(18rem)" : "none",

@@ -1,13 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import {
-  ArrowUpDown,
-  ChevronDown,
-  MoreHorizontalIcon,
-  Pencil,
-  Settings,
-  Trash2,
-  UserRound,
-} from "lucide-react";
+import { ArrowUpDown, ChevronDown, MoreHorizontalIcon, Pencil, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Button } from "../../src/components/button";
 import {
@@ -47,18 +39,21 @@ function ShowcaseMenu({
   className?: string;
   children: ReactNode;
 }) {
+  // The open menu is portalled, so the cell keeps its room: a wrapped row never lands under it.
   return (
-    <DropdownMenu defaultOpen modal={false}>
-      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="start"
-        className={className}
-        onFocusOutside={stayOpen}
-        onInteractOutside={stayOpen}
-      >
-        {children}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="h-96 w-64">
+      <DropdownMenu defaultOpen modal={false}>
+        <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="start"
+          className={className}
+          onFocusOutside={stayOpen}
+          onInteractOutside={stayOpen}
+        >
+          {children}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }
 
@@ -104,14 +99,8 @@ function BulkStatusItems() {
 function AccountMenuItems() {
   return (
     <NavUserMenu {...POOL_USER} onSignOut={() => undefined}>
-      <DropdownMenuItem>
-        <UserRound />
-        Account
-      </DropdownMenuItem>
-      <DropdownMenuItem>
-        <Settings />
-        Settings
-      </DropdownMenuItem>
+      <DropdownMenuItem>Account</DropdownMenuItem>
+      <DropdownMenuItem>Settings</DropdownMenuItem>
     </NavUserMenu>
   );
 }
@@ -126,7 +115,7 @@ export const AllStates: Story = {
     },
   },
   render: () => (
-    <div className="flex h-96 items-start gap-48">
+    <div className="flex flex-wrap items-start gap-6">
       <ShowcaseMenu
         className="w-52"
         trigger={
@@ -205,9 +194,9 @@ export const RowActions: Story = {
       {CLIENT_PROJECTS[0]?.name}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="dots" aria-label="Actions">
+          <IconButton variant="dots" label="Actions">
             <MoreHorizontalIcon />
-          </Button>
+          </IconButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem>Edit</DropdownMenuItem>
@@ -232,9 +221,9 @@ export const WithIcons: Story = {
       {MY_SESSIONS[0]?.title}
       <DropdownMenu defaultOpen modal={false}>
         <DropdownMenuTrigger asChild>
-          <Button variant="dots" aria-label="Open session menu">
+          <IconButton variant="dots" label="Open session menu">
             <MoreHorizontalIcon />
-          </Button>
+          </IconButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="right" align="start" className="w-36">
           <DropdownMenuItem>

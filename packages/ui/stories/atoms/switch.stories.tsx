@@ -11,7 +11,7 @@ import { Switch } from "../../src/components/switch";
 import {
   CONTROL_STATES,
   type ControlState,
-  SIMULATED_STATE_CLASS,
+  FOCUS_RING_CLASS,
   stateProps,
 } from "../lib/control-states";
 import { VariantGrid } from "../lib/variant-grid";
@@ -20,7 +20,7 @@ const COLUMNS = ["sm off", "sm on", "default off", "default on"] as const;
 
 const SIMULATED_SWITCH_STATE_CLASS: Partial<Record<ControlState, string>> = {
   hover: "data-[state=unchecked]:bg-ring/40 data-[state=checked]:bg-primary/90",
-  "focus-visible": SIMULATED_STATE_CLASS.focus,
+  "focus-visible": FOCUS_RING_CLASS,
 };
 
 const meta = {

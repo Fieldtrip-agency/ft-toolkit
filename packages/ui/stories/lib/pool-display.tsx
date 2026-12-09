@@ -1,7 +1,6 @@
 import { FolderKanbanIcon, MoreHorizontal } from "lucide-react";
 import type { ComponentProps } from "react";
 import { Badge } from "../../src/components/badge";
-import { Button } from "../../src/components/button";
 import { CardLink } from "../../src/components/card";
 import { DescriptionItem } from "../../src/components/description-list";
 import {
@@ -11,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../../src/components/dropdown-menu";
+import { IconButton } from "../../src/components/icon-button";
 import { MemberAvatarStack } from "../../src/components/member-avatar-stack";
 import {
   RecordCard,
@@ -19,6 +19,7 @@ import {
   RecordCardMark,
 } from "../../src/components/record-card";
 import { StatusDot } from "../../src/components/status-dot";
+import type { FieldtripColor } from "../../src/internal/tone-styles";
 import {
   type ClientProject,
   DISCOVERY_PRIORITY_LABELS,
@@ -31,15 +32,14 @@ import {
 type BadgeVariant = NonNullable<ComponentProps<typeof Badge>["variant"]>;
 type DotTone = NonNullable<ComponentProps<typeof StatusDot>["tone"]>;
 
-// Rating tiers are Pool's own categories, so they take Pool's colours through `color`, not status tones.
-// Hex here because Storybook does not load Pool's globals.css, where these are tokens.
-const RATING_COLOR: Record<OverallRating, string | undefined> = {
-  "top creator": "#7c3aed",
-  standout: "#059669",
-  good: "#0284c7",
-  sufficient: "#71717a",
-  problematic: "#ea580c",
-  blacklisted: "#e11d48",
+// Rating tiers are Pool's own categories, so they take brand families through `color`, not status tones.
+export const RATING_COLOR: Record<OverallRating, FieldtripColor | undefined> = {
+  "top creator": "magenta",
+  standout: "green",
+  good: "cyan",
+  sufficient: undefined,
+  problematic: "amber",
+  blacklisted: "maroon",
   untested: undefined,
 };
 
@@ -48,7 +48,7 @@ export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.
 export function RatingBadge({ rating }: { rating: OverallRating }) {
   return (
     <Badge
-      variant={RATING_COLOR[rating] ? "secondary" : "outline"}
+      variant={RATING_COLOR[rating] ? "secondary" : "neutral"}
       color={RATING_COLOR[rating]}
       dot
     >
@@ -71,7 +71,7 @@ export function DiscoveryStatusDot({ status }: { status: DiscoveryStatus }) {
 const PRIORITY_VARIANT: Record<DiscoveryPriority, BadgeVariant> = {
   urgent: "destructive",
   high: "warning",
-  medium: "outline",
+  medium: "neutral",
   low: "secondary",
 };
 
@@ -134,9 +134,9 @@ export function EditDeleteMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="dots" aria-label="Actions">
+        <IconButton variant="dots" label="Actions">
           <MoreHorizontal />
-        </Button>
+        </IconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem>{editLabel}</DropdownMenuItem>

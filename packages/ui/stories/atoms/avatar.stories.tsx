@@ -82,7 +82,7 @@ export const Fallback: Story = {
 
 export const Group: Story = {
   render: () => (
-    <div className="rounded-xl border bg-card p-(--card-padding)">
+    <div className="rounded-2xl surface-muted p-(--card-padding)">
       <AvatarGroup>
         {PEOPLE.slice(0, 3).map((person) => (
           <Avatar key={person.id} size="sm">

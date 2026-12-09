@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { Badge } from "../../src/components/badge";
-import { Card, CardAction, CardFooter, CardHeader, CardTitle } from "../../src/components/card";
+import { Card, CardFooter, CardTitle } from "../../src/components/card";
+import { Inline } from "../../src/components/layout";
 import { Page, PageHeader, PageToolbar } from "../../src/components/page";
 import { Pagination } from "../../src/components/pagination";
 import {
@@ -49,22 +50,23 @@ function CurrentLayout() {
   );
 }
 
-/** The table, its title, count, search, filters and pagination in one card. */
+/** The table, its title, count, search, filters and pagination in one card. The search and filters
+ * share the title's row while it has room and wrap under it when it runs out. */
 function TableCardLayout() {
   return (
     <Page>
       <PageHeader title="Collaborations" />
       <Card>
-        <CardHeader>
+        <Inline gap="md" justify="between">
           <CardTitle className="flex items-center gap-2">
             All collaborations
             <CountBadge />
           </CardTitle>
-          <CardAction>
-            <CollaborationsSearch className="w-80" />
-            <CollaborationsFilters />
-          </CardAction>
-        </CardHeader>
+          <Inline>
+            <CollaborationsSearch className="grow basis-56" />
+            <CollaborationsFilters className="flex-wrap" />
+          </Inline>
+        </Inline>
         <CollaborationsTable rows={COLLABORATIONS} />
         <CardFooter>
           <CollaborationsPagination className="w-full" />

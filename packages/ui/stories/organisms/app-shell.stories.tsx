@@ -8,7 +8,6 @@ import {
   AppShellTitle,
 } from "../../src/components/app-shell";
 import { Breadcrumb } from "../../src/components/breadcrumb";
-import { Button } from "../../src/components/button";
 import {
   DropdownMenuItem,
   DropdownMenuRadioGroup,
@@ -18,7 +17,6 @@ import {
   DropdownMenuSubTrigger,
 } from "../../src/components/dropdown-menu";
 import { IconButton } from "../../src/components/icon-button";
-import { Page, PageHeader } from "../../src/components/page";
 import {
   Select,
   SelectContent,
@@ -26,14 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../src/components/select";
-import {
-  COLLABORATION_TOTAL,
-  COLLABORATIONS,
-  CollaborationsTable,
-  CollaborationsToolbar,
-  POOL_NAV,
-  useActiveTitle,
-} from "../lib/app-fixtures";
+import { CollaborationsPage, POOL_NAV, useActiveTitle } from "../lib/app-fixtures";
 import {
   POOL_TITLE,
   PoolNavUser,
@@ -43,16 +34,7 @@ import {
 
 /** The page every shell story frames: Pool's Collaborations, the closed collaborations with search and filters. */
 function PoolPage() {
-  return (
-    <Page>
-      <PageHeader
-        title="Collaborations"
-        description={`${COLLABORATION_TOTAL} closed collaborations`}
-      />
-      <CollaborationsToolbar sticky />
-      <CollaborationsTable rows={COLLABORATIONS} />
-    </Page>
-  );
+  return <CollaborationsPage />;
 }
 
 type SidebarArgs = Omit<PoolSidebarShellProps, "children">;
@@ -166,17 +148,21 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** The default: the sidebar on the grey canvas beside the white panel, inset by `--shell-inset`, the active item in ink. */
 export const Sidebar: Story = { render: () => <SidebarApp /> };
 
-/** `collapsible="icon"` keeps a rail of icons with tooltips; `defaultOpen={false}` starts collapsed (restore it from the `sidebar_state` cookie). */
+/** Collapsed, the sidebar keeps an 84px rail of icons with tooltips and the app's monogram in place of its name; `defaultOpen={false}` starts collapsed (restore it from the `sidebar_state` cookie). */
 export const SidebarIconCollapsed: Story = {
-  render: () => <SidebarApp collapsible="icon" defaultOpen={false} />,
+  render: () => <SidebarApp defaultOpen={false} />,
 };
 
 /** Below md the sidebar becomes a sheet opened from the header; choosing a link closes it. */
 export const SidebarMobile: Story = { globals: MOBILE, render: () => <SidebarApp /> };
 
-export const SidebarInset: Story = { render: () => <SidebarApp variant="inset" /> };
+/** `variant="sidebar"`: a ruled column flush against a full-height white page; `collapsible="offcanvas"` slides it away. */
+export const SidebarPlain: Story = {
+  render: () => <SidebarApp variant="sidebar" collapsible="offcanvas" />,
+};
 
 export const SidebarFloating: Story = {
   render: () => <SidebarApp variant="floating" headerVariant="plain" />,
@@ -212,9 +198,9 @@ export const SidebarLongBreadcrumb: Story = {
             ]}
             page="Brief - Concept 3 - Wellness hooks and raw footage"
           />
-          <Button variant="dots" aria-label="Actions">
+          <IconButton variant="dots" label="Actions">
             <MoreHorizontal />
-          </Button>
+          </IconButton>
         </>
       )}
     />

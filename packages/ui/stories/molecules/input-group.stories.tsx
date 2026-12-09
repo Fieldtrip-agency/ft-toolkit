@@ -10,7 +10,7 @@ import {
   InputGroupTextarea,
 } from "../../src/components/input-group";
 import { Spinner } from "../../src/components/spinner";
-import { CONTROL_STATES, SIMULATED_STATE_CLASS, stateProps } from "../lib/control-states";
+import { CONTROL_STATES, stateProps } from "../lib/control-states";
 import { VariantGrid } from "../lib/variant-grid";
 
 const COLUMNS = ["icon", "prefix and suffix"] as const;
@@ -43,13 +43,7 @@ function StatefulGroup({
   state: (typeof CONTROL_STATES)[number];
   column: (typeof COLUMNS)[number];
 }) {
-  const { className, ...controlProps } = stateProps(state);
-  const groupClassName =
-    state === "hover"
-      ? SIMULATED_STATE_CLASS.hover
-      : state === "focus-visible"
-        ? SIMULATED_STATE_CLASS.focus
-        : className;
+  const { className: groupClassName, ...controlProps } = stateProps(state);
   return (
     <div className="flex w-64 flex-col gap-1.5">
       <InputGroup className={groupClassName}>

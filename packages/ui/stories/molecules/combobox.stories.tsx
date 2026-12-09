@@ -16,7 +16,7 @@ import {
 } from "../../src/components/combobox";
 import { FieldError } from "../../src/components/field";
 import { POOL_CLIENTS } from "../lib/app-fixtures";
-import { CONTROL_STATES, SIMULATED_STATE_CLASS } from "../lib/control-states";
+import { CONTROL_STATES, stateProps } from "../lib/control-states";
 import { CONTENT_FORMATS, PLATFORMS } from "../lib/form-fixtures";
 import { CLIENT_PROJECTS } from "../lib/pool-fixtures";
 import { VariantGrid } from "../lib/variant-grid";
@@ -57,13 +57,7 @@ function SingleCombobox({
           showClear
           disabled={state === "disabled"}
           aria-invalid={state === "invalid" || undefined}
-          className={
-            state === "hover"
-              ? SIMULATED_STATE_CLASS.hover
-              : state === "focus-visible"
-                ? SIMULATED_STATE_CLASS.focus
-                : undefined
-          }
+          className={stateProps(state).className}
         />
         <ComboboxContent>
           <FormatList />

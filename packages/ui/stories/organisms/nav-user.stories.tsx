@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Settings, UserRound } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { DropdownMenuItem } from "../../src/components/dropdown-menu";
 import { NavUser } from "../../src/components/nav-user";
@@ -9,14 +8,8 @@ import { POOL_USER } from "../lib/app-fixtures";
 function AccountItems() {
   return (
     <>
-      <DropdownMenuItem>
-        <UserRound />
-        Account
-      </DropdownMenuItem>
-      <DropdownMenuItem>
-        <Settings />
-        Settings
-      </DropdownMenuItem>
+      <DropdownMenuItem>Account</DropdownMenuItem>
+      <DropdownMenuItem>Settings</DropdownMenuItem>
     </>
   );
 }
@@ -31,7 +24,7 @@ function FullNavUser(props: Partial<ComponentProps<typeof NavUser>>) {
 
 function SidebarFooterFrame({ children }: { children: ReactNode }) {
   return (
-    <SidebarProvider className="h-auto min-h-0 w-60 overflow-hidden rounded-xl border">
+    <SidebarProvider className="h-auto min-h-0 w-60 overflow-hidden rounded-2xl">
       <Sidebar collapsible="none" className="w-full">
         <SidebarFooter>{children}</SidebarFooter>
       </Sidebar>

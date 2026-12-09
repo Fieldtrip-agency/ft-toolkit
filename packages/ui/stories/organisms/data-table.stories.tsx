@@ -20,6 +20,7 @@ import { DataTableSortableHeader } from "../../src/components/data-table-sortabl
 import { LoadMoreSentinel } from "../../src/components/load-more-sentinel";
 import { Pagination } from "../../src/components/pagination";
 import { SearchInput } from "../../src/components/search-input";
+import { cn } from "../../src/lib/utils";
 import {
   CreatorEngagement,
   CreatorTags,
@@ -126,9 +127,17 @@ const CREATOR_COLUMNS: ColumnDef<Creator>[] = [
   actionsColumn,
 ];
 
-function StateFrame({ label, children }: { label: string; children: ReactNode }) {
+function StateFrame({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className={cn("flex min-w-0 flex-col gap-2", className)}>
       <AnnotationCaption>{label}</AnnotationCaption>
       <DataTableShell className="h-80">{children}</DataTableShell>
     </div>
@@ -156,10 +165,10 @@ function SortedSelectedTable() {
 export const AllStates: Story = {
   render: () => (
     <div className="grid max-w-6xl gap-6 md:grid-cols-2">
-      <StateFrame label="loaded · sorted by followers, one row selected">
+      <StateFrame label="loaded · sorted by followers, one row selected" className="md:col-span-2">
         <SortedSelectedTable />
       </StateFrame>
-      <StateFrame label="loading">
+      <StateFrame label="loading" className="md:col-span-2">
         <DataTable columns={COMPACT_CREATOR_COLUMNS} data={[]} isLoading loadingRowCount={5} />
       </StateFrame>
       <StateFrame label="no results">

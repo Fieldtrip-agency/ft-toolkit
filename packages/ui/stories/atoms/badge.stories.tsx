@@ -112,12 +112,12 @@ export const Solid: Story = {
 };
 
 const TURNS = [
-  { label: "With People", color: "var(--color-sky-500)" },
-  { label: "With Finance", color: "var(--color-amber-400)" },
-  { label: "With you", color: "var(--color-fuchsia-300)" },
+  { label: "With People", color: "cyan" },
+  { label: "With Finance", color: "amber" },
+  { label: "With you", color: "magenta" },
 ] as const;
 
-/** `color` takes a CSS colour, usually an app token, for a category that is not a status: it gets the same pastel tint and dark text as a status tone, so it stays readable. */
+/** `color` takes a brand family for a category that is not a status: it gets the family's pill and ink text, like a status tone. */
 export const CustomColor: Story = {
   render: () => (
     <div className="flex flex-col gap-3">
@@ -128,7 +128,7 @@ export const CustomColor: Story = {
               {turn.label}
             </Badge>
           ))}
-          <Badge asChild size={size} color="var(--color-sky-500)">
+          <Badge asChild size={size} color="cyan">
             <a href="#people">Open People queue</a>
           </Badge>
         </div>

@@ -1,14 +1,27 @@
 import type { ColumnDef } from "@tanstack/react-table";
+import { MoreHorizontal, Pencil, Play } from "lucide-react";
 import { Badge } from "../../src/components/badge";
+import { Button } from "../../src/components/button";
+import { Card, CardGroup, CardTitle } from "../../src/components/card";
+import {
+  CollapsibleBody,
+  CollapsibleHeader,
+  CollapsibleSection,
+} from "../../src/components/collapsible-section";
 import { DataTable } from "../../src/components/data-table";
 import { DataTableShell } from "../../src/components/data-table-shell";
 import { DescriptionItem, DescriptionList } from "../../src/components/description-list";
 import { DetailLayout } from "../../src/components/detail-layout";
+import { IconButton } from "../../src/components/icon-button";
 import { Grid, Inline, Stack } from "../../src/components/layout";
-import { Page, PageSection } from "../../src/components/page";
+import { MediaFrame } from "../../src/components/media-frame";
+import { Page, PageHeader, PageSection } from "../../src/components/page";
 import { PersonAvatar, PersonIdentity } from "../../src/components/person-identity";
 import { Skeleton } from "../../src/components/skeleton";
-import { RatingBadge, TablePlaceholder } from "./pool-display";
+import { Stat, StatLabel, StatMeta, StatValue } from "../../src/components/stat";
+import { cn } from "../../src/lib/utils";
+import { formatShortDate } from "./creator-cells";
+import { capitalize, RATING_COLOR, RatingBadge, TablePlaceholder } from "./pool-display";
 import {
   type ClosedCollaboration,
   CREATOR_PROFILE,
@@ -23,7 +36,7 @@ function TagList({ tags }: { tags: string[] }) {
   return (
     <Inline gap="xs">
       {tags.map((tag) => (
-        <Badge key={tag} variant="outline">
+        <Badge key={tag} variant="secondary">
           {tag}
         </Badge>
       ))}
@@ -179,5 +192,188 @@ export function CreatorDetail({
         <CollaborationsSection collaborations={creator.closedCollaborations} loading={loading} />
       </Page>
     </DetailLayout>
+  );
+}
+
+const formatRange = ({ min, max }: { min: number; max: number }) =>
+  `${formatMoney(min)}–${formatMoney(max)}`;
+
+/** A portfolio video: its poster in a rounded frame and a play disc that fills with ink on hover. */
+export function PortfolioVideo({
+  video,
+  className,
+}: {
+  video: CreatorProfile["portfolio"][number];
+  className?: string;
+}) {
+  return (
+    <a
+      href={`#${video.id}`}
+      className={cn(
+        "group relative block rounded-lg outline-none focus-visible:focus-ring",
+        className,
+      )}
+    >
+      <MediaFrame aspect="9/16" src={photoUrl(video.seed)} alt={video.filename} />
+      <span
+        aria-hidden
+        className="absolute bottom-3 left-3 flex size-9 items-center justify-center rounded-full bg-card text-foreground transition-[color,background-color] duration-(--duration-fast) ease-out-expo group-hover:bg-primary group-hover:text-primary-foreground [&_svg]:size-4"
+      >
+        <Play />
+      </span>
+    </a>
+  );
+}
+
+/** One closed collaboration, as on a creator's profile: what was paid, how much was delivered and who
+ * logged it, then each grade as a tile in its rating's colour, then the review notes. */
+export function CollaborationTiles({ collaboration }: { collaboration: ClosedCollaboration }) {
+  const { totalPaid, piecesOfContent, closedBy, ratings, reviewNotes } = collaboration;
+  return (
+    <Stack gap="sm">
+      <Grid cols={3} gap="sm">
+        <Card>
+          <Stat>
+            <StatLabel>Total paid</StatLabel>
+            <StatValue size="sm">
+              {totalPaid ? formatMoney(totalPaid) : <TablePlaceholder />}
+            </StatValue>
+          </Stat>
+        </Card>
+        <Card>
+          <Stat>
+            <StatLabel>Pieces of content</StatLabel>
+            <StatValue size="sm">{piecesOfContent ?? <TablePlaceholder />}</StatValue>
+          </Stat>
+        </Card>
+        <Card>
+          <Stat>
+            <StatLabel>Logged by</StatLabel>
+            {closedBy ? (
+              <PersonIdentity size="md" name={closedBy.name} imageUrl={closedBy.imageUrl} />
+            ) : (
+              <TablePlaceholder />
+            )}
+          </Stat>
+        </Card>
+        {Object.entries(ratings ?? {}).map(([quality, rating]) => (
+          <Card key={quality} color={RATING_COLOR[rating]}>
+            <Stat>
+              <StatLabel>{capitalize(quality)}</StatLabel>
+              <span className="text-heading">{capitalize(rating)}</span>
+            </Stat>
+          </Card>
+        ))}
+      </Grid>
+      {reviewNotes ? (
+        <Card>
+          <Stat>
+            <StatLabel>Review notes</StatLabel>
+            <p className="text-base text-pretty">{reviewNotes}</p>
+          </Stat>
+        </Card>
+      ) : null}
+    </Stack>
+  );
+}
+
+const TAG_GROUPS = [
+  ["UGC categories", "ugcCategories"],
+  ["Content formats", "contentFormats"],
+  ["Brand interests", "brandInterests"],
+  ["Worked on", "workedOn"],
+] as const;
+
+/** Pool's creator profile: who it is and the page's actions, the rate beside Pool's own estimate, the facts and tags in cards on the left, the portfolio and each closed collaboration on the right. */
+export function CreatorProfilePage({ creator = CREATOR_PROFILE }: { creator?: CreatorProfile }) {
+  const { portfolio, closedCollaborations } = creator;
+  return (
+    <Page>
+      <PageHeader
+        media={
+          <PersonAvatar
+            name={creator.fullName}
+            imageUrl={photoUrl(creator.photoSeed, 160)}
+            size="xl"
+          />
+        }
+        title={creator.fullName}
+        description={creator.email}
+        meta={<RatingBadge rating={creator.overallRating} />}
+        actions={
+          <>
+            <Button variant="secondary">
+              <Pencil />
+              Edit profile
+            </Button>
+            <IconButton label="More actions">
+              <MoreHorizontal />
+            </IconButton>
+          </>
+        }
+      />
+      <div className="grid items-start gap-6 lg:grid-cols-[28rem_minmax(0,1fr)]">
+        <Stack gap="md">
+          <Card>
+            <CardTitle>About</CardTitle>
+            <DescriptionList>
+              <DescriptionItem label="Country">{creator.country}</DescriptionItem>
+              <DescriptionItem label="Languages">{creator.languages.join(", ")}</DescriptionItem>
+              <DescriptionItem label="Age">{creator.age} years old</DescriptionItem>
+              <DescriptionItem label="Gender">{creator.genderIdentity}</DescriptionItem>
+              <DescriptionItem label="Ethnicity">{creator.ethnicity.join(", ")}</DescriptionItem>
+            </DescriptionList>
+          </Card>
+          <Card>
+            <DescriptionList layout="stacked">
+              {TAG_GROUPS.map(([label, field]) => (
+                <DescriptionItem key={field} label={label} wide>
+                  <TagList tags={creator[field]} />
+                </DescriptionItem>
+              ))}
+            </DescriptionList>
+          </Card>
+          <CardGroup className="grid-cols-2">
+            <Card>
+              <Stat>
+                <StatLabel>Rate</StatLabel>
+                <StatValue size="sm">{formatRange(creator.rateRange)}</StatValue>
+                <StatMeta>Per piece, asked by the creator</StatMeta>
+              </Stat>
+            </Card>
+            <Card tone="brand">
+              <Stat>
+                <StatLabel>Internal</StatLabel>
+                <StatValue size="sm">{formatRange(creator.internalRange)}</StatValue>
+                <StatMeta>Per piece, from past collaborations</StatMeta>
+              </Stat>
+            </Card>
+          </CardGroup>
+        </Stack>
+        <Stack gap="xl">
+          <PageSection title="Portfolio" count={portfolio.length}>
+            <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+              {portfolio.map((video) => (
+                <PortfolioVideo key={video.id} video={video} />
+              ))}
+            </div>
+          </PageSection>
+          <PageSection title="Collaborations" count={closedCollaborations.length}>
+            <Stack gap="sm">
+              {closedCollaborations.map((collaboration, index) => (
+                <CollapsibleSection key={collaboration.id} variant="card" defaultOpen={index === 0}>
+                  <CollapsibleHeader meta={formatShortDate(collaboration.closedAt)}>
+                    {collaboration.projectName}
+                  </CollapsibleHeader>
+                  <CollapsibleBody>
+                    <CollaborationTiles collaboration={collaboration} />
+                  </CollapsibleBody>
+                </CollapsibleSection>
+              ))}
+            </Stack>
+          </PageSection>
+        </Stack>
+      </div>
+    </Page>
   );
 }

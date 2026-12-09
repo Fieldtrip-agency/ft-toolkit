@@ -24,7 +24,7 @@ import {
   TableRowActions,
 } from "../../src/components/table";
 import { Tabs, TabsContent, TabsList } from "../../src/components/tabs";
-import { SIMULATED_STATE_CLASS } from "../lib/control-states";
+import { FOCUS_RING_CLASS } from "../lib/control-states";
 import {
   CampaignCard,
   DiscoveryStatusDot,
@@ -97,14 +97,14 @@ type Story = StoryObj<typeof meta>;
 
 const SIMULATED_CARD_STATE = {
   default: undefined,
-  hover: "border-input",
-  "focus-visible": SIMULATED_STATE_CLASS.focus,
+  hover: "control-edge",
+  "focus-visible": FOCUS_RING_CLASS,
 } as const;
 
 /** At rest, hovered and focused (the whole card is the link, the menu its own target), then without a description, with a meter, and loading. */
 export const AllStates: Story = {
   render: () => (
-    <Stack gap="xl" className="w-5xl">
+    <Stack gap="xl" className="w-full max-w-5xl">
       <Stack gap="sm">
         <AnnotationCaption>rest · hover · focus-visible</AnnotationCaption>
         <Grid cols={3} gap="md">
@@ -121,7 +121,7 @@ export const AllStates: Story = {
       </Stack>
       <Stack gap="sm">
         <AnnotationCaption>without description · with a meter · loading</AnnotationCaption>
-        <Grid cols={3} gap="md">
+        <Grid cols={3} gap="md" className="items-start">
           <CampaignCard project={perfumeSeeding} clientId={CLIENT.id} />
           {sourcing[0] ? <DiscoveryRequestCard request={sourcing[0]} /> : null}
           <RecordCardSkeleton />
@@ -139,7 +139,7 @@ export const Default: Story = {
 /** A campaign with no description keeps its name at the top, in line with its neighbours. */
 export const WithoutDescription: Story = {
   render: () => (
-    <Grid cols={2} gap="md" className="w-3xl">
+    <Grid cols={2} gap="md" className="w-full max-w-3xl">
       <CampaignCard project={futuredew} clientId={CLIENT.id} />
       <CampaignCard project={perfumeSeeding} clientId={CLIENT.id} />
     </Grid>
@@ -149,7 +149,7 @@ export const WithoutDescription: Story = {
 /** A discovery request: the client's initial (one letter for a brand; people get two), priority and status, then how many profiles are sourced. */
 export const WithMeter: Story = {
   render: () => (
-    <Grid cols={2} gap="md" className="w-3xl">
+    <Grid cols={2} gap="md" className="w-full max-w-3xl">
       {sourcing.map((request) => (
         <DiscoveryRequestCard key={request.id} request={request} />
       ))}
@@ -159,7 +159,13 @@ export const WithMeter: Story = {
 
 export const Loading: Story = {
   render: () => (
-    <Grid cols={3} gap="md" className="w-5xl" aria-busy="true" aria-label="Loading campaigns">
+    <Grid
+      cols={3}
+      gap="md"
+      className="w-full max-w-5xl"
+      aria-busy="true"
+      aria-label="Loading campaigns"
+    >
       {["first", "second", "third"].map((key) => (
         <RecordCardSkeleton key={key} />
       ))}
@@ -170,7 +176,7 @@ export const Loading: Story = {
 /** A client's campaigns as on Pool's client page: the count above, two across, three from xl; facts line up whatever the header holds. */
 export const InAGrid: Story = {
   render: () => (
-    <Stack gap="md" className="w-5xl">
+    <Stack gap="md" className="w-full max-w-5xl">
       <span className="text-sm text-muted-foreground tabular-nums">
         {campaignCount(CLIENT_PROJECTS.length)}
       </span>
@@ -235,7 +241,7 @@ function CampaignsTable() {
 /** A client's campaigns as a table, to compare them column by column, or as cards, to scan and open them, behind a segmented toggle. */
 export const ViewSwitch: Story = {
   render: () => (
-    <Tabs defaultValue="cards" className="w-5xl">
+    <Tabs defaultValue="cards" className="w-full max-w-5xl">
       <Stack gap="md">
         <Inline justify="between">
           <span className="text-sm text-muted-foreground tabular-nums">

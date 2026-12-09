@@ -13,8 +13,8 @@ export function VariantGrid<Row extends string, Column extends string>({
 }) {
   return (
     <div
-      className="grid items-center gap-x-8 gap-y-5"
-      style={{ gridTemplateColumns: `6rem repeat(${columns.length}, auto)` }}
+      className="grid items-center gap-x-4 gap-y-5 lg:gap-x-6"
+      style={{ gridTemplateColumns: `max-content repeat(${columns.length}, auto)` }}
     >
       <span />
       {columns.map((column) => (

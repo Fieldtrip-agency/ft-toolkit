@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArrowRight, ChevronDown, Download, MoreHorizontal, Plus, Send } from "lucide-react";
 import { useState } from "react";
-import { Button } from "../../src/components/button";
-import { SIMULATED_STATE_CLASS } from "../lib/control-states";
+import { Button, buttonVariants } from "../../src/components/button";
+import { IconButton } from "../../src/components/icon-button";
+import { cn } from "../../src/lib/utils";
+import { forcedStateClass } from "../lib/control-states";
 import { VariantGrid } from "../lib/variant-grid";
 
 const VARIANTS = ["default", "destructive", "secondary", "outline", "ghost", "link"] as const;
@@ -20,19 +22,13 @@ const STATES = [
 type Variant = (typeof VARIANTS)[number];
 type State = (typeof STATES)[number];
 
-const HOVER_CLASS: Record<Variant, string> = {
-  default: "bg-primary/90",
-  destructive: "bg-(--destructive-hover)",
-  secondary: "bg-accent",
-  outline: "bg-muted",
-  ghost: "bg-muted",
-  link: "underline",
-};
-
-function forcedStateClass(variant: Variant, state: State) {
-  if (state === "hover") return HOVER_CLASS[variant];
-  if (state === "focus-visible") return SIMULATED_STATE_CLASS.focus;
-  if (state === "pressed") return `${HOVER_CLASS[variant]} ${variant === "link" ? "" : "scale-95"}`;
+function stateClass(variant: Variant, state: State) {
+  const variantClassName = cn(buttonVariants({ variant }));
+  if (state === "hover" || state === "focus-visible")
+    return forcedStateClass(variantClassName, state);
+  if (state === "pressed") {
+    return cn(forcedStateClass(variantClassName, "hover"), variant !== "link" && "scale-95");
+  }
   return undefined;
 }
 
@@ -57,7 +53,7 @@ export const AllStates: Story = {
           disabled={state === "disabled"}
           loading={state === "loading"}
           data-state={state === "open" ? "open" : undefined}
-          className={forcedStateClass(variant, state)}
+          className={stateClass(variant, state)}
         >
           {variant === "destructive" ? null : <Plus />}
           {variant === "destructive" ? "Delete campaign" : "New request"}
@@ -92,9 +88,9 @@ export const Icons: Story = {
         if (layout === "icon only") {
           const iconSize = size === "default" ? "icon" : (`icon-${size}` as const);
           return (
-            <Button variant="outline" size={iconSize} aria-label="Download report">
+            <IconButton label="Download report" variant="outline" size={iconSize}>
               <Download />
-            </Button>
+            </IconButton>
           );
         }
         return (
@@ -137,9 +133,9 @@ export const Loading: Story = {
             </Button>
           );
         return (
-          <Button size="icon" variant="outline" loading={loading} aria-label="Download report">
+          <IconButton label="Download report" variant="outline" loading={loading}>
             <Download />
-          </Button>
+          </IconButton>
         );
       }}
     />
@@ -186,9 +182,9 @@ export const Dots: Story = {
       className="flex w-80 items-center justify-between rounded-md px-3 py-2 hover:bg-muted/60"
     >
       <span className="text-table">Spring launch brief</span>
-      <Button variant="dots" aria-label="More actions">
+      <IconButton variant="dots" label="More actions">
         <MoreHorizontal />
-      </Button>
+      </IconButton>
     </div>
   ),
 };

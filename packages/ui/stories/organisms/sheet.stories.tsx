@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArrowRight, CircleCheck } from "lucide-react";
 import type { ComponentProps } from "react";
-import { Badge } from "../../src/components/badge";
 import { Button } from "../../src/components/button";
+import { Card } from "../../src/components/card";
 import { DescriptionItem, DescriptionList } from "../../src/components/description-list";
 import { Item, ItemContent, ItemGroup, ItemTitle } from "../../src/components/item";
 import { Inline, Stack } from "../../src/components/layout";
@@ -18,6 +18,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "../../src/components/sheet";
+import { Stat, StatLabel, StatValue } from "../../src/components/stat";
 import { HolderStatus } from "../lib/impact-and-recognition-display";
 import { CreatorInfo } from "../lib/patterns";
 import { RatingBadge } from "../lib/pool-display";
@@ -47,12 +48,14 @@ function CollaborationDetailsSheet({
           </SheetDescription>
         </SheetHeader>
         <SheetBody>
-          <SheetSection
-            title="Status"
-            aside={<Badge variant="warning">Content for review</Badge>}
-          />
+          <Card color="yellow">
+            <Stat>
+              <StatLabel>Status</StatLabel>
+              <StatValue size="sm">Content for review</StatValue>
+            </Stat>
+          </Card>
           <SheetSection title="Schedule">
-            <DescriptionList align="end" frame divided>
+            <DescriptionList align="end" frame>
               <DescriptionItem label="Guide">Hero product</DescriptionItem>
               <DescriptionItem label="Start">Nov 2, 2026</DescriptionItem>
               <DescriptionItem label="Content due">
@@ -64,7 +67,7 @@ function CollaborationDetailsSheet({
             </DescriptionList>
           </SheetSection>
           <SheetSection title="Delivery">
-            <DescriptionList align="end" frame divided>
+            <DescriptionList align="end" frame>
               <DescriptionItem label="Guide opened">2w ago</DescriptionItem>
               <DescriptionItem label="Submissions">2</DescriptionItem>
               <DescriptionItem label="Last delivery">Nov 14, 2026</DescriptionItem>
@@ -99,16 +102,14 @@ function ClosedCollaborationSheet() {
           </SheetDescription>
         </SheetHeader>
         <SheetBody>
-          <SheetSection
-            title="Status"
-            aside={
-              <Badge variant="secondary" dot>
-                Closed
-              </Badge>
-            }
-          />
+          <Card solid>
+            <Stat>
+              <StatLabel>Status</StatLabel>
+              <StatValue size="sm">Closed</StatValue>
+            </Stat>
+          </Card>
           <SheetSection title="Summary">
-            <DescriptionList align="end" frame divided>
+            <DescriptionList align="end" frame>
               <DescriptionItem label="Total paid">
                 {totalPaid ? (
                   <>
@@ -251,19 +252,19 @@ export const AllStates: Story = {
     docs: {
       description: {
         story:
-          "Pool's Collaboration details as titled SheetSections: the status as its section's heading row, then Schedule and Delivery, each one framed `divided` DescriptionList with its values at the right. A scrolling SheetBody and a footer that sticks to the bottom; `showCloseButton` adds the close button and reserves room for it in the header.",
+          "Pool's Collaboration details: the status as one tinted tile, then Schedule and Delivery as titled SheetSections, each one framed DescriptionList with its values at the right. A scrolling SheetBody and a footer that sticks to the bottom; `showCloseButton` adds the close button and reserves room for it in the header.",
       },
     },
   },
   render: () => <CollaborationDetailsSheet defaultOpen />,
 };
 
-/** The sheet once the collaboration is closed: the status, Pool's closed summary as one framed `divided` list with values at the right, then the review notes as their own section, and Edit collaboration. */
+/** The sheet once the collaboration is closed: the status as an ink tile, Pool's closed summary as one framed list with values at the right, then the review notes as their own section, and Edit collaboration. */
 export const ClosedCollaboration: Story = { render: () => <ClosedCollaborationSheet /> };
 
 export const Sides: Story = {
   render: () => (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       {(["right", "left", "bottom", "top"] as const).map((side) => (
         <CollaborationDetailsSheet key={side} side={side} />
       ))}

@@ -61,7 +61,7 @@ export const AllStates: Story = {
           />
         )}
       />
-      <div className="grid grid-cols-3 gap-4">
+      <div className="flex flex-wrap gap-4">
         {(["list", "loading", "empty"] as const).map((panel) => (
           <div key={panel} className="flex flex-col gap-2">
             <AnnotationCaption>{panel}</AnnotationCaption>
@@ -147,7 +147,7 @@ export const Empty: Story = {
 /** Pool's closed-collaborations filters. The trigger sizes to its label (6rem to 11rem), so a filter bar keeps several on one line at phone width. */
 export const FilterBar: Story = {
   render: () => (
-    <div className="flex w-80 flex-wrap gap-2 rounded-xl border border-dashed border-border p-2">
+    <div className="flex w-80 flex-wrap gap-2 rounded-2xl surface-muted p-2">
       <MultiSelectPopover
         placeholder="Client"
         options={CLIENTS}

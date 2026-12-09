@@ -20,7 +20,6 @@ import {
   PageToolbar,
 } from "../../src/components/page";
 import { SearchInput } from "../../src/components/search-input";
-import { Separator } from "../../src/components/separator";
 import { Stat, StatLabel, StatMeta, StatValue } from "../../src/components/stat";
 import { Textarea } from "../../src/components/textarea";
 import {
@@ -90,20 +89,16 @@ const ACTIONS = (
 /** Every PageHeader slot, one added per row (title, description, actions, back, meta, pager, media), then PageSection and PageToolbar. */
 export const AllStates: Story = {
   render: () => (
-    <Page>
+    <Page className="gap-14">
       <PageHeader title={creator.fullName} />
-      <Separator />
       <PageHeader title={creator.fullName} description={DESCRIPTION} />
-      <Separator />
       <PageHeader title={creator.fullName} description={DESCRIPTION} actions={ACTIONS} />
-      <Separator />
       <PageHeader
         back={BACK}
         title={creator.fullName}
         description={DESCRIPTION}
         actions={ACTIONS}
       />
-      <Separator />
       <PageHeader
         back={BACK}
         title={creator.fullName}
@@ -111,7 +106,6 @@ export const AllStates: Story = {
         meta={META}
         actions={ACTIONS}
       />
-      <Separator />
       <PageHeader
         back={BACK}
         pager={<Pager />}
@@ -119,7 +113,6 @@ export const AllStates: Story = {
         description={DESCRIPTION}
         actions={ACTIONS}
       />
-      <Separator />
       <PageHeader
         back={BACK}
         pager={<Pager start={1} />}
@@ -128,7 +121,6 @@ export const AllStates: Story = {
         description={DESCRIPTION}
         actions={ACTIONS}
       />
-      <Separator />
       <PageSection title="Collaborations" />
       <PageSection title="Collaborations" description="Closed on a campaign." />
       <PageSection
@@ -259,6 +251,7 @@ export const ListPageNoResults: Story = { render: () => <CreatorsListPage state=
 /** A failed load: the message replaces the table with a way to retry. */
 export const ListPageError: Story = { render: () => <CreatorsListPage state="error" /> };
 
+/** `size="narrow"`: the page title steps down to title-sm, so its sections step down to heading (24px). */
 export const FormPage: Story = {
   render: () => (
     <Page size="narrow">
@@ -279,7 +272,6 @@ export const FormPage: Story = {
               <FieldDescription>One or two sentences.</FieldDescription>
             </Field>
           </FieldGroup>
-          <Separator />
           <Inline justify="end">
             <Button size="sm">Save</Button>
           </Inline>
@@ -364,6 +356,22 @@ export const CenteredWithoutFooter: Story = {
   ),
 };
 
+/** `frame`: a full-screen flow outside the shell (a wizard, sign-in, an error or maintenance page) sits on the same white panel inside the grey canvas. */
+export const FramedPage: Story = {
+  render: () => (
+    <Page asChild size="centered" frame>
+      <main>
+        <EmptyState
+          size="page"
+          title="Page not found"
+          description="The link may be out of date or mistyped."
+          action={{ label: "Go to Impact & Recognition", href: "#home", variant: "default" }}
+        />
+      </main>
+    </Page>
+  ),
+};
+
 const FILL_COLUMNS = [
   { title: "To-do", items: ["Glossier", "Oura", "Nutramax", "Liquid Death", "Athletic Brewing"] },
   { title: "In progress", items: ["Nutramax", "Athletic Brewing"] },
@@ -381,13 +389,13 @@ export const FillPage: Story = {
             <section
               key={column.title}
               aria-label={column.title}
-              className="flex min-h-0 min-w-64 flex-1 flex-col gap-1 rounded-2xl bg-muted/60 p-1"
+              className="surface-muted flex min-h-0 min-w-64 flex-1 flex-col gap-1 rounded-2xl p-1"
             >
               <h2 className="px-3 pt-3 pb-1.5 text-sm font-medium">{column.title}</h2>
               <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-1">
                 {column.items.map((client) => (
                   <li key={client}>
-                    <Card className="rounded-lg">
+                    <Card className="surface-card rounded-lg">
                       <CardHeader>
                         <CardTitle>{client}</CardTitle>
                         <CardDescription>Due Dec 4, 2026</CardDescription>

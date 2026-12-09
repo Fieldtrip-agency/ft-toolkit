@@ -22,7 +22,6 @@ function Links({
       renderLink={renderLink}
       orientation={orientation}
       variant={variant}
-      className={variant === "underline" ? "border-b" : undefined}
     />
   );
 }
@@ -58,7 +57,7 @@ export const AllStates: Story = {
 /** Links that do not fit collapse into a More menu at the end; the active link always stays in the row. Drag the corner of the frame to resize it. */
 export const Overflow: Story = {
   render: () => (
-    <div className="flex w-sm max-w-full min-w-40 resize-x flex-col gap-6 overflow-hidden rounded-xl border bg-card p-4">
+    <div className="flex w-sm max-w-full min-w-40 resize-x flex-col gap-6 overflow-hidden rounded-2xl surface-muted p-4">
       <Links />
       <Links variant="underline" />
     </div>

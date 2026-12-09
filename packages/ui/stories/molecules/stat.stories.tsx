@@ -70,7 +70,7 @@ export const PoolCollaborationSummary: Story = {
   render: () => {
     const { totalPaid, piecesOfContent, closedBy, closedAt } = collaboration;
     return (
-      <Card className="w-3xl">
+      <Card className="w-full max-w-3xl">
         <Grid cols={3}>
           <Stat>
             <StatLabel>Total paid</StatLabel>
@@ -125,11 +125,7 @@ const CYCLE_STEPS: { name: string; when: string; what: string; state: StepState 
   { name: "Effective changes", when: "Jul 1", what: "New pay starts in Deel", state: "upcoming" },
 ];
 
-const STEP_CARD: Record<StepState, string | undefined> = {
-  done: undefined,
-  current: "border-success/60 bg-success/6",
-  upcoming: "border-dashed bg-muted/60",
-};
+const STEP_TONE: Partial<Record<StepState, "success">> = { current: "success" };
 
 const STEP_TAG: Partial<Record<StepState, ReactNode>> = {
   done: <Badge variant="secondary">Done</Badge>,
@@ -140,10 +136,10 @@ const STEP_TAG: Partial<Record<StepState, ReactNode>> = {
   ),
 };
 
-/** I&R's home cycle card: the countdown is a figure at the header's end, each step a small figure for its dates. */
+/** I&R's home cycle card: the countdown is a figure at the header's end, each step a small figure for its dates on a white tile, the current one tinted. */
 export const IrCycleCard: Story = {
   render: () => (
-    <Card className="w-6xl">
+    <Card className="w-full max-w-6xl">
       <Inline justify="between" align="start">
         <Stack gap="sm">
           <CardTitle>{ROUND.name}</CardTitle>
@@ -161,7 +157,7 @@ export const IrCycleCard: Story = {
               asChild
               key={step.name}
               aria-current={step.state === "current" ? "step" : undefined}
-              className={STEP_CARD[step.state]}
+              tone={STEP_TONE[step.state]}
             >
               <li>
                 <Stat>
@@ -189,7 +185,8 @@ const HOLDER_LABEL: Record<Holder, string> = {
 };
 
 const HOLDERS = Object.keys(HOLDER_LABEL) as Holder[];
-const COMPLETED_COLOR = "var(--color-subtle-foreground)";
+const holderStroke = (holder: keyof typeof HOLDER_COLOR) =>
+  HOLDER_COLOR[holder] ? `var(--color-fieldtrip-${HOLDER_COLOR[holder]})` : "var(--color-neutral)";
 
 const TURN_COUNTS = HOLDERS.map((holder) => ({
   holder,
@@ -221,7 +218,7 @@ function TurnDonut({ total }: { total: number }) {
           strokeWidth="14"
           strokeDasharray={`${length} ${CIRCUMFERENCE - length}`}
           strokeDashoffset={-offset}
-          stroke={HOLDER_COLOR[holder] ?? COMPLETED_COLOR}
+          stroke={holderStroke(holder)}
         />
       ))}
     </svg>
@@ -250,10 +247,7 @@ export const IrTurnSummary: Story = {
               {TURN_COUNTS.map(({ holder, count }) => (
                 <Inline asChild key={holder} justify="between">
                   <li>
-                    <StatusDot
-                      label={HOLDER_LABEL[holder]}
-                      color={HOLDER_COLOR[holder] ?? COMPLETED_COLOR}
-                    />
+                    <StatusDot label={HOLDER_LABEL[holder]} color={HOLDER_COLOR[holder]} />
                     <span className="text-sm font-medium tabular-nums">{count}</span>
                   </li>
                 </Inline>
@@ -321,7 +315,7 @@ function BudgetRow({ loading = false }: { loading?: boolean }) {
 /** A plain row of I&R's budget figures: each Card holds one Stat and is only as tall as it. */
 export const IrBudgetRow: Story = {
   render: () => (
-    <div className="w-5xl">
+    <div className="w-full max-w-5xl">
       <BudgetRow />
     </div>
   ),
@@ -332,7 +326,7 @@ const discovery = DISCOVERY_REQUESTS.find((request) => request.clientName === "N
 /** Visuals are free composition: a Meter under the budget figure, the assignees under Pool's Nutramax discovery. Each Card stacks its own parts. */
 export const WithVisuals: Story = {
   render: () => (
-    <Grid cols={2} className="w-3xl">
+    <Grid cols={2} className="w-full max-w-3xl">
       <Card>
         <Stat>
           <StatLabel>Approved this year</StatLabel>
@@ -362,7 +356,7 @@ export const WithVisuals: Story = {
 /** `tone` colours the figure when it is the signal; the meta says why in words. I&R's request figures. */
 export const Tones: Story = {
   render: () => (
-    <Grid cols={3} className="w-4xl">
+    <Grid cols={3} className="w-full max-w-4xl">
       {[
         { tone: "success", value: "+6%", reason: "Within 5–7% for Delivering Impact (3)" },
         { tone: "warning", value: "+11%", reason: "Above 7–10% for Raising the Bar (4)" },
@@ -383,18 +377,18 @@ export const Tones: Story = {
 /** The page composes Skeleton: inside a StatValue or StatMeta it sits on the line at the text's height, labels stay. Loaded above, loading below: nothing moves when the figures land. */
 export const Loading: Story = {
   render: () => (
-    <Stack gap="xl" className="w-5xl">
+    <Stack gap="xl" className="w-full max-w-5xl">
       <BudgetRow />
       <BudgetRow loading />
     </Stack>
   ),
 };
 
-/** `size="lg"` is the one hero figure on a page; the page gives its Card the room. */
+/** `size="lg"` is the one hero figure on a page; the page gives its Card the room and a solid family, the one emphasis card a page may use. */
 export const HeroFigure: Story = {
   render: () => (
-    <Grid cols={4} className="w-6xl">
-      <Card className="md:col-span-2">
+    <Grid cols={4} className="w-full max-w-6xl">
+      <Card color="blue" solid className="md:col-span-2">
         <Stat>
           <StatLabel>Left now</StatLabel>
           <StatValue size="lg">{formatMoney(AISHA_BUDGET.leftNow)}</StatValue>

@@ -2,14 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { DatePicker } from "../../src/components/date-picker";
 import { Field, FieldDescription, FieldError, FieldLabel } from "../../src/components/field";
-import { cn } from "../../src/lib/utils";
-import { CONTROL_STATES, type ControlState, stateProps } from "../lib/control-states";
+import { CONTROL_STATES, stateProps } from "../lib/control-states";
 import { VariantGrid } from "../lib/variant-grid";
-
-const SIMULATED_TRIGGER_STATE_CLASS: Partial<Record<ControlState, string>> = {
-  hover: "[&_button]:border-ring/40",
-  "focus-visible": "[&_button]:focus-ring!",
-};
 
 function DatePickerDemo({
   initialValue,
@@ -19,15 +13,16 @@ function DatePickerDemo({
   state?: (typeof CONTROL_STATES)[number];
 }) {
   const [value, setValue] = useState(initialValue);
-  const { disabled, "aria-invalid": ariaInvalid } = stateProps(state);
+  const { className, disabled, "aria-invalid": ariaInvalid } = stateProps(state);
   return (
-    <div className={cn("flex w-56 flex-col gap-1.5", SIMULATED_TRIGGER_STATE_CLASS[state])}>
+    <div className="flex w-56 flex-col gap-1.5">
       <DatePicker
         value={value}
         onChange={setValue}
         aria-label={`${state} new pay effective`}
         disabled={disabled}
         aria-invalid={ariaInvalid}
+        className={className}
       />
       {state === "invalid" && <FieldError>Must come after released to share</FieldError>}
     </div>

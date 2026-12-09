@@ -6,6 +6,9 @@
 @import "../theme.css";
 
 @source "../stories";
+/* The forced story states (stories/lib/control-states.ts) are derived from the components' classes, so
+   Tailwind never reads them written out; control-states.test.ts keeps this line complete. */
+@source inline("bg-hover! bg-muted! bg-primary! bg-primary/90! bg-(--destructive-hover)! bg-tone-pill-hover! control-edge! text-foreground! text-primary-foreground! [&_svg]:text-primary-foreground! underline! opacity-100! focus-ring! focus-field! border-subtle-foreground!");
 
 /* Apps get these from next/font; Storybook has no Next, so point them at the fontsource faces. */
 :root {
@@ -15,4 +18,12 @@
 
 body {
   @apply font-sans antialiased;
+}
+
+/* Storybook's centered root is a flex item that keeps its content's min-content width, so a wide story
+   would stretch the story panel past the screen instead of scrolling inside it. */
+.sb-main-centered #storybook-root {
+  @variant md {
+    min-width: 0;
+  }
 }

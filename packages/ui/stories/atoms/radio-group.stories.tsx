@@ -10,6 +10,7 @@ import {
   FieldTitle,
 } from "../../src/components/field";
 import { RadioGroup, RadioGroupItem } from "../../src/components/radio-group";
+import { controlSurfaceClassName } from "../../src/internal/control-styles";
 import { CONTROL_STATES, stateProps } from "../lib/control-states";
 import { COLLABORATION_RATINGS, DISCLAIMER_PLACEMENTS, REQUEST_KINDS } from "../lib/form-fixtures";
 import { VariantGrid } from "../lib/variant-grid";
@@ -41,7 +42,7 @@ export const AllStates: Story = {
       rows={CONTROL_STATES}
       columns={["unselected", "selected"] as const}
       renderCell={(state, column) => {
-        const { className, disabled, ...itemProps } = stateProps(state);
+        const { className, disabled, ...itemProps } = stateProps(state, controlSurfaceClassName);
         return (
           <RadioGroup
             aria-label={`${state} ${column}`}

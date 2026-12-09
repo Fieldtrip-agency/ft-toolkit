@@ -42,7 +42,7 @@ export const AllStates: Story = {
       ))}
       <div className="flex items-center gap-4">
         <code className="w-16 shrink-0 text-sm text-muted-foreground">narrow</code>
-        <div className="w-72 rounded-lg border px-2 py-1">
+        <div className="w-72">
           <Trail depth={3} />
         </div>
       </div>

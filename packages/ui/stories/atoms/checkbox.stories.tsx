@@ -8,6 +8,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "../../src/components/field";
+import { controlSurfaceClassName } from "../../src/internal/control-styles";
 import { CONTROL_STATES, stateProps } from "../lib/control-states";
 import { VariantGrid } from "../lib/variant-grid";
 
@@ -33,7 +34,7 @@ export const AllStates: Story = {
       columns={["unchecked", "checked", "indeterminate"] as const}
       renderCell={(state, column) => (
         <Checkbox
-          {...stateProps(state)}
+          {...stateProps(state, controlSurfaceClassName)}
           aria-label={`${state} ${column}`}
           defaultChecked={CHECKED_BY_COLUMN[column]}
         />

@@ -34,15 +34,8 @@ type Story = StoryObj<typeof meta>;
 
 /** Idle, error and disabled zones, then file rows uploading, uploaded and failed. The drag-over state is its own story, DragOver. */
 export const AllStates: Story = {
-  decorators: [
-    (Story) => (
-      <div className="w-4xl">
-        <Story />
-      </div>
-    ),
-  ],
   render: () => (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid gap-4">
       <Dropzone onFiles={() => {}} multiple title={TITLE} description={RULES} />
       <Dropzone
         onFiles={() => {}}

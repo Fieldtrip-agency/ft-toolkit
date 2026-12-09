@@ -5,7 +5,7 @@ import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
-  ContextMenuSeparator,
+  ContextMenuLabel,
   ContextMenuTrigger,
 } from "../../src/components/context-menu";
 import { HOLIDAY_VIDEO_RUN } from "../lib/proof-agent-fixtures";
@@ -44,16 +44,16 @@ const middleTruncate = (id: string) => `${id.slice(0, 8)}…${id.slice(-4)}`;
 function RunCard() {
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="flex w-md flex-col gap-1 rounded-xl border border-border bg-card px-5 py-4 transition-colors duration-(--duration-fast) data-[state=open]:border-ring/60">
-        <span className="text-sm font-medium">{HOLIDAY_VIDEO_RUN.assetLabel}</span>
+      <ContextMenuTrigger className="flex w-lg flex-col gap-1 rounded-2xl surface-muted p-5 transition-[box-shadow] duration-(--duration-fast) data-[state=open]:control-edge">
+        <span className="text-item font-medium">{HOLIDAY_VIDEO_RUN.assetLabel}</span>
         <span className="text-sm text-muted-foreground">
           {HOLIDAY_VIDEO_RUN.language} · Last run {HOLIDAY_VIDEO_RUN.lastRun}
         </span>
       </ContextMenuTrigger>
-      <ContextMenuContent className="w-72">
-        {RUN_IDS.map((run, index) => (
+      <ContextMenuContent className="w-80">
+        <ContextMenuLabel>Copy an ID</ContextMenuLabel>
+        {RUN_IDS.map((run) => (
           <Fragment key={run.label}>
-            {index > 0 ? <ContextMenuSeparator /> : null}
             <ContextMenuItem>
               <Copy />
               {run.label}

@@ -1,6 +1,5 @@
 import { MoreHorizontalIcon } from "lucide-react";
 import { Badge } from "../../src/components/badge";
-import { Button } from "../../src/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,6 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../../src/components/dropdown-menu";
+import { IconButton } from "../../src/components/icon-button";
 import { Meter } from "../../src/components/meter";
 import { PersonIdentity } from "../../src/components/person-identity";
 import { StatusDot } from "../../src/components/status-dot";
@@ -75,9 +75,9 @@ export function CreatorRowActions({ creator }: { creator: Creator }) {
     <TableRowActions>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="dots" aria-label={`Actions for ${creator.name}`}>
+          <IconButton variant="dots" label={`Actions for ${creator.name}`}>
             <MoreHorizontalIcon aria-hidden />
-          </Button>
+          </IconButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem>View profile</DropdownMenuItem>

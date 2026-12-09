@@ -15,7 +15,6 @@ import {
 import type { ReactNode } from "react";
 import { AppNav } from "../../src/components/app-nav";
 import { Badge } from "../../src/components/badge";
-import { Button } from "../../src/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,7 +30,7 @@ import { POOL_CLIENTS, POOL_NAV, useActiveTitle } from "../lib/app-fixtures";
 
 function SidebarFrame({ children }: { children: ReactNode }) {
   return (
-    <SidebarProvider className="h-auto min-h-0 w-60 overflow-hidden rounded-xl border">
+    <SidebarProvider className="h-auto min-h-0 w-60 overflow-hidden rounded-2xl">
       <Sidebar collapsible="none" className="w-full">
         <SidebarContent>{children}</SidebarContent>
       </Sidebar>
@@ -99,9 +98,9 @@ function SessionActions({ title }: { title: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="dots" aria-label={`Actions for ${title}`}>
+        <IconButton variant="dots" label={`Actions for ${title}`}>
           <MoreHorizontal />
-        </Button>
+        </IconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem>
@@ -211,7 +210,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Active (raised, sub-items too), resting, counts, disabled, a parent opened by its active sub-item next to a closed one, trailing statuses with hover actions, folding groups (one folded) and a label action. Hover a session row to reveal its actions. */
+/** Active (ink, sub-items too), resting, counts, disabled, a parent opened by its active sub-item next to a closed one, trailing statuses with hover actions, folding groups (one folded) and a label action. Hover a session row to reveal its actions. */
 export const AllStates: Story = {
   render: () => (
     <div className="flex flex-wrap items-start gap-8">
@@ -254,5 +253,5 @@ export const StatusAndActions: Story = { render: () => <SessionsNav /> };
 /** `collapsible` lets the label fold the group away; `defaultOpen={false}` starts it folded. */
 export const CollapsibleGroups: Story = { render: () => <SessionsNav teamOpen={false} /> };
 
-/** `action` sits beside the label, such as "Add product". An active sub-item is raised like an active top-level row. */
+/** `action` sits beside the label, such as "Add product". An active sub-item is ink like an active top-level row. */
 export const LabelAction: Story = { render: () => <ProductsNav /> };

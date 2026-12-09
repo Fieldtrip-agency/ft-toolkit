@@ -8,7 +8,7 @@ import { AnnotationCaption } from "../lib/state-annotation";
 const meta = {
   title: "Atoms/Skeleton",
   component: Skeleton,
-  args: { className: "h-3 w-48" },
+  args: { className: "h-4 w-48" },
 } satisfies Meta<typeof Skeleton>;
 
 export default meta;
@@ -31,20 +31,20 @@ function PageHeaderSkeleton() {
         <Skeleton className="h-5 w-72" />
       </div>
       <div className="flex h-6 items-center">
-        <Skeleton className="h-3 w-96" />
+        <Skeleton className="h-4 w-96" />
       </div>
     </div>
   );
 }
 
-/** Rows of a list: one calm bar per row, the row's own height and rule. */
+/** Rows of a list: one calm bar per row, at the row's own height. */
 function ListSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <div aria-hidden className="divide-y divide-border rounded-xl border border-border bg-card">
+    <div aria-hidden className="flex flex-col rounded-2xl surface-muted p-2">
       {Array.from({ length: rows }, (_, row) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: placeholder rows have no identity
-        <div key={row} className="flex h-14 items-center px-(--item-padding-x)">
-          <Skeleton className="h-3 w-full" />
+        <div key={row} className="flex h-14 items-center px-4">
+          <Skeleton className="h-4 w-full" />
         </div>
       ))}
     </div>
@@ -61,8 +61,8 @@ function DetailSkeleton() {
       <CardSection className="grid grid-cols-2 gap-x-6 gap-y-5">
         {["first", "second", "third", "fourth"].map((fact) => (
           <div key={fact} className="flex flex-col gap-2">
-            <Skeleton className="h-3 w-1/3" />
-            <Skeleton className="h-3 w-full" />
+            <Skeleton className="h-4 w-1/3" />
+            <Skeleton className="h-4 w-full" />
           </div>
         ))}
       </CardSection>
@@ -74,17 +74,17 @@ function DetailSkeleton() {
 function TextSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-2.5">
-      <Skeleton className="h-3 w-full" />
-      <Skeleton className="h-3 w-full" />
-      <Skeleton className="h-3 w-2/3" />
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-4 w-2/3" />
     </div>
   );
 }
 
-/** The compositions the apps need, from the one bar: a page header, a list, record cards, a detail panel and text. Every bar is `bg-muted`, `rounded-md` and pulses in step; only avatars and pills take `rounded-full`. Tables use `DataTable isLoading`. */
+/** The compositions the apps need, from the one bar: a page header, a list, record cards, a detail panel and text. Every bar is `bg-chip`, `rounded-md` and pulses in step; only avatars and pills take `rounded-full`. Tables use `DataTable isLoading`. */
 export const AllStates: Story = {
   render: () => (
-    <div className="grid w-6xl grid-cols-2 items-start gap-x-8 gap-y-8">
+    <div className="grid w-full max-w-6xl grid-cols-2 items-start gap-x-8 gap-y-8">
       <Labelled label="page header">
         <PageHeaderSkeleton />
       </Labelled>

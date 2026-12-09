@@ -34,19 +34,19 @@ export const AllStates: Story = {
 };
 
 const TURNS = [
-  { label: "With People", color: "var(--color-sky-500)" },
-  { label: "With Finance", color: "var(--color-amber-400)" },
-  { label: "With you", color: "var(--color-fuchsia-300)" },
+  { label: "With People", color: "cyan" },
+  { label: "With Finance", color: "amber" },
+  { label: "With you", color: "magenta" },
 ] as const;
 
-/** `color` takes a CSS colour, usually an app token, for a category that is not a status. */
+/** `color` takes a brand family for a category that is not a status. */
 export const CustomColor: Story = {
   render: () => (
     <div className="flex flex-col gap-3">
       {TURNS.map((turn) => (
         <StatusDot key={turn.label} color={turn.color} label={turn.label} />
       ))}
-      <StatusDot color="var(--color-sky-500)" label="Syncing with People" pulse />
+      <StatusDot color="cyan" label="Syncing with People" pulse />
     </div>
   ),
 };
@@ -56,7 +56,7 @@ export const Live: Story = { args: { tone: "info", label: "Rendering 3 of 12", p
 /** `description` adds a line that starts under the label, so the dot stands alone in its own column. */
 export const WithDescription: Story = {
   args: {
-    color: "var(--color-fieldtrip-mauve)",
+    color: "mauve",
     label: "Promotion for Tomás",
     description: "Draft, effective Jul 1, 2027",
     className: "text-base font-medium",

@@ -8,7 +8,7 @@ const meta = {
   parameters: { layout: "padded" },
   decorators: [
     (Story) => (
-      <div className="w-3xl">
+      <div className="w-full max-w-3xl">
         <Story />
       </div>
     ),
@@ -42,7 +42,7 @@ export const AllStates: Story = {
           />
         </div>
       ))}
-      <div className="grid grid-cols-3 gap-4 border-t border-border pt-6">
+      <div className="grid grid-cols-3 gap-4 pt-6">
         <PaginationLoadMore shown={25} total={2847} onLoadMore={() => {}} />
         <PaginationLoadMore shown={50} total={2847} onLoadMore={() => {}} loading />
         <PaginationLoadMore shown={2847} total={2847} onLoadMore={() => {}} />

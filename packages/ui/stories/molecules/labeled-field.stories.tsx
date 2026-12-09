@@ -21,25 +21,25 @@ const narrow: Story["decorators"] = [
   ),
 ];
 
-/** Text, a figure, zero, a rich value and a long value; an empty value renders nothing. */
+/** A discovery brief's facts in one card: text, a figure, zero, a rich value and a long value; an empty value renders nothing. */
 export const AllStates: Story = {
   render: () => (
-    <Grid min="sm" className="w-3xl">
-      {[
-        { label: "Client", value: "Glossier" },
-        { label: "No. of profiles to source", value: 40 },
-        { label: "Profiles sourced", value: 0 },
-        { label: "Status", value: <StatusDot tone="info" label="In progress" /> },
-        {
-          label: "Deliverables",
-          value: "Three 30-second TikToks and one Instagram Reel per creator, raw files included",
-        },
-      ].map((field) => (
-        <Card key={field.label}>
-          <LabeledField label={field.label} value={field.value} />
-        </Card>
-      ))}
-    </Grid>
+    <Card className="w-full max-w-3xl">
+      <Grid cols={3} gap="lg">
+        {[
+          { label: "Client", value: "Glossier" },
+          { label: "No. of profiles to source", value: 40 },
+          { label: "Profiles sourced", value: 0 },
+          { label: "Status", value: <StatusDot tone="info" label="In progress" /> },
+          {
+            label: "Deliverables",
+            value: "Three 30-second TikToks and one Instagram Reel per creator, raw files included",
+          },
+        ].map((field) => (
+          <LabeledField key={field.label} label={field.label} value={field.value} />
+        ))}
+      </Grid>
+    </Card>
   ),
 };
 

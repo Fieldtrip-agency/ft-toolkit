@@ -119,7 +119,7 @@ export const AllStates: Story = {
 
 function OverflowingTabs() {
   return (
-    <div className="flex w-96 flex-col gap-6 rounded-xl border bg-card p-4">
+    <div className="flex w-96 flex-col gap-6 rounded-2xl surface-muted p-4">
       {VARIANTS.map((variant) => (
         <Tabs key={variant} defaultValue="captions">
           <TabsList tabs={CHECK_TABS} variant={variant} aria-label="Checks" />
@@ -177,7 +177,7 @@ export const Overflow: Story = {
     },
   },
   render: () => (
-    <div className="flex w-2xl max-w-full min-w-40 resize-x flex-col gap-6 overflow-hidden rounded-xl border bg-card p-4">
+    <div className="flex w-2xl max-w-full min-w-40 resize-x flex-col gap-6 overflow-hidden rounded-2xl surface-muted p-4">
       {VARIANTS.map((variant) => (
         <Tabs key={variant} defaultValue="claims">
           <TabsList tabs={CHECK_TABS} variant={variant} aria-label="Checks" />
@@ -196,7 +196,7 @@ export const Wrap: Story = {
     },
   },
   render: () => (
-    <div className="w-96 rounded-xl border bg-card p-4">
+    <div className="w-96 rounded-2xl surface-muted p-4">
       <Tabs defaultValue="captions">
         <TabsList tabs={CHECK_TABS} wrap aria-label="Checks" />
       </Tabs>

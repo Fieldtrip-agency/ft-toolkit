@@ -24,7 +24,7 @@ export const AllStates: Story = {
 
 export const Fill: Story = {
   render: () => (
-    <div className="flex w-60 flex-col gap-2 rounded-xl border bg-card p-4">
+    <div className="flex w-60 flex-col gap-2 rounded-2xl surface-muted p-4">
       <div className="flex items-baseline justify-between">
         <span className="text-sm font-medium">Seats</span>
         <span className="text-sm text-muted-foreground tabular-nums">14 of 20</span>

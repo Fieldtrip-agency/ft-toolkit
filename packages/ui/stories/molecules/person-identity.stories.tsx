@@ -41,7 +41,13 @@ export const AllStates: Story = {
             name={person.name}
             imageUrl={person.imageUrl}
             description={content === "name" ? undefined : person.email}
-            badge={content === "badge" ? <Badge variant="secondary">Admin</Badge> : undefined}
+            badge={
+              content === "badge" ? (
+                <Badge variant="secondary" size="sm">
+                  Admin
+                </Badge>
+              ) : undefined
+            }
           />
         );
       }}
@@ -93,7 +99,11 @@ export const Truncation: Story = {
           name="Maya Thompson-Delacroix"
           imageUrl={personWithImage.imageUrl}
           description="maya.thompson-delacroix@inbeat.agency"
-          badge={<Badge variant="secondary">Owner</Badge>}
+          badge={
+            <Badge variant="secondary" size="sm">
+              Owner
+            </Badge>
+          }
         />
       ))}
     </div>
