@@ -39,7 +39,7 @@ function StatLabel({ className, ...props }: ComponentProps<"div">) {
 const VALUE_SIZE = {
   sm: "text-stat-sm",
   default: "text-stat",
-  lg: "text-display",
+  lg: "text-display face-diplomat",
 } as const;
 
 const VALUE_TONE = {

@@ -4,12 +4,12 @@ import { CalendarDays } from "lucide-react";
 import type { ComponentProps } from "react";
 import { useState } from "react";
 import { cn } from "../lib/utils";
-import { Button } from "./button";
 import { Calendar } from "./calendar";
 import {
   type ControlSize,
-  controlSurfaceClassName,
+  controlHeightBySizeAttributeClassName,
   fieldRadiusClassName,
+  fieldSurfaceClassName,
 } from "../internal/control-styles";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 
@@ -56,13 +56,14 @@ function DatePicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          size={size}
+        <button
+          type="button"
+          data-size={size}
           className={cn(
-            controlSurfaceClassName,
+            fieldSurfaceClassName,
             fieldRadiusClassName,
-            "w-full justify-start gap-2 px-4 font-normal tabular-nums hover:bg-card has-[>svg]:pl-3.5 data-[state=open]:border-ring data-[state=open]:bg-card",
+            controlHeightBySizeAttributeClassName,
+            "inline-flex w-full items-center gap-2 px-4 text-sm whitespace-nowrap tabular-nums has-[>svg]:pl-3.5 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
             !selected && "text-muted-foreground",
             className,
           )}
@@ -72,7 +73,7 @@ function DatePicker({
           {selected
             ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(selected)
             : placeholder}
-        </Button>
+        </button>
       </PopoverTrigger>
       <PopoverContent
         className="w-auto border-0 p-0"

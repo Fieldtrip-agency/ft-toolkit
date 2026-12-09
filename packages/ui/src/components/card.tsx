@@ -1,32 +1,109 @@
+import { ArrowUpRight } from "lucide-react";
 import { Slot } from "radix-ui";
 import type { ComponentProps } from "react";
+import { controlSquareClassName } from "../internal/control-styles";
+import {
+  type FieldtripColor,
+  familyClassName,
+  type Tone,
+  toneColorClassName,
+} from "../internal/tone-styles";
+import { tileSurfaceClassName } from "../lib/surface";
 import { cn } from "../lib/utils";
 
 type CardProps = ComponentProps<"div"> & {
-  /** Renders the child element instead of a div; a link or button child gets a hover and focus state, for a grid of cards that open something. */
+  /** Renders the child element instead of a div; a link or button child lifts on hover and takes the focus ring, for a grid of cards that open something. */
   asChild?: boolean;
+  /** A tinted tile in a status or brand tone, for the one figure that stands out (an internal rate in `brand`). */
+  tone?: Tone;
+  /** A brand family for an app's own category (`color="mauve"`): it tints the tile like `tone`. */
+  color?: FieldtripColor;
+  /** The one emphasis card of a page: the family's base with its on-colour, or ink when neither `tone` nor `color` is set. */
+  solid?: boolean;
 };
 
-// Hover strengthens the border instead of tinting the card: a tint vanishes on a muted surface such as a
-// board column, and a shadow on top of the border would be a second elevation. Content is centred
-// vertically so a card stretched to a taller neighbour in a row has no empty band at the bottom; a
-// CardFooter or section with mt-auto still pins to the bottom.
-function Card({ asChild = false, className, ...props }: CardProps) {
+function surfaceClassName({ tone, color, solid }: Pick<CardProps, "tone" | "color" | "solid">) {
+  const family = color ? familyClassName[color] : tone && toneColorClassName[tone];
+  if (solid) return cn("surface-solid", family);
+  if (family) return cn("surface-tone", family);
+  return cn(tileSurfaceClassName, "text-card-foreground");
+}
+
+// A card is a tone, not a border: a grey tile on the panel, and a white one inside a grey surface (a
+// CardGroup, a CollapsibleSection or another Card), where a grey one would vanish; the fills of its
+// controls and chips follow it. A link card stays flat on hover: it draws an edge, like every filled
+// control, and its CardArrow turns ink. Content starts at the top, so cards in a row line up on their
+// titles; a CardFooter or a section with mt-auto pins to the bottom of a stretched card.
+function Card({
+  asChild = false,
+  tone,
+  color,
+  solid = false,
+  className,
+  ...props
+}: CardProps) {
   const Comp = asChild ? Slot.Root : "div";
   return (
     <Comp
       data-slot="card"
       className={cn(
-        "isolate flex min-w-0 flex-col justify-center gap-(--gap-lg) rounded-xl border border-border bg-card p-(--card-padding) text-card-foreground",
-        "transition-[border-color,box-shadow] duration-(--duration-fast) ease-out-expo",
+        "isolate flex min-w-0 flex-col gap-(--gap-lg) rounded-2xl p-(--card-padding)",
+        "in-data-[slot=card]:rounded-lg in-data-[slot=card-group]:rounded-lg in-data-[slot=collapsible-section]:rounded-lg",
+        "in-data-[slot=card]:p-5 in-data-[slot=card-group]:p-5 in-data-[slot=collapsible-section]:p-5",
+        surfaceClassName({ tone, color, solid }),
+        "transition-[box-shadow] duration-(--duration-fast) ease-out-expo",
         "[a&,button&]:text-left [a&,button&]:outline-none",
-        "[a&,button&]:hover:border-input [a&,button&]:focus-visible:focus-ring",
-        "has-data-[slot=card-link]:relative has-[[data-slot=card-link]:hover]:border-input",
-        "has-[[data-slot=card-link]:focus-visible]:focus-ring",
+        "[a&,button&]:hover:control-edge [a&,button&]:focus-visible:focus-ring",
+        "[a&,button&]:hover:**:data-[slot=card-arrow]:bg-primary [a&,button&]:hover:**:data-[slot=card-arrow]:text-primary-foreground",
+        // A CardLink inside a nested card is that card's own, so the card around it neither draws the
+        // edge, fills its arrows nor takes the ring. Arbitrary variants, not has-[…]: Tailwind wraps a has-[…]
+        // argument in :is(), which drops the :has() anchor and lets any ancestor card match, this one too.
+        "has-data-[slot=card-link]:relative",
+        "[&:has([data-slot=card-link]:hover):not(:has([data-slot=card]_[data-slot=card-link]:hover))]:control-edge",
+        "[&:has([data-slot=card-link]:hover):not(:has([data-slot=card]_[data-slot=card-link]:hover))]:**:data-[slot=card-arrow]:bg-primary",
+        "[&:has([data-slot=card-link]:hover):not(:has([data-slot=card]_[data-slot=card-link]:hover))]:**:data-[slot=card-arrow]:text-primary-foreground",
+        "[&:has([data-slot=card-link]:focus-visible):not(:has([data-slot=card]_[data-slot=card-link]:focus-visible))]:focus-ring",
         className,
       )}
       {...props}
     />
+  );
+}
+
+/** Related tiles in one grey group (a profile's facts, a collaboration's figures): every Card in it
+ * becomes a white tile. Columns come from the caller (`sm:grid-cols-2`); one by default. */
+function CardGroup({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="card-group"
+      className={cn(
+        // 3xl is always 10px rounder than a tile's lg, so 10px of padding keeps their corners
+        // concentric for any --radius an app picks.
+        "surface-muted grid min-w-0 gap-2.5 rounded-3xl p-2.5",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** The open arrow of a link card (`Card asChild` or a card with CardLink): a 40px disc that fills with
+ * ink while its own card is hovered. It is decorative, since the card's link names where it goes. */
+function CardArrow({ className, ...props }: Omit<ComponentProps<"span">, "children">) {
+  return (
+    <span
+      data-slot="card-arrow"
+      aria-hidden
+      className={cn(
+        controlSquareClassName.md,
+        "inline-flex shrink-0 items-center justify-center rounded-full bg-control text-secondary-foreground [&_svg]:size-4",
+        "transition-[color,background-color] duration-(--duration-fast) ease-out-expo",
+        className,
+      )}
+      {...props}
+    >
+      <ArrowUpRight />
+    </span>
   );
 }
 
@@ -42,7 +119,11 @@ function CardLink({ asChild = false, className, ...props }: CardLinkProps) {
   return (
     <Comp
       data-slot="card-link"
-      className={cn("outline-none after:absolute after:inset-0 after:rounded-xl", className)}
+      className={cn(
+        "outline-none after:absolute after:inset-0 after:rounded-2xl",
+        "in-data-[slot=card-group]:after:rounded-lg in-data-[slot=collapsible-section]:after:rounded-lg",
+        className,
+      )}
       {...props}
     />
   );
@@ -74,7 +155,7 @@ function CardTitle({ level = 2, className, ...props }: CardTitleProps) {
   return (
     <Heading
       data-slot="card-title"
-      className={cn("col-start-1 min-w-0 text-heading text-foreground", className)}
+      className={cn("col-start-1 min-w-0 text-heading face-diplomat text-foreground", className)}
       {...props}
     />
   );
@@ -109,20 +190,16 @@ function CardAction({ className, ...props }: ComponentProps<"div">) {
 type CardSectionProps = ComponentProps<"div"> & {
   /** Renders the child element, such as a `section` with its own heading, instead of a div. */
   asChild?: boolean;
-  /** A full-width rule above this section. Off by default: spacing separates sections; use it only when two sections would otherwise read as one. */
-  divided?: boolean;
 };
 
-/** One part of a card split by full-width rules: a panel's note, its checks, its actions. Every
- * section after the card's first child gets a rule across the card's padding. */
-function CardSection({ asChild = false, divided = false, className, ...props }: CardSectionProps) {
+/** One part of a card: a panel's note, its checks, its actions. Spacing separates the sections. */
+function CardSection({ asChild = false, className, ...props }: CardSectionProps) {
   const Comp = asChild ? Slot.Root : "div";
   return (
     <Comp
       data-slot="card-section"
       className={cn(
-        "-mx-(--card-padding) flex min-w-0 flex-col gap-(--gap-md) px-(--card-padding)",
-        divided && "not-first:border-t not-first:border-border not-first:pt-(--gap-lg)",
+        "flex min-w-0 flex-col gap-(--gap-md)",
         className,
       )}
       {...props}
@@ -159,6 +236,8 @@ function CardFooter({ fill = false, className, ...props }: CardFooterProps) {
 export {
   Card,
   CardAction,
+  CardArrow,
+  CardGroup,
   CardLink,
   CardDescription,
   CardFooter,

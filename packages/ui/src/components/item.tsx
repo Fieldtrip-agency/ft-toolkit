@@ -1,5 +1,6 @@
 import { Slot } from "radix-ui";
 import type { ComponentProps } from "react";
+import { tileSurfaceClassName } from "../lib/surface";
 import { cn } from "../lib/utils";
 
 type SlotProps = ComponentProps<"div"> & {
@@ -8,7 +9,7 @@ type SlotProps = ComponentProps<"div"> & {
 };
 
 type ItemGroupProps = SlotProps & {
-  /** `false` drops the border and dividers: rows separated by spacing, each row's edges lined up with
+  /** `false` drops the tile: rows on the surface around them, each row's edges lined up with
    * the content around the group (a search field above it), for a list inside a dialog or sheet. */
   frame?: boolean;
 };
@@ -21,7 +22,8 @@ type ItemProps = SlotProps & {
   disabled?: boolean;
 };
 
-/** Rows one under the other with a divider, framed in one border: a list of people, files or settings. */
+/** Rows one under the other in one tile: a list of people, files or settings. Spacing separates the
+ * rows; a row that opens or selects fills on hover. */
 function ItemGroup({ asChild = false, frame = true, className, ...props }: ItemGroupProps) {
   const Comp = asChild ? Slot.Root : "div";
   return (
@@ -31,7 +33,11 @@ function ItemGroup({ asChild = false, frame = true, className, ...props }: ItemG
       className={cn(
         "flex min-w-0 flex-col",
         frame
-          ? "divide-y divide-border overflow-hidden rounded-xl border border-border bg-card"
+          ? cn(
+              // 2xl is 8px rounder than a row's lg, so 8px of padding keeps their corners concentric.
+              "gap-0.5 rounded-2xl p-2 [--item-padding-x:--spacing(4)] [--item-padding-y:--spacing(3)] *:data-[slot=item]:rounded-lg",
+              tileSurfaceClassName,
+            )
           : // A tint that bled past the content edge read as misaligned next to a search field above
             // the list, so the row box, not its text, lines up with the surrounding content.
             "[--item-padding-y:var(--gap-sm)] *:data-[slot=item]:rounded-md",
@@ -65,12 +71,12 @@ function Item({
       className={cn(
         "group/item flex min-w-0 items-center gap-(--gap-md) px-(--item-padding-x) py-(--item-padding-y) text-sm",
         "outline-none transition-[background-color] duration-(--duration-fast) ease-out-expo",
-        "focus-visible:bg-muted/60 focus-visible:focus-ring-inset",
-        "has-[>input:focus-visible]:bg-muted/60 has-[>input:focus-visible]:focus-ring-inset [&>input]:focus-visible:outline-none",
-        "[a&,button&,label&]:w-full [a&,button&,label&]:text-left [a&,button&,label&]:hover:bg-muted/60",
-        "has-data-[slot=item-link]:relative has-[[data-slot=item-link]:hover]:bg-muted/60",
-        "has-[[data-slot=item-link]:focus-visible]:bg-muted/60 has-[[data-slot=item-link]:focus-visible]:focus-ring-inset",
-        "data-selected:bg-muted aria-[current=page]:bg-muted",
+        "focus-visible:bg-hover focus-visible:focus-ring-inset",
+        "has-[>input:focus-visible]:bg-hover has-[>input:focus-visible]:focus-ring-inset [&>input]:focus-visible:outline-none",
+        "[a&,button&,label&]:w-full [a&,button&,label&]:text-left [a&,button&,label&]:hover:bg-hover",
+        "has-data-[slot=item-link]:relative has-[[data-slot=item-link]:hover]:bg-hover",
+        "has-[[data-slot=item-link]:focus-visible]:bg-hover has-[[data-slot=item-link]:focus-visible]:focus-ring-inset",
+        "data-selected:bg-hover aria-[current=page]:bg-hover",
         "data-disabled:pointer-events-none data-disabled:text-muted-foreground data-disabled:*:data-[slot=item-media]:opacity-50",
         STACKED_ROW,
         className,

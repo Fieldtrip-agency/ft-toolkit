@@ -1,21 +1,16 @@
 import type { ComponentProps, ReactNode } from "react";
+import { type FieldtripColor, familyClassName, toneColorClassName } from "../internal/tone-styles";
 import { cn } from "../lib/utils";
 
-const DOT_TONE = {
-  success: "bg-success",
-  warning: "bg-warning",
-  destructive: "bg-destructive",
-  info: "bg-info",
-  neutral: "bg-subtle-foreground",
-} as const;
+type StatusDotTone = "success" | "warning" | "destructive" | "info" | "neutral";
 
 type StatusDotProps = Omit<ComponentProps<"span">, "children"> & {
   label: ReactNode;
-  tone?: keyof typeof DOT_TONE;
+  tone?: StatusDotTone;
   /** A slow halo for live or processing states; static under reduced motion. */
   pulse?: boolean;
-  /** A CSS colour for an app's own category (`var(--color-turn-people)`); it replaces the tone's dot colour. */
-  color?: string;
+  /** A brand family for an app's own category (`color="mauve"`); it replaces the tone's dot colour. */
+  color?: FieldtripColor;
   /** `lg` is a headline status (a card's "Finance approval"): a 10px dot, and the label keeps the size around it. */
   size?: "default" | "lg";
   /** A line under the label ("Draft, effective Jul 1"). It starts under the label, not under the dot, so never
@@ -38,8 +33,7 @@ function StatusDot({
   className,
   ...props
 }: StatusDotProps) {
-  const dotClassName = color ? undefined : DOT_TONE[tone];
-  const dotStyle = color ? { backgroundColor: color } : undefined;
+  const dotClassName = cn("bg-tone", color ? familyClassName[color] : toneColorClassName[tone]);
   return (
     <span
       data-slot="status-dot"
@@ -64,10 +58,9 @@ function StatusDot({
               "absolute inset-0 animate-dot-pulse rounded-full motion-reduce:hidden",
               dotClassName,
             )}
-            style={dotStyle}
           />
         ) : null}
-        <span className={cn("relative rounded-full", DOT_SIZE[size], dotClassName)} style={dotStyle} />
+        <span className={cn("relative rounded-full", DOT_SIZE[size], dotClassName)} />
       </span>
       {description ? (
         <>

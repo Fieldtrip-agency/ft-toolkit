@@ -53,10 +53,10 @@ function AvatarFallback({
       data-slot="avatar-fallback"
       className={cn(
         // A foreground tint, not bg-muted: muted is as light as a selected row, where the initials' disc vanished.
-        // In a stack the discs overlap, so there the tint is mixed into the card colour and the avatar under it
-        // no longer shows through; the group's ring keeps it apart from a selected row.
+        // In a stack the discs overlap, so there the tint is mixed into the surface behind and the avatar under
+        // it no longer shows through; the group's ring cuts each disc out of that surface.
         "flex size-full items-center justify-center rounded-full bg-foreground/8 font-medium text-muted-foreground",
-        "in-data-[slot=avatar-group]:bg-[color-mix(in_oklab,var(--foreground)_8%,var(--card))]",
+        "in-data-[slot=avatar-group]:bg-[color-mix(in_oklab,var(--foreground)_8%,var(--surface))]",
         className,
       )}
       {...props}
@@ -69,7 +69,9 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="avatar-group"
       className={cn(
-        "group/avatar-group flex -space-x-2 has-data-[size=sm]:-space-x-1.5 has-data-[size=xs]:-space-x-1 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-card",
+        "group/avatar-group flex -space-x-1 has-data-[size=lg]:-space-x-1.5 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-surface",
+        // The next disc and its ring cover this one's end, so initials centre in what stays visible.
+        "*:not-last:**:data-[slot=avatar-fallback]:pe-1.5 has-data-[size=sm]:*:not-last:**:data-[slot=avatar-fallback]:pe-1 has-data-[size=xs]:*:not-last:**:data-[slot=avatar-fallback]:pe-1",
         className,
       )}
       {...props}
@@ -82,7 +84,7 @@ function AvatarGroupCount({ className, ...props }: React.ComponentProps<"div">) 
     <div
       data-slot="avatar-group-count"
       className={cn(
-        "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--foreground)_8%,var(--card))] text-sm font-medium text-muted-foreground tabular-nums ring-2 ring-card group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6.5 group-has-data-[size=xs]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3 group-has-data-[size=xs]/avatar-group:[&>svg]:size-3",
+        "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--foreground)_8%,var(--surface))] text-sm font-medium text-muted-foreground tabular-nums ring-2 ring-surface group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6.5 group-has-data-[size=xs]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3 group-has-data-[size=xs]/avatar-group:[&>svg]:size-3",
         className,
       )}
       {...props}

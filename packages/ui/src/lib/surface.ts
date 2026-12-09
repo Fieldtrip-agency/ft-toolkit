@@ -1,6 +1,8 @@
-/**
- * The quiet panel a few facts sit on inside a card: near white with a faint edge. Framed and tiled
- * DescriptionLists use it; give it padding for a tile of figures, such as I&R's pay tiles.
- */
-// The tint stays near white on a card (owner, 2026-11-24).
-export const panelClassName = "rounded-xl border border-foreground/7 bg-muted/30";
+/** A tile's fill: cream on the page, white inside a cream container (a Card, a CardGroup or a
+ * CollapsibleSection), where a cream one would vanish. */
+export const tileSurfaceClassName =
+  "surface-muted in-data-[slot=card]:surface-card in-data-[slot=card-group]:surface-card in-data-[slot=collapsible-section]:surface-card";
+
+/** The quiet tile a few facts sit on. Framed and tiled DescriptionLists use it; give it padding for a
+ * tile of figures, such as I&R's pay tiles. */
+export const panelClassName = `rounded-lg ${tileSurfaceClassName}`;

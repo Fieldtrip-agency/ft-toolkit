@@ -43,11 +43,32 @@ describe("AppNav", () => {
     expect(markup).toContain('data-slot="app-nav-count"');
   });
 
-  it("gives the white active row the root chip, so a tag in it does not take the sidebar's white", () => {
-    const rootChip = "data-[active=true]:[--chip:var(--color-chip)]";
+  it("fills the active row with ink, a sub-item's too, its count in white", () => {
+    const inkRow = "data-[active=true]:bg-primary";
 
-    expect(anchorTag(nav(), "/members")).toContain(rootChip);
-    expect(anchorTag(nav({ activeClient: "Oura" }), "/oura")).toContain(rootChip);
+    expect(anchorTag(nav(), "/members")).toContain(inkRow);
+    expect(anchorTag(nav({ activeClient: "Oura" }), "/oura")).toContain(inkRow);
+    expect(nav()).toMatch(
+      /data-slot="app-nav-count" class="[^"]*in-data-\[active=true\]:text-primary-foreground\/70/,
+    );
+  });
+
+  it("fades a title out of the icon rail only on a row with an icon", () => {
+    const markup = renderToStaticMarkup(
+      <SidebarProvider>
+        <AppNav
+          renderLink={renderLink}
+          items={[{ title: "Members", icon: Users }, { title: "Home" }]}
+        />
+      </SidebarProvider>,
+    );
+    const titleClass = (title: string) =>
+      markup.match(new RegExp(`<span class="([^"]*)">${title}</span>`))?.[1] ?? "";
+    const railFade = "group-data-[collapsible=icon]:opacity-0";
+
+    expect(titleClass("Members")).toContain(railFade);
+    expect(titleClass("Home")).toContain("truncate");
+    expect(titleClass("Home")).not.toContain(railFade);
   });
 
   it("renders a row with items as a closed toggle, not a link", () => {

@@ -4,7 +4,15 @@ import { Loader2 } from "lucide-react"
 import { Slot } from "radix-ui"
 
 import { cn } from "../lib/utils"
-import { controlHeightClassName, controlSquareClassName } from "../internal/control-styles"
+import {
+  controlHeightClassName,
+  controlSquareClassName,
+  inkHoverClassName,
+} from "../internal/control-styles"
+
+// A quiet action is a filled pill on the surface's control fill; its hover draws an edge.
+const QUIET =
+  "bg-control text-secondary-foreground hover:control-edge data-popup-open:control-edge data-[state=open]:control-edge";
 
 const buttonVariants = cva(
   "inline-flex shrink-0 items-center justify-center rounded-full text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale] duration-(--duration-fast) ease-out-expo outline-none select-none active:not-aria-[haspopup]:scale-95 focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 aria-busy:disabled:opacity-100 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -15,14 +23,16 @@ const buttonVariants = cva(
           "bg-primary text-primary-foreground hover:bg-primary/90! data-popup-open:bg-primary/90 data-[state=open]:bg-primary/90",
         destructive:
           "bg-destructive text-primary-foreground hover:bg-(--destructive-hover) disabled:opacity-60 data-popup-open:bg-(--destructive-hover) data-[state=open]:bg-(--destructive-hover) [--destructive-hover:color-mix(in_oklab,var(--color-destructive),var(--color-foreground)_15%)]",
-        outline:
-          "border border-input bg-card text-foreground shadow-hairline hover:bg-muted data-popup-open:bg-muted data-[state=open]:bg-muted",
-        secondary:
-          "bg-muted text-secondary-foreground hover:bg-accent data-popup-open:bg-accent data-[state=open]:bg-accent",
+        /** @deprecated The kit has no outlined controls: it renders as `secondary`. */
+        outline: QUIET,
+        secondary: QUIET,
         ghost:
-          "hover:bg-muted hover:text-foreground data-popup-open:bg-muted data-popup-open:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground",
+          "hover:bg-hover hover:text-foreground data-popup-open:bg-hover data-popup-open:text-foreground data-[state=open]:bg-hover data-[state=open]:text-foreground",
         link: "text-primary underline-offset-4 hover:underline active:scale-100",
-        dots: "self-center border-0 text-muted-foreground hover:bg-muted hover:text-foreground pointer-fine:in-data-row:opacity-0 [[data-row]:hover_&]:opacity-100 [[data-row]:focus-within_&]:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-muted data-[state=open]:text-foreground [&_svg:not([class*='size-'])]:size-3.5",
+        dots: cn(
+          "self-center border-0 text-muted-foreground pointer-fine:in-data-row:opacity-0 [[data-row]:hover_&]:opacity-100 [[data-row]:focus-within_&]:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [&_svg:not([class*='size-'])]:size-3.5",
+          inkHoverClassName,
+        ),
       },
       size: {
         default: cn(

@@ -8,7 +8,9 @@ import { navLinkActivationProps } from "../internal/nav-link-props";
 import { usePriorityOverflow } from "../internal/priority-overflow";
 import { DURATION_SECONDS, EASING_FUNCTION } from "../lib/easing";
 import { cn } from "../lib/utils";
+import { buttonVariants } from "./button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./dropdown-menu";
+import { IconButton } from "./icon-button";
 
 type NavLinkItem = {
   title: string;
@@ -22,25 +24,25 @@ type NavLinkItem = {
 const LOOKS = {
   pill: {
     list: "-mx-1 flex items-center gap-1 px-1 py-1.5",
-    link: "h-control-sm rounded-full px-3.5 font-medium hover:bg-muted",
-    indicator: "inset-0 rounded-full bg-card shadow-raised",
+    link: "h-control-sm rounded-full px-3.5 font-medium not-aria-[current=page]:hover:bg-hover aria-[current=page]:text-primary-foreground",
+    indicator: "inset-0 rounded-full bg-primary",
   },
   underline: {
     list: "flex items-stretch gap-6",
-    link: "h-full min-h-10 rounded-sm font-medium focus-visible:focus-ring-inset",
+    link: "h-full min-h-10 rounded-sm font-medium focus-visible:focus-ring-inset aria-[current=page]:text-foreground",
     indicator: "inset-x-0 bottom-0 h-0.5 rounded-full bg-foreground",
   },
   vertical: {
     list: "flex flex-col gap-1",
-    link: "h-9 w-full rounded-full px-3 hover:bg-muted aria-[current=page]:font-medium",
-    indicator: "inset-0 rounded-full bg-card shadow-raised",
+    link: "h-9 w-full rounded-full px-3 not-aria-[current=page]:hover:bg-hover aria-[current=page]:font-medium aria-[current=page]:text-primary-foreground",
+    indicator: "inset-0 rounded-full bg-primary",
   },
 } as const;
 
 const linkBaseClassName = cn(
   "relative flex shrink-0 items-center gap-2 text-sm whitespace-nowrap text-muted-foreground outline-none",
   "transition-[color,background-color] duration-(--duration-fast) ease-out-expo",
-  "hover:text-foreground focus-visible:focus-ring aria-[current=page]:text-foreground data-[state=open]:text-foreground",
+  "not-aria-[current=page]:hover:text-foreground focus-visible:focus-ring data-[state=open]:text-foreground",
   "aria-disabled:pointer-events-none aria-disabled:opacity-50",
 );
 
@@ -114,7 +116,7 @@ function NavLinks<Item extends NavLinkItem>({
                         aria-hidden
                         className={cn(
                           "size-4 shrink-0",
-                          item.isActive ? "text-foreground" : "text-muted-foreground",
+                          item.isActive ? "text-primary-foreground" : "text-muted-foreground",
                         )}
                       />
                     ) : null}
@@ -122,7 +124,10 @@ function NavLinks<Item extends NavLinkItem>({
                     {isVertical && item.count != null ? (
                       <span
                         data-slot="nav-links-count"
-                        className="shrink-0 text-sm font-normal text-subtle-foreground tabular-nums"
+                        className={cn(
+                          "shrink-0 text-sm font-normal tabular-nums",
+                          item.isActive ? "text-primary-foreground" : "text-subtle-foreground",
+                        )}
                       >
                         {item.count}
                       </span>
@@ -134,14 +139,18 @@ function NavLinks<Item extends NavLinkItem>({
           </li>
         ))}
       {hiddenItems.length > 0 ? (
-        <li className="flex">
+        <li className="flex items-center">
           <DropdownMenu>
-            <DropdownMenuTrigger
-              data-slot="nav-links-more"
-              aria-label="More links"
-              className={cn(linkBaseClassName, link, "[&_svg]:size-4")}
-            >
-              <EllipsisIcon aria-hidden />
+            <DropdownMenuTrigger asChild>
+              <IconButton
+                data-slot="nav-links-more"
+                label="More links"
+                variant="ghost"
+                size="icon-sm"
+                className="text-muted-foreground"
+              >
+                <EllipsisIcon aria-hidden />
+              </IconButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {hiddenItems.map((item) => (
@@ -180,7 +189,7 @@ function NavLinks<Item extends NavLinkItem>({
                     {item.title}
                   </span>
                 ))}
-                <span className={cn(linkBaseClassName, link, "absolute [&_svg]:size-4")}>
+                <span className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "absolute")}>
                   <EllipsisIcon />
                 </span>
               </div>

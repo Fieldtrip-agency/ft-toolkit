@@ -77,7 +77,7 @@ function PopoverFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="popover-footer"
       className={cn(
-        "-mx-5 mt-5 -mb-5 flex items-center justify-end gap-2 border-t px-5 py-3.5",
+        "mt-5 flex items-center justify-end gap-2",
         className,
       )}
       {...props}

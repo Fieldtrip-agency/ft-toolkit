@@ -12,7 +12,7 @@ export function LabeledField({ label, value, className }: LabeledFieldProps) {
   return (
     <Field className={cn("items-start gap-1.5", className)}>
       <FieldLabel className="text-sm font-normal text-muted-foreground">{label}</FieldLabel>
-      <FieldContent className="text-sm font-medium text-foreground tabular-nums">{value}</FieldContent>
+      <FieldContent className="text-base font-medium text-foreground tabular-nums">{value}</FieldContent>
     </Field>
   );
 }

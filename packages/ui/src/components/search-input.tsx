@@ -2,7 +2,7 @@
 
 import { Search, X } from "lucide-react";
 import type * as React from "react";
-import { Button } from "./button";
+import { IconButton } from "./icon-button";
 import { Input } from "./input";
 import { Spinner } from "./spinner";
 import { cn } from "../lib/utils";
@@ -55,19 +55,18 @@ export function SearchInput({
         )}
       />
       {showClear && (
-        <Button
-          type="button"
+        <IconButton
+          label="Clear search"
           variant="ghost"
           size="icon-xs"
-          aria-label="Clear search"
           onClick={() => onChange("")}
           className={cn(
-            "absolute top-1/2 -translate-y-1/2 text-subtle-foreground hover:text-foreground",
+            "absolute top-1/2 -translate-y-1/2 text-subtle-foreground",
             size === "sm" ? "right-0.5" : "right-1",
           )}
         >
           <X aria-hidden strokeWidth={3} />
-        </Button>
+        </IconButton>
       )}
     </div>
   );

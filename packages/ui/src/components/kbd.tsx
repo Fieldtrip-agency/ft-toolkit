@@ -4,7 +4,7 @@ import type * as React from "react";
 import { cn } from "../lib/utils";
 
 const kbdVariants = cva(
-  "pointer-events-none inline-flex w-fit items-center align-middle justify-center gap-1 rounded-sm border border-border bg-chip font-sans font-medium text-muted-foreground tabular-nums select-none in-data-[slot=tooltip-content]:border-primary-foreground/20 in-data-[slot=tooltip-content]:bg-primary-foreground/15 in-data-[slot=tooltip-content]:text-primary-foreground [&_svg:not([class*='size-'])]:size-3",
+  "pointer-events-none inline-flex w-fit items-center align-middle justify-center gap-1 rounded-sm bg-chip font-sans font-medium text-muted-foreground tabular-nums select-none in-data-[slot=tooltip-content]:bg-primary-foreground/15 in-data-[slot=tooltip-content]:text-primary-foreground [&_svg:not([class*='size-'])]:size-3",
   {
     variants: {
       size: {

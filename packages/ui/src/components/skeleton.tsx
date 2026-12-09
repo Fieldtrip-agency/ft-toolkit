@@ -9,7 +9,7 @@ function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="skeleton"
       aria-hidden
-      className={cn("rounded-md bg-muted animate-pulse motion-reduce:animate-none", className)}
+      className={cn("rounded-full bg-chip animate-pulse motion-reduce:animate-none", className)}
       {...props}
     />
   );

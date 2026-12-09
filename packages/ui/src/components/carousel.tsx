@@ -91,7 +91,7 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
 
   return (
     <div ref={carouselRef} className="overflow-x-auto" data-slot="carousel-content">
-      <div className={cn("flex h-full gap-2 backface-hidden touch-pan-y", className)} {...props} />
+      <div className={cn("flex h-full gap-3 backface-hidden touch-pan-y", className)} {...props} />
     </div>
   );
 }
@@ -115,7 +115,7 @@ type CarouselButtonProps = Omit<
 > & { label?: string };
 
 /** Scrolls back one page; disabled at the start. Place it where the design wants, such as a header beside CarouselNext. */
-function CarouselPrevious({ label = "Previous", size = "icon-sm", ...props }: CarouselButtonProps) {
+function CarouselPrevious({ label = "Previous", size = "icon-md", ...props }: CarouselButtonProps) {
   const { scrollPrev, canScrollPrev } = useCarousel();
   return (
     <IconButton
@@ -131,13 +131,14 @@ function CarouselPrevious({ label = "Previous", size = "icon-sm", ...props }: Ca
   );
 }
 
-function CarouselNext({ label = "Next", size = "icon-sm", ...props }: CarouselButtonProps) {
+function CarouselNext({ label = "Next", size = "icon-md", variant = "default", ...props }: CarouselButtonProps) {
   const { scrollNext, canScrollNext } = useCarousel();
   return (
     <IconButton
       data-slot="carousel-next"
       label={label}
       size={size}
+      variant={variant}
       disabled={!canScrollNext}
       onClick={scrollNext}
       {...props}

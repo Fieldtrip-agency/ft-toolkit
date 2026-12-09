@@ -12,6 +12,7 @@ import {
   overlayPanelClassName,
   useOverlayMotion,
 } from "../internal/overlay-motion";
+import { IconButton } from "./icon-button";
 import { PortalContainerProvider } from "./portal-container";
 
 const DialogOpenContext = React.createContext(false);
@@ -113,7 +114,7 @@ function DialogContent({
                 data-close-button={showCloseButton}
                 className={cn(
                   overlayPanelClassName,
-                  "group/dialog pointer-events-auto relative flex max-h-full w-full flex-col overflow-hidden rounded-3xl p-7 shadow-overlay outline-none",
+                  "group/dialog pointer-events-auto relative flex max-h-full w-full flex-col overflow-hidden rounded-3xl p-8 shadow-overlay outline-none",
                   dialogWidthClassName[size],
                   className,
                 )}
@@ -127,17 +128,21 @@ function DialogContent({
                 <PortalContainerProvider container={portalContainer}>
                   <div
                     data-slot="dialog-body"
-                    className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-6 *:data-[slot=field-group]:gap-6"
+                    className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-7 *:data-[slot=field-group]:gap-6"
                   >
                     {children}
                   </div>
                   {showCloseButton && (
-                    <DialogPrimitive.Close
-                      data-slot="dialog-close"
-                      className="absolute top-6 right-6 z-10 flex size-8 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors duration-(--duration-fast) ease-out-expo hover:bg-muted hover:text-foreground focus-visible:focus-ring disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
-                    >
-                      <XIcon />
-                      <span className="sr-only">Close</span>
+                    <DialogPrimitive.Close asChild>
+                      <IconButton
+                        data-slot="dialog-close"
+                        label="Close"
+                        variant="secondary"
+                        size="icon-sm"
+                        className="absolute top-7 right-7 z-10"
+                      >
+                        <XIcon />
+                      </IconButton>
                     </DialogPrimitive.Close>
                   )}
                 </PortalContainerProvider>
@@ -155,7 +160,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-header"
       className={cn(
-        "flex flex-col gap-1.5 text-left group-data-[close-button=true]/dialog:pe-8",
+        "flex flex-col gap-3 text-left group-data-[close-button=true]/dialog:pe-10",
         className,
       )}
       {...props}
@@ -191,7 +196,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-footer"
-      className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
+      className={cn("flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end", className)}
       {...props}
     />
   );
@@ -214,7 +219,7 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn("text-sm text-pretty text-muted-foreground", className)}
+      className={cn("text-base text-pretty text-muted-foreground", className)}
       {...props}
     />
   );

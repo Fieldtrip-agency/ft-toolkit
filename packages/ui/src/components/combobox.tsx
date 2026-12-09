@@ -17,6 +17,8 @@ import {
   baseUiPanelMotionClassName,
   chipClassName,
   chipRemoveClassName,
+  fieldSurfaceClassName,
+  inkHoverClassName,
   listboxGroupClassName,
   listboxIndicatorClassName,
   listboxItemClassName,
@@ -27,6 +29,7 @@ import {
 } from "../internal/control-styles"
 import { usePortalContainer } from "./portal-container"
 import { selectTriggerClassName } from "./select"
+import { Tooltip } from "./tooltip"
 
 const VISIBLE_CHIP_LIMIT = 3
 
@@ -97,15 +100,17 @@ function ComboboxSelectTrigger({
 
 function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
   return (
-    <ComboboxPrimitive.Clear
-      data-slot="combobox-clear"
-      aria-label="Clear selection"
-      render={<InputGroupButton variant="ghost" size="icon-xs" />}
-      className={cn(className)}
-      {...props}
-    >
-      <XIcon className="pointer-events-none" />
-    </ComboboxPrimitive.Clear>
+    <Tooltip content="Clear selection">
+      <ComboboxPrimitive.Clear
+        data-slot="combobox-clear"
+        aria-label="Clear selection"
+        render={<InputGroupButton variant="ghost" size="icon-xs" />}
+        className={cn(className)}
+        {...props}
+      >
+        <XIcon className="pointer-events-none" />
+      </ComboboxPrimitive.Clear>
+    </Tooltip>
   )
 }
 
@@ -136,16 +141,20 @@ function ComboboxInput({
       />
       <InputGroupAddon align="inline-end">
         {showTrigger && (
-          <InputGroupButton
-            size="icon-xs"
-            variant="ghost"
-            asChild
-            data-slot="input-group-button"
-            className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
-            disabled={disabled}
-          >
-            <ComboboxTrigger />
-          </InputGroupButton>
+          // Open, the field itself turns white with an ink edge; an ink disc on its chevron would say it twice.
+          <Tooltip content="Show options">
+            <InputGroupButton
+              size="icon-xs"
+              variant="ghost"
+              asChild
+              aria-label="Show options"
+              data-slot="input-group-button"
+              className="group-has-data-[slot=combobox-clear]/input-group:hidden data-popup-open:bg-transparent data-popup-open:[&_svg]:text-subtle-foreground"
+              disabled={disabled}
+            >
+              <ComboboxTrigger />
+            </InputGroupButton>
+          </Tooltip>
         )}
         {showClear && <ComboboxClear disabled={disabled} />}
       </InputGroupAddon>
@@ -187,7 +196,7 @@ function ComboboxContent({
             className={cn(
               listboxPanelClassName,
               baseUiPanelMotionClassName,
-              "group/combobox-content relative max-h-96 outline-none w-(--anchor-width) max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) overflow-hidden *:data-[slot=input-group]:m-1.5 *:data-[slot=input-group]:h-9 *:data-[slot=input-group]:rounded-full *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:border-transparent *:data-[slot=input-group]:bg-muted *:data-[slot=input-group]:shadow-none",
+              "group/combobox-content relative max-h-96 outline-none w-(--anchor-width) max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) overflow-hidden *:data-[slot=input-group]:m-1.5 *:data-[slot=input-group]:h-9 *:data-[slot=input-group]:rounded-full *:data-[slot=input-group]:mb-0",
               className
             )}
             {...props}
@@ -222,7 +231,7 @@ function ComboboxItem({
       data-slot="combobox-item"
       className={cn(
         listboxItemClassName,
-        "pr-10 data-highlighted:bg-muted data-highlighted:text-foreground",
+        "pr-10 data-highlighted:bg-hover data-highlighted:text-foreground",
         className
       )}
       {...props}
@@ -310,7 +319,13 @@ function ComboboxChips({
       data-slot="combobox-chips"
       data-size={size}
       className={cn(
-        "flex min-h-control-default rounded-xl data-[size=sm]:min-h-control-sm data-[size=sm]:py-px flex-wrap items-center gap-1 border border-input bg-card bg-clip-padding px-4 py-0.5 text-sm shadow-hairline transition-[color,border-color,box-shadow] duration-(--duration-fast) ease-out-expo hover:border-ring/40 has-[input:focus-visible]:focus-ring has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:pl-0.5",
+        fieldSurfaceClassName,
+        "flex min-h-control-default rounded-xl data-[size=sm]:min-h-control-sm data-[size=sm]:py-px flex-wrap items-center gap-1 px-4 py-0.5 text-sm has-data-[slot=combobox-chip]:pl-0.5",
+        "has-[input:focus-visible]:focus-field has-[input[aria-expanded=true]]:focus-field",
+        "has-aria-invalid:not-has-[input:focus-visible]:not-has-[input[aria-expanded=true]]:field-invalid",
+        // The chips take the fill around the field, which the field's own fill always differs from: white on the
+        // grey field, grey on a grey group's white field; the chip grey once the field turns white.
+        "[--chip:var(--surface)] has-[input:focus-visible]:[--chip:var(--color-chip)] has-[input[aria-expanded=true]]:[--chip:var(--color-chip)]",
         className
       )}
       {...props}
@@ -326,6 +341,7 @@ function ComboboxChip({
 }: ComboboxPrimitive.Chip.Props & {
   showRemove?: boolean
 }) {
+  const removeLabel = typeof children === "string" ? `Remove ${children}` : "Remove"
   return (
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
@@ -338,14 +354,16 @@ function ComboboxChip({
     >
       {children}
       {showRemove && (
-        <ComboboxPrimitive.ChipRemove
-          render={<Button variant="ghost" size="icon-xs" />}
-          aria-label={typeof children === "string" ? `Remove ${children}` : "Remove"}
-          className={cn("size-6", chipRemoveClassName)}
-          data-slot="combobox-chip-remove"
-        >
-          <XIcon className="pointer-events-none" />
-        </ComboboxPrimitive.ChipRemove>
+        <Tooltip content={removeLabel}>
+          <ComboboxPrimitive.ChipRemove
+            render={<Button variant="ghost" size="icon-xs" />}
+            aria-label={removeLabel}
+            className={cn("size-6", chipRemoveClassName, inkHoverClassName)}
+            data-slot="combobox-chip-remove"
+          >
+            <XIcon className="pointer-events-none" />
+          </ComboboxPrimitive.ChipRemove>
+        </Tooltip>
       )}
     </ComboboxPrimitive.Chip>
   )

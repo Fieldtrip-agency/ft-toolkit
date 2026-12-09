@@ -13,7 +13,7 @@ function classesOf(markup: string, slot: string) {
 }
 
 describe("TabsList", () => {
-  it("sets its pills at the control heights on a muted track", () => {
+  it("sets its pills at the control heights on the surface control fill", () => {
     const markup = renderToStaticMarkup(
       <Tabs defaultValue="active">
         <TabsList tabs={TABS} />
@@ -22,6 +22,6 @@ describe("TabsList", () => {
 
     expect(classesOf(markup, "tabs-trigger")).toContain("data-[size=default]:h-control-sm");
     expect(classesOf(markup, "tabs-trigger")).toContain("data-[size=sm]:h-control-xs");
-    expect(classesOf(markup, "tabs-list")).toContain("bg-muted");
+    expect(classesOf(markup, "tabs-list")).toContain("bg-control");
   });
 });

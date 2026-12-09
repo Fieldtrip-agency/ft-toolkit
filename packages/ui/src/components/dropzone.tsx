@@ -124,13 +124,13 @@ function Dropzone({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={cn(
-        "group/dropzone flex w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-foreground/20 bg-card px-6 py-8 text-center",
-        "transition-[background-color,border-color,box-shadow] duration-(--duration-fast) ease-out-expo",
-        "hover:border-ring/40 hover:bg-muted/30",
+        "group/dropzone flex w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl bg-control px-6 py-14 text-center",
+        "transition-[box-shadow,background-color] duration-(--duration-fast) ease-out-expo",
+        "hover:control-edge",
         "has-[input:focus-visible]:focus-ring",
-        "data-dragging:border-solid data-dragging:border-ring data-dragging:bg-accent/60",
-        "data-invalid:border-destructive/60",
-        "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:border-foreground/20 data-disabled:hover:bg-card",
+        "data-dragging:bg-primary",
+        "data-invalid:shadow-[inset_0_0_0_1px_var(--color-destructive)]",
+        "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:shadow-none",
         className,
       )}
     >
@@ -149,20 +149,24 @@ function Dropzone({
       <span
         aria-hidden
         className={cn(
-          "mb-1.5 flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground",
-          "transition-transform duration-(--duration-base) ease-out-expo group-data-dragging/dropzone:-translate-y-0.5 group-data-dragging/dropzone:bg-card",
+          "mb-3 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground [&_svg]:size-5",
+          "transition-[translate,color,background-color] duration-(--duration-base) ease-out-expo group-data-dragging/dropzone:-translate-y-0.5 group-data-dragging/dropzone:bg-card group-data-dragging/dropzone:text-foreground",
         )}
       >
-        <Upload className="size-4" />
+        <Upload />
       </span>
-      <span className="text-sm font-medium text-foreground">{title}</span>
+      <span className="text-lead font-medium text-foreground group-data-dragging/dropzone:text-primary-foreground">
+        {title}
+      </span>
       {message ? (
         <span
           id={messageId}
           role={error ? "alert" : undefined}
           className={cn(
             "text-sm",
-            error ? "text-destructive-foreground" : "text-muted-foreground",
+            error
+              ? "text-destructive-foreground"
+              : "text-muted-foreground group-data-dragging/dropzone:text-primary-foreground/70",
           )}
         >
           {message}
@@ -206,8 +210,8 @@ function DropzoneFile({
       <ItemMedia>
         <span
           className={cn(
-            "flex size-8 items-center justify-center rounded-md",
-            error ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground",
+            "flex size-10 items-center justify-center rounded-full",
+            error ? "bg-destructive-light text-destructive-foreground" : "bg-control text-foreground",
           )}
         >
           <FileText className="size-4" />
@@ -231,7 +235,7 @@ function DropzoneFile({
           </span>
         </ItemDescription>
         {uploading ? (
-          <Progress value={progress} aria-label={`Uploading ${name}`} className="mt-1 h-1" />
+          <Progress value={progress} aria-label={`Uploading ${name}`} className="mt-1.5 h-2" />
         ) : null}
       </ItemContent>
       {onRetry || onRemove ? (

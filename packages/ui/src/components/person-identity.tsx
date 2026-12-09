@@ -78,7 +78,7 @@ export interface PersonIdentityProps extends PersonIdentityProfile {
   description?: ReactNode;
   /** `sm` a 24px avatar beside a muted name, for table cells (32px with a description); `md` a 32px avatar with the name in foreground, for lists; `lg` a 40px avatar, for a page or panel header. */
   size?: keyof typeof IDENTITY_SIZE;
-  /** Right after the name in a list or table row: a role Badge or a StatusDot. Not in a header: a
+  /** Right after the name in a list or table row: a role `Badge size="sm"` or a StatusDot. Not in a header: a
    * record's tags and status go in `PageHeader meta`, beside the title. */
   badge?: ReactNode;
   className?: string;

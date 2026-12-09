@@ -6,12 +6,12 @@ import {
   type CSSProperties,
   type ComponentProps,
   createContext,
+  isValidElement,
   type ReactNode,
   useContext,
   useState,
 } from "react";
 import { cn } from "../lib/utils";
-import { Button } from "./button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "./dropdown-menu";
 import { IconButton } from "./icon-button";
 import { type NavLinkItem, NavLinks, type NavLinksProps } from "./nav-links";
@@ -75,16 +75,18 @@ type AppShellTopbarProps = AppShellSharedProps & AppShellTopbarSlots & Forbidden
 
 type AppShellProps = AppShellSidebarProps | AppShellTopbarProps;
 
+// The bar shares the page's side padding, and the trigger's negative margin puts its icon on the
+// page's content edge.
 const HEADER_VARIANTS = {
-  bordered: { header: "h-(--header-height) border-b", bar: "px-4", separator: "mx-2.5" },
-  plain: { header: "h-(--header-height)", bar: "px-4", separator: "mr-2.5" },
+  bordered: { header: "h-(--header-height) border-b", bar: "px-(--page-padding)", separator: "mx-2.5" },
+  plain: { header: "h-(--header-height)", bar: "px-(--page-padding)", separator: "mr-2.5" },
 } as const;
 
 const CONTENT_ID = "app-shell-content";
 
 // Scroll padding keeps a focused row clear of a sticky `PageToolbar` (its offset, 44px controls and backdrop).
 const CONTENT_CLASS =
-  "flex min-h-0 min-w-0 flex-1 scroll-pt-16 flex-col overflow-y-auto outline-none";
+  "scroll-area flex min-h-0 min-w-0 flex-1 scroll-pt-16 flex-col overflow-y-auto outline-none";
 
 function AppShellSkipLink() {
   return (
@@ -100,21 +102,43 @@ function AppShellSkipLink() {
 type AppShellTitleProps = ComponentProps<"span"> & {
   /** Renders the child element, usually the router's Link to the home page. */
   asChild?: boolean;
+  /** What the sidebar shows in place of the name when it collapses to icons; the name's first character by default. */
+  monogram?: string;
 };
 
-/** The app's name at the top-left of the shell, in `sidebarHeader` or `topbarBrand`: a wordmark in Diplomat, the name only, no logo or version, the same in every app. */
-function AppShellTitle({ asChild = false, className, ...props }: AppShellTitleProps) {
+function textOf(node: ReactNode): string | undefined {
+  if (typeof node === "string") return node;
+  if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children);
+  return undefined;
+}
+
+/** The app's name at the top-left of the shell, in `sidebarHeader` or `topbarBrand`: a wordmark in Diplomat, the name only, no logo or version, the same in every app. It becomes its monogram when the sidebar collapses to icons. */
+function AppShellTitle({ asChild = false, monogram, className, children, ...props }: AppShellTitleProps) {
   const Comp = asChild ? Slot.Root : "span";
+  const monogramText = monogram ?? textOf(children)?.trim().charAt(0);
+  // The name fades through its colour, not its opacity: with `asChild` it is the link's own text, and
+  // an opacity on the link would fade the monogram inside it too.
   return (
     <Comp
       data-slot="app-shell-title"
       className={cn(
-        "block overflow-x-clip rounded-md text-wordmark text-ellipsis whitespace-nowrap text-foreground outline-none focus-visible:focus-ring",
-        "in-data-[sidebar=header]:px-2 group-data-[collapsible=icon]:invisible",
+        "relative block min-w-0 overflow-x-clip rounded-md text-wordmark text-ellipsis whitespace-nowrap text-foreground outline-none transition-colors duration-(--duration-slow) ease-out-expo focus-visible:focus-ring",
+        "in-data-[sidebar=header]:px-3.5 group-data-[collapsible=icon]:text-transparent",
         className,
       )}
       {...props}
-    />
+    >
+      <Slot.Slottable>{children}</Slot.Slottable>
+      {monogramText ? (
+        <span
+          aria-hidden
+          data-slot="app-shell-monogram"
+          className="absolute inset-y-0 start-0 flex w-14 items-center justify-center text-foreground opacity-0 transition-opacity duration-(--duration-slow) ease-out-expo group-data-[collapsible=icon]:opacity-100"
+        >
+          {monogramText}
+        </span>
+      ) : null}
+    </Comp>
   );
 }
 
@@ -180,7 +204,7 @@ function AppShellTopbar({
   topbarNav,
   topbarActions,
   topbarNavAlign = "start",
-  headerVariant = "bordered",
+  headerVariant = "plain",
   children,
 }: AppShellTopbarProps) {
   const centered = topbarNavAlign === "center";
@@ -193,7 +217,7 @@ function AppShellTopbar({
       <header
         data-slot="app-shell-topbar"
         className={cn(
-          "flex h-(--header-height) shrink-0 items-center gap-1 px-3 md:gap-6 md:px-6",
+          "flex h-(--header-height) shrink-0 items-center gap-1 px-3 md:gap-6 md:px-(--page-padding)",
           headerVariant === "bordered" && "border-b",
           centered && "md:grid md:grid-cols-[1fr_auto_1fr]",
         )}
@@ -201,10 +225,9 @@ function AppShellTopbar({
         {topbarNav ? (
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon-sm" className="text-muted-foreground md:hidden">
+              <IconButton label="Open menu" variant="ghost" size="icon-sm" className="text-muted-foreground md:hidden">
                 <MenuIcon />
-                <span className="sr-only">Open menu</span>
-              </Button>
+              </IconButton>
             </SheetTrigger>
             <SheetContent side="left" className="gap-0 bg-sidebar p-0 data-[side=left]:w-72">
               <SheetHeader className="flex-row items-center justify-between gap-2 border-b border-sidebar-border px-3 py-2.5">
@@ -212,10 +235,9 @@ function AppShellTopbar({
                 <SheetDescription className="sr-only">Main navigation</SheetDescription>
                 <div className="min-w-0">{topbarBrand}</div>
                 <SheetClose asChild>
-                  <Button variant="ghost" size="icon-sm" className="shrink-0 text-muted-foreground">
+                  <IconButton label="Close menu" variant="ghost" size="icon-sm" className="shrink-0 text-muted-foreground">
                     <XIcon />
-                    <span className="sr-only">Close menu</span>
-                  </Button>
+                  </IconButton>
                 </SheetClose>
               </SheetHeader>
               <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto p-3">
@@ -226,7 +248,7 @@ function AppShellTopbar({
             </SheetContent>
           </Sheet>
         ) : null}
-        <div className="flex min-w-0 shrink-0 items-center">{topbarBrand}</div>
+        <div className="flex min-w-0 items-center md:shrink-0">{topbarBrand}</div>
         {topbarNav ? (
           <nav aria-label="Main" className="hidden min-w-0 self-stretch md:flex">
             {topbarNav}
@@ -281,10 +303,10 @@ function AppShellSidebar({
   sidebarFooter,
   header,
   children,
-  variant = "sidebar",
-  collapsible = "offcanvas",
-  sidebarWidth = "16rem",
-  headerVariant = "bordered",
+  variant = "inset",
+  collapsible = "icon",
+  sidebarWidth = "16.5rem",
+  headerVariant = "plain",
   defaultOpen = true,
 }: AppShellSidebarProps) {
   const headerStyle = HEADER_VARIANTS[headerVariant];
@@ -305,15 +327,18 @@ function AppShellSidebar({
         <SidebarContent>{sidebar}</SidebarContent>
         {sidebarFooter ? <SidebarFooter>{sidebarFooter}</SidebarFooter> : null}
       </Sidebar>
+      {/* `--app-shell-inset` is the panel's top and bottom margin together; DetailLayout reads it to
+          cap its sticky side column. */}
       <SidebarInset
         className={cn(
           "max-h-svh min-h-0 overflow-hidden",
-          variant === "inset" && "md:max-h-[calc(100svh-var(--app-shell-inset))] md:[--app-shell-inset:1rem]",
+          variant === "inset" &&
+            "md:max-h-[calc(100svh-var(--app-shell-inset))] md:[--app-shell-inset:calc(2*var(--shell-inset))]",
         )}
       >
         <header className={cn("flex shrink-0 items-center gap-2", headerStyle.header)}>
           <div className={cn("flex w-full items-center gap-1", headerStyle.bar)}>
-            <SidebarTrigger className="-ml-1" />
+            <SidebarTrigger className="-ml-2.5" />
             <Separator orientation="vertical" size="sm" className={headerStyle.separator} />
             {header ? <div className="flex w-full min-w-0 items-center justify-between">{header}</div> : null}
           </div>

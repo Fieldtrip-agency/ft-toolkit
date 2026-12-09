@@ -8,7 +8,9 @@ import { growWithEmptyStateClassName } from "../internal/empty-state-fill";
 import { usePriorityOverflow } from "../internal/priority-overflow";
 import { DURATION_SECONDS, EASING_FUNCTION } from "../lib/easing";
 import { cn } from "../lib/utils";
+import { buttonVariants } from "./button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./dropdown-menu";
+import { IconButton } from "./icon-button";
 
 export type TabDefinition = {
   value: string;
@@ -22,27 +24,30 @@ type TabsVariant = "default" | "line";
 type TabsSize = "default" | "sm";
 
 // Gap equals the track padding, so the space between two pills matches the space at either end.
-// The line baseline is an inset shadow, not a border, so it adds no height to the row.
 const listClassName: Record<TabsVariant, string> = {
-  default: "w-fit gap-1 rounded-full bg-muted p-1",
-  line: "w-full gap-6 shadow-[inset_0_-1px_0_var(--color-border)]",
+  default: "w-fit gap-1.5 rounded-full bg-control p-1.5",
+  line: "w-full gap-6",
 };
 
 const triggerBaseClassName =
-  "relative isolate inline-flex flex-none items-center justify-center text-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--duration-fast) ease-out-expo hover:text-foreground focus-visible:focus-ring-inset disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground data-[state=open]:text-foreground";
+  "relative isolate inline-flex flex-none items-center justify-center text-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--duration-fast) ease-out-expo not-data-[state=active]:hover:text-foreground focus-visible:focus-ring-inset disabled:pointer-events-none disabled:opacity-50 data-[state=open]:text-foreground";
 
 const triggerClassName: Record<TabsVariant, string> = {
   default:
-    "rounded-full data-[size=default]:h-control-sm data-[size=default]:px-3.5 data-[size=sm]:h-control-xs data-[size=sm]:px-3",
-  line: "rounded-md px-1 data-[size=default]:h-10 data-[size=sm]:h-9",
+    "rounded-full data-[state=active]:text-primary-foreground data-[state=active]:outline-primary-foreground data-[size=default]:h-control-sm data-[size=default]:px-3.5 data-[size=sm]:h-control-xs data-[size=sm]:px-3",
+  line: "rounded-md px-1 data-[state=active]:text-foreground data-[size=default]:h-10 data-[size=sm]:h-9",
 };
 
+// The selected tab is an ink pill, like the active nav item: one "you are here" across the kit.
 // A positioned pill paints over its trigger's outline; -z-10 inside the isolated trigger keeps the
 // focus ring on top. The line indicator stays above it so the active underline still shows.
 const indicatorClassName: Record<TabsVariant, string> = {
-  default: "absolute inset-0 -z-10 bg-card shadow-raised",
+  default: "absolute inset-0 -z-10 bg-primary",
   line: "absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-foreground",
 };
+
+// The More menu is a round icon-only button as tall as the pills beside it.
+const moreButtonSize = { default: "icon-sm", sm: "icon-xs" } as const satisfies Record<TabsSize, string>;
 
 // Set inline, not as a class, so motion corrects the radius while the layout animation scales the pill.
 const pillRadiusStyle = { borderRadius: 9999 };
@@ -128,7 +133,6 @@ function TabsList({
   const visibleTabs = tabs.filter((_, index) => isVisible(index));
   const hiddenTabs = tabs.filter((_, index) => !isVisible(index));
   const trackClassName = cn(listClassName[variant], className);
-  const moreTriggerClassName = cn(triggerBaseClassName, triggerClassName[variant], "[&_svg]:size-4");
 
   return (
     <div
@@ -186,13 +190,16 @@ function TabsList({
         </TabsPrimitive.List>
         {hiddenTabs.length > 0 ? (
           <DropdownMenu>
-            <DropdownMenuTrigger
-              data-slot="tabs-more"
-              data-size={size}
-              aria-label="More tabs"
-              className={moreTriggerClassName}
-            >
-              <EllipsisIcon aria-hidden />
+            <DropdownMenuTrigger asChild>
+              <IconButton
+                data-slot="tabs-more"
+                label="More tabs"
+                variant="ghost"
+                size={moreButtonSize[size]}
+                className="text-muted-foreground"
+              >
+                <EllipsisIcon aria-hidden />
+              </IconButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
@@ -233,7 +240,7 @@ function TabsList({
                 <TabLabel label={tab.label} />
               </span>
             ))}
-            <span data-size={size} className={cn(moreTriggerClassName, "absolute")}>
+            <span className={cn(buttonVariants({ variant: "ghost", size: moreButtonSize[size] }), "absolute")}>
               <EllipsisIcon />
             </span>
           </div>

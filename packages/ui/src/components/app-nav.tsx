@@ -61,6 +61,17 @@ type AppNavProps<Item extends AppNavItem, SubItem extends AppNavSubItem> = {
 
 const ROW_GROUP_CLASS = "group/app-nav-row";
 
+const TITLE_CLASS = "min-w-0 flex-1 truncate";
+
+// Collapsed to icons, the 56px rail would still show the title's first letters past the icon. A row
+// without an icon keeps them, since they are all the rail has to show for it.
+const TITLE_BESIDE_ICON_CLASS =
+  "transition-opacity duration-(--duration-slow) ease-out-expo group-data-[collapsible=icon]:opacity-0";
+
+function AppNavTitle({ item }: { item: AppNavItem }) {
+  return <span className={cn(TITLE_CLASS, item.icon && TITLE_BESIDE_ICON_CLASS)}>{item.title}</span>;
+}
+
 // The actions sit over the end of the row on fine pointers, so the trailing content makes way while
 // they show; touch screens have no hover, so there the row keeps room for them instead.
 const ROW_WITH_ACTIONS_CLASS = "pointer-coarse:pe-8";
@@ -71,7 +82,10 @@ const TRAILING_MAKES_WAY_CLASS =
 function AppNavCount({ count }: { count?: number }) {
   if (count == null) return null;
   return (
-    <span data-slot="app-nav-count" className="text-sm text-subtle-foreground tabular-nums">
+    <span
+      data-slot="app-nav-count"
+      className="text-sm text-subtle-foreground tabular-nums in-data-[active=true]:text-primary-foreground/70"
+    >
       {count}
     </span>
   );
@@ -103,6 +117,7 @@ function AppNavTrailing({
 
 // The `dots` Button hides itself in any row on hover alone, so inside this wrapper its visibility
 // is handed to the wrapper. An open menu keeps the actions visible while the pointer is on the menu.
+// Over the ink active row the actions turn white: their usual hover fill and ink icon would vanish.
 function AppNavActions({ children }: { children: ReactNode }) {
   return (
     <div
@@ -110,6 +125,7 @@ function AppNavActions({ children }: { children: ReactNode }) {
       className={cn(
         "absolute inset-y-0 end-1 flex items-center gap-0.5 transition-opacity duration-(--duration-fast) ease-out-expo [&_[data-variant=dots]]:opacity-100",
         "pointer-fine:opacity-0 pointer-fine:group-hover/app-nav-row:opacity-100 pointer-fine:group-focus-within/app-nav-row:opacity-100 pointer-fine:has-data-[state=open]:opacity-100",
+        "peer-data-[active=true]/menu-button:[&_button]:text-primary-foreground/70 peer-data-[active=true]/menu-button:[&_button:hover]:bg-primary-foreground/15 peer-data-[active=true]/menu-button:[&_button:hover]:text-primary-foreground peer-data-[active=true]/menu-button:[&_button[data-state=open]]:bg-primary-foreground/15 peer-data-[active=true]/menu-button:[&_button[data-state=open]]:text-primary-foreground",
         "group-data-[collapsible=icon]:hidden",
       )}
     >
@@ -178,7 +194,7 @@ function AppNavLinkRow<Item extends AppNavItem, SubItem extends AppNavSubItem>({
           item,
           <>
             {item.icon ? <item.icon /> : null}
-            <span className="min-w-0 flex-1 truncate">{item.title}</span>
+            <AppNavTitle item={item} />
             <AppNavTrailing item={item} />
           </>,
         )}
@@ -255,7 +271,7 @@ function AppNavParentRow<Item extends AppNavItem, SubItem extends AppNavSubItem>
         className={cn(item.actions != null && ROW_WITH_ACTIONS_CLASS)}
       >
         {item.icon ? <item.icon /> : null}
-        <span className="min-w-0 flex-1 truncate">{item.title}</span>
+        <AppNavTitle item={item} />
         <AppNavTrailing item={item}>
           <ChevronRight
             data-slot="app-nav-chevron"

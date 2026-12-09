@@ -13,7 +13,8 @@ import {
 } from "react-day-picker"
 
 import { cn } from "../lib/utils"
-import { Button, buttonVariants } from "./button"
+import { Button } from "./button"
+import { IconButton } from "./icon-button"
 
 function Calendar({
   className,
@@ -22,12 +23,19 @@ function Calendar({
   captionLayout = "label",
   buttonVariant = "ghost",
   formatters,
+  labels,
   components,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
 }) {
   const defaultClassNames = getDefaultClassNames()
+  const navButton = ({
+    "aria-label": label = "",
+    ...navProps
+  }: React.ComponentProps<"button">) => (
+    <IconButton label={label} variant={buttonVariant} size="icon-sm" {...navProps} />
+  )
 
   return (
     <DayPicker
@@ -44,6 +52,11 @@ function Calendar({
           date.toLocaleString("default", { month: "short" }),
         ...formatters,
       }}
+      labels={{
+        labelPrevious: () => "Previous month",
+        labelNext: () => "Next month",
+        ...labels,
+      }}
       classNames={{
         root: cn("w-fit", defaultClassNames.root),
         months: cn(
@@ -56,13 +69,11 @@ function Calendar({
           defaultClassNames.nav
         ),
         button_previous: cn(
-          buttonVariants({ variant: buttonVariant, size: "icon-sm" }),
-          "size-(--cell-size) text-muted-foreground select-none hover:text-foreground aria-disabled:opacity-50",
+          "size-(--cell-size) text-muted-foreground select-none aria-disabled:opacity-50",
           defaultClassNames.button_previous
         ),
         button_next: cn(
-          buttonVariants({ variant: buttonVariant, size: "icon-sm" }),
-          "size-(--cell-size) text-muted-foreground select-none hover:text-foreground aria-disabled:opacity-50",
+          "size-(--cell-size) text-muted-foreground select-none aria-disabled:opacity-50",
           defaultClassNames.button_next
         ),
         month_caption: cn(
@@ -74,7 +85,7 @@ function Calendar({
           defaultClassNames.dropdowns
         ),
         dropdown_root: cn(
-          "relative rounded-full border border-input bg-card shadow-hairline has-focus-visible:focus-ring",
+          "relative rounded-full bg-control transition-[box-shadow] duration-(--duration-fast) ease-out-expo hover:control-edge has-focus-visible:focus-ring",
           defaultClassNames.dropdown_root
         ),
         dropdown: cn(
@@ -119,7 +130,7 @@ function Calendar({
         range_middle: cn("rounded-none", defaultClassNames.range_middle),
         range_end: cn("rounded-r-full bg-muted", defaultClassNames.range_end),
         today: cn(
-          "text-foreground [&:not([data-selected=true])]:rounded-full [&:not([data-selected=true])]:bg-muted",
+          "text-foreground [&:not([data-selected=true])]:rounded-full [&:not([data-selected=true])]:bg-chip",
           defaultClassNames.today
         ),
         outside: cn(
@@ -164,6 +175,8 @@ function Calendar({
             <ChevronDownIcon className={cn("size-4", className)} {...props} />
           )
         },
+        PreviousMonthButton: navButton,
+        NextMonthButton: navButton,
         DayButton: CalendarDayButton,
         WeekNumber: ({ children, ...props }) => {
           return (

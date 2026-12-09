@@ -61,3 +61,21 @@ describe("Button geometry", () => {
     expect(classes).toContain("active:not-aria-[haspopup]:scale-95");
   });
 });
+
+describe("Button hover", () => {
+  const classesOf = (markup: string) => (markup.match(/class="([^"]*)"/)?.[1] ?? "").split(" ");
+
+  it("draws an edge on a hovered or open secondary button and never darkens its fill", () => {
+    const classes = classesOf(renderToStaticMarkup(<Button variant="secondary">Filters</Button>));
+
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "bg-control",
+        "hover:control-edge",
+        "data-popup-open:control-edge",
+        "data-[state=open]:control-edge",
+      ]),
+    );
+    expect(classes.filter((name) => /^(hover|data-.*):bg-/.test(name))).toEqual([]);
+  });
+});

@@ -24,19 +24,21 @@ function section(props: Partial<React.ComponentProps<typeof CollapsibleSection>>
 }
 
 describe("CollapsibleSection", () => {
-  it("draws a line under the header and pads the body on every side by default", () => {
+  it("separates header and body by spacing, never a line", () => {
     const markup = section();
 
-    expect(classOf(markup, "collapsible-content").split(" ")).toContain("border-t");
-    expect(classOf(markup, "collapsible-body").split(" ")).toContain("p-(--collapsible-pad)");
-    expect(classOf(markup, "collapsible-body")).not.toContain("pt-0");
+    expect(classOf(markup, "collapsible-content").split(" ")).not.toContain("border-t");
+    expect(classOf(markup, "collapsible-body").split(" ")).toContain("p-(--collapsible-body-pad)");
+    expect(classOf(markup, "collapsible-body").split(" ")).toContain("pt-0");
   });
 
-  it("drops the line and the body's top padding when divider is false", () => {
-    const markup = section({ divider: false });
-
-    expect(classOf(markup, "collapsible-content").split(" ")).not.toContain("border-t");
-    expect(classOf(markup, "collapsible-body").split(" ")).toContain("pt-0");
+  it("fills the chevron disc with ink while the section is open", () => {
+    expect(classOf(section({ defaultOpen: true }), "collapsible-chevron").split(" ")).toContain(
+      "bg-primary",
+    );
+    expect(
+      classOf(section({ defaultOpen: false }), "collapsible-chevron").split(" "),
+    ).not.toContain("bg-primary");
   });
 
   it("puts the chevron after the title by default and before it with chevron start", () => {
@@ -48,7 +50,10 @@ describe("CollapsibleSection", () => {
   });
 
   it("uses one padding for header and body, 20px by default and 14px when small", () => {
-    expect(classOf(section(), "collapsible-section")).toContain("[--collapsible-pad:--spacing(5)]");
+    const classes = classOf(section(), "collapsible-section");
+
+    expect(classes).toContain("[--collapsible-pad:--spacing(5)]");
+    expect(classes).toContain("[--collapsible-body-pad:var(--collapsible-pad)]");
     expect(classOf(section({ size: "sm" }), "collapsible-section")).toContain(
       "[--collapsible-pad:--spacing(3.5)]",
     );
@@ -57,12 +62,39 @@ describe("CollapsibleSection", () => {
     );
   });
 
-  it("frames header and body on one card surface in both variants", () => {
+  it("sets both variants on the grey surface, with no border", () => {
     for (const variant of ["default", "card"] as const) {
-      expect(classOf(section({ variant }), "collapsible-section").split(" ")).toEqual(
-        expect.arrayContaining(["border", "bg-card"]),
-      );
+      const classes = classOf(section({ variant }), "collapsible-section").split(" ");
+
+      expect(classes).toContain("surface-muted");
+      expect(classes).not.toContain("border");
+      expect(classes).not.toContain("border-border");
+      expect(classes).not.toContain("bg-card");
     }
+  });
+
+  it("turns white inside a grey Card, CardGroup or section, where a grey one would vanish", () => {
+    const classes = classOf(section(), "collapsible-section").split(" ");
+
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "in-data-[slot=card]:surface-card",
+        "in-data-[slot=card-group]:surface-card",
+        "in-data-[slot=collapsible-section]:surface-card",
+      ]),
+    );
+  });
+
+  it("rounds the card variant like a Card and holds its tiles 8px in, so their corners stay concentric", () => {
+    const classes = classOf(section({ variant: "card" }), "collapsible-section").split(" ");
+
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "rounded-2xl",
+        "[--collapsible-pad:var(--card-padding)]",
+        "[--collapsible-body-pad:--spacing(2)]",
+      ]),
+    );
   });
 
   it("names the toggle by its title alone and stretches it over the header", () => {

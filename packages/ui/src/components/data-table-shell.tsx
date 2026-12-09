@@ -11,12 +11,12 @@ const framedClassName = cn(
   "in-data-[slot=card]:-mx-(--card-padding) in-data-[slot=card]:rounded-none in-data-[slot=card]:border-0 in-data-[slot=card]:bg-transparent",
 );
 
-// Bleeds by the rows' inset (the table's unframed `--table-inset`, --spacing(2)), so cell text lines up
+// Bleeds by the rows' inset (the table's unframed `--table-inset`, --spacing(4)), so cell text lines up
 // with the page column and the hover tint reaches into the gutter. The table drops its row spacing
 // above the header and under the last row by `--table-bleed-y`: a margin on the shell would lose to
 // the page rhythm's, and the gap to a toolbar must be the page's own.
 const unframedClassName =
-  "-mx-2 in-data-[slot=card]:-mx-(--card-padding) [--table-bleed-y:--spacing(1.5)]";
+  "-mx-4 in-data-[slot=card]:-mx-(--card-padding) [--table-bleed-y:--spacing(1.5)]";
 
 // Inside a frame the rows stand off its edge; the table's first and last cells carry the inset.
 // Without a frame the cell text lines up with the content around the table; inside a Card the shell

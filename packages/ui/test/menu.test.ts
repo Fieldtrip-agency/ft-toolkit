@@ -13,18 +13,18 @@ import {
 const classesOf = (className: string) => className.split(" ");
 
 describe("Soft menu", () => {
-  it("sets 40px rows in medium weight, the checked one semibold", () => {
+  it("sets 36px rows in medium weight, the checked one semibold", () => {
     const item = classesOf(listboxItemClassName);
 
-    expect(item).toContain("min-h-control-md");
+    expect(item).toContain("min-h-control-sm");
     expect(item).toContain("font-medium");
     expect(item).toContain("data-[state=checked]:font-semibold");
   });
 
-  it("spaces rows 2px apart, in groups too, on a panel at least 168px wide", () => {
-    expect(classesOf(menuContentClassName)).toContain("min-w-42");
-    expect(classesOf(menuContentClassName)).toContain("gap-0.5");
-    expect(classesOf(menuGroupClassName)).toContain("gap-0.5");
+  it("stacks rows with no gap, in groups too, on a panel at least 168px wide", () => {
+    expect(classesOf(menuContentClassName)).toContain("min-w-48");
+    expect(classesOf(menuContentClassName)).not.toContain("gap-0.5");
+    expect(classesOf(menuGroupClassName)).not.toContain("gap-0.5");
   });
 
   it("runs the separator as wide as the row highlights", () => {

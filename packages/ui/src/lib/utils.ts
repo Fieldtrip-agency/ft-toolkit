@@ -27,8 +27,8 @@ const twMerge = extendTailwindMerge<"surface">({
           ],
         },
       ],
-      shadow: [{ shadow: ["hairline", "raised", "subtle", "elevated", "floating", "overlay"] }],
-      surface: ["surface-muted", "surface-card", "surface-highlight", "surface-tone"],
+      shadow: [{ shadow: ["elevated", "floating", "overlay"] }],
+      surface: ["surface-muted", "surface-card", "surface-tone", "surface-solid"],
     },
   },
 });

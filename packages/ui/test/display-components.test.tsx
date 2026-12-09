@@ -1,31 +1,32 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { Alert, AlertAction, AlertTitle } from "../src/components/alert";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "../src/components/avatar";
 import { Badge } from "../src/components/badge";
 import { InfoHint } from "../src/components/info-hint";
 import { kbdVariants } from "../src/components/kbd";
 import { PersonAvatar } from "../src/components/person-identity";
+import { Prose } from "../src/components/prose";
 import { StatusDot } from "../src/components/status-dot";
 import { TooltipProvider } from "../src/components/tooltip";
 
 describe("color on StatusDot and Badge", () => {
-  it("paints the dot with the colour instead of the tone", () => {
-    const markup = renderToStaticMarkup(
-      <StatusDot color="var(--color-turn-people)" label="With People" />,
-    );
+  it("paints the dot with the family's base instead of the tone", () => {
+    const markup = renderToStaticMarkup(<StatusDot color="cyan" label="With People" />);
 
-    expect(markup).toContain("background-color:var(--color-turn-people)");
-    expect(markup).not.toContain("bg-subtle-foreground");
+    expect(markup).toContain("bg-tone");
+    expect(markup).toContain("[--tone:var(--color-fieldtrip-cyan)]");
+    expect(markup).not.toContain("[--tone:var(--color-neutral)]");
   });
 
-  it("sets the badge colour variable and drops the variant's fill", () => {
+  it("sets the badge's family and drops the variant's fill", () => {
     const markup = renderToStaticMarkup(
-      <Badge color="var(--color-turn-finance)" dot>
+      <Badge color="amber" dot>
         With Finance
       </Badge>,
     );
 
-    expect(markup).toContain("--tone:var(--color-turn-finance)");
+    expect(markup).toContain("[--tone:var(--color-fieldtrip-amber)]");
     expect(markup).not.toContain("bg-primary ");
     expect(markup).toContain('data-variant="default"');
   });
@@ -62,7 +63,7 @@ describe("avatar stack", () => {
     );
     const classOf = (slot: string) =>
       markup.match(new RegExp(`data-slot="${slot}" class="([^"]+)"`))?.[1];
-    const opaqueFill = "bg-[color-mix(in_oklab,var(--foreground)_8%,var(--card))]";
+    const opaqueFill = "bg-[color-mix(in_oklab,var(--foreground)_8%,var(--surface))]";
     expect(classOf("avatar-group-count")).toContain(opaqueFill);
     expect(classOf("avatar-group-count")).not.toMatch(/(^|\s)bg-[a-z-]+\/\d/);
     expect(classOf("avatar-fallback")).toContain(`in-data-[slot=avatar-group]:${opaqueFill}`);
@@ -91,5 +92,34 @@ describe("Kbd", () => {
       expect(classes(size).filter((name) => name.startsWith("rounded-"))).toEqual(["rounded-sm"]);
     }
     expect(height("default")).not.toBe(height("sm"));
+  });
+});
+
+describe("Prose", () => {
+  it("fills code with the surface's chip, so it shows on a grey card as well as on white", () => {
+    const classes = renderToStaticMarkup(<Prose />)
+      .match(/class="([^"]*)"/)?.[1]
+      .replaceAll("&amp;", "&")
+      .replaceAll("&gt;", ">")
+      .split(" ");
+
+    expect(classes).toEqual(
+      expect.arrayContaining(["[&_:not(pre)>code]:bg-chip", "[&_pre]:bg-chip"]),
+    );
+    expect(classes?.filter((name) => name.endsWith(":bg-muted"))).toEqual([]);
+  });
+});
+
+describe("Alert", () => {
+  it("resets the white surface's fills, so its actions keep their pills inside a grey card", () => {
+    const markup = renderToStaticMarkup(
+      <Alert>
+        <AlertTitle>Release to share</AlertTitle>
+        <AlertAction>Share</AlertAction>
+      </Alert>,
+    );
+
+    expect(markup).toContain("surface-card");
+    expect(markup).not.toContain("bg-card");
   });
 });

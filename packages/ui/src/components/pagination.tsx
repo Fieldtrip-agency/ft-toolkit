@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
+import { IconButton } from "./icon-button";
 
 type PageItem = number | "ellipsis-start" | "ellipsis-end";
 
@@ -60,8 +61,7 @@ function Pagination({
   const lastRow = Math.min(currentPage * pageSize, total);
 
   const pageControl = (target: number, content: ReactNode, props: PageControlProps) => {
-    const disabled = props.disabled || target === currentPage;
-    if (getHref && !disabled) {
+    if (getHref && !props.current) {
       return (
         <Button asChild variant={props.variant} size={props.size} aria-label={props.label}>
           {renderLink(getHref(target), content)}
@@ -75,7 +75,6 @@ function Pagination({
         size={props.size}
         aria-label={props.label}
         aria-current={props.current ? "page" : undefined}
-        disabled={props.disabled}
         onClick={props.current ? undefined : () => onPageChange?.(target)}
         className={props.current ? "pointer-events-none" : undefined}
       >
@@ -84,31 +83,39 @@ function Pagination({
     );
   };
 
+  // Page numbers are text and keep the soft hover; the arrows are icon-only, so they take the ink and a tooltip.
+  const arrowControl = (target: number, icon: ReactNode, label: string, disabled: boolean) =>
+    getHref && !disabled ? (
+      <IconButton asChild variant="ghost" size="icon-sm" label={label}>
+        {renderLink(getHref(target), icon)}
+      </IconButton>
+    ) : (
+      <IconButton
+        variant="ghost"
+        size="icon-sm"
+        label={label}
+        disabled={disabled}
+        onClick={() => onPageChange?.(target)}
+      >
+        {icon}
+      </IconButton>
+    );
+
   return (
     <nav
       aria-label="Pagination"
       data-slot="pagination"
-      className={cn("flex min-w-0 flex-wrap items-center justify-between gap-(--gap-md)", className)}
+      className={cn("flex min-w-0 flex-col items-center gap-(--gap-sm)", className)}
     >
-      <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-        {total === 0
-          ? "No results"
-          : `Showing ${formatCount(firstRow)}–${formatCount(lastRow)} of ${formatCount(total)}`}
-      </p>
       {pageCount > 1 ? (
         <div className="flex items-center gap-1">
-          {pageControl(currentPage - 1, <ChevronLeft />, {
-            variant: "ghost",
-            size: "icon-sm",
-            label: "Previous page",
-            disabled: currentPage === 1,
-          })}
+          {arrowControl(currentPage - 1, <ChevronLeft />, "Previous page", currentPage === 1)}
           <ul className="hidden items-center gap-1 sm:flex">
             {getPageItems(currentPage, pageCount).map((item) => (
               <li key={item} className="flex">
                 {typeof item === "number" ? (
                   pageControl(item, formatCount(item), {
-                    variant: item === currentPage ? "outline" : "ghost",
+                    variant: item === currentPage ? "default" : "ghost",
                     size: "icon-sm",
                     label: `Page ${item}`,
                     current: item === currentPage,
@@ -127,24 +134,23 @@ function Pagination({
           <span className="px-2 text-sm text-muted-foreground tabular-nums sm:hidden">
             Page {formatCount(currentPage)} of {formatCount(pageCount)}
           </span>
-          {pageControl(currentPage + 1, <ChevronRight />, {
-            variant: "ghost",
-            size: "icon-sm",
-            label: "Next page",
-            disabled: currentPage === pageCount,
-          })}
+          {arrowControl(currentPage + 1, <ChevronRight />, "Next page", currentPage === pageCount)}
         </div>
       ) : null}
+      <p className="text-sm text-subtle-foreground tabular-nums" aria-live="polite">
+        {total === 0
+          ? "No results"
+          : `Showing ${formatCount(firstRow)}–${formatCount(lastRow)} of ${formatCount(total)}`}
+      </p>
     </nav>
   );
 }
 
 type PageControlProps = {
-  variant: "ghost" | "outline";
+  variant: "ghost" | "default";
   size: "icon-sm";
   label: string;
   current?: boolean;
-  disabled?: boolean;
 };
 
 type PaginationLoadMoreProps = {

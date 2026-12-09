@@ -6,7 +6,7 @@ import * as React from "react";
 
 import { cn } from "../lib/utils";
 import {
-  controlSurfaceClassName,
+  fieldSurfaceClassName,
   listboxGroupClassName,
   listboxIndicatorClassName,
   listboxItemClassName,
@@ -18,11 +18,7 @@ import {
   listboxSeparatorClassName,
   radixPanelMotionClassName,
 } from "../internal/control-styles";
-import {
-  toneColorClassName,
-  toneTextClassName,
-  toneTintClassName,
-} from "../internal/tone-styles";
+import { toneColorClassName, tonePillClassName } from "../internal/tone-styles";
 import { usePortalContainer } from "./portal-container";
 
 // Sentinel used internally so Radix never sees two items with the same value/key.
@@ -84,18 +80,15 @@ type SelectTriggerVariant = "default" | "ghost" | "badge";
 
 type SelectTriggerTone = "neutral" | "success" | "warning" | "info" | "destructive";
 
-// Only tone ink is dimmed for the chevron: the neutral text is already muted, and at 60% its chevron
-// fell to 2.4:1 on the hovered chip.
 const BADGE_TONED = cn(
-  toneTintClassName,
-  "hover:bg-tone-tint-hover data-[state=open]:bg-tone-tint-hover [&>svg:last-child]:opacity-60",
-  toneTextClassName,
+  tonePillClassName,
+  "hover:bg-tone-pill-hover data-[state=open]:bg-tone-pill-hover",
 );
 
-// The same tint and text as a toned Badge, so a status picker reads as the status pill beside it.
+// The same pill and text as a toned Badge, so a status picker reads as the status pill beside it.
 const badgeToneClassName: Record<SelectTriggerTone, string> = {
   neutral: cn(
-    "bg-chip text-muted-foreground hover:bg-tone-tint-hover data-[state=open]:bg-tone-tint-hover",
+    "bg-chip text-muted-foreground hover:bg-tone-pill-hover data-[state=open]:bg-tone-pill-hover",
     toneColorClassName.neutral,
   ),
   success: cn(BADGE_TONED, toneColorClassName.success),
@@ -106,15 +99,15 @@ const badgeToneClassName: Record<SelectTriggerTone, string> = {
 
 const selectTriggerVariantClassName: Record<SelectTriggerVariant, string> = {
   default: cn(
-    controlSurfaceClassName,
+    fieldSurfaceClassName,
     fieldRadiusClassName,
     controlHeightBySizeAttributeClassName,
-    "justify-between pr-3.5 pl-4 data-[size=sm]:pr-3 data-[size=sm]:pl-3.5 data-[state=open]:border-ring",
+    "justify-between pr-3.5 pl-4 data-[size=sm]:pr-3 data-[size=sm]:pl-3.5",
   ),
   ghost: cn(
     fieldRadiusClassName,
     controlHeightBySizeAttributeClassName,
-    "justify-between px-3 text-foreground hover:bg-muted data-[state=open]:bg-muted focus-visible:focus-ring aria-invalid:ring-1 aria-invalid:ring-destructive",
+    "justify-between px-3 text-foreground hover:bg-hover data-[state=open]:bg-hover focus-visible:focus-ring aria-invalid:ring-1 aria-invalid:ring-destructive",
   ),
   badge: cn(
     "gap-1 px-2.5 text-sm font-medium data-[size=default]:h-6.5 focus-visible:focus-ring disabled:cursor-default disabled:opacity-100 [&>svg:last-child]:size-3 [&>svg:last-child]:text-current disabled:[&>svg:last-child]:hidden",

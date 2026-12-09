@@ -1,3 +1,4 @@
+import { SearchX } from "lucide-react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { EmptyState } from "../src/components/empty-state";
@@ -70,6 +71,15 @@ describe("EmptyState frame", () => {
     expect(markup).not.toContain("bg-card");
   });
 
+  it("fills the icon disc with the surface's chip, so it shows on a grey card as well as on white", () => {
+    const classes = renderToStaticMarkup(<EmptyState icon={SearchX} title="No results" />)
+      .match(/data-slot="empty-state-icon"[^>]*class="([^"]*)"/)?.[1]
+      ?.split(" ");
+
+    expect(classes).toContain("bg-chip");
+    expect(classes).not.toContain("bg-muted");
+  });
+
   it("never frames a page-size message", () => {
     const markup = renderToStaticMarkup(<EmptyState size="page" title="Page not found" />);
 
@@ -101,10 +111,10 @@ describe("EmptyState sizes and actions", () => {
     expect(markup).toContain("Reference ERR_7F3K");
   });
 
-  it("draws a dashed frame for an empty slot", () => {
-    const markup = renderToStaticMarkup(<EmptyState title="No languages yet" frame="dashed" />);
+  it("sets an empty slot on a tile", () => {
+    const markup = renderToStaticMarkup(<EmptyState title="No languages yet" frame="tile" />);
 
-    expect(markup).toContain('data-frame="dashed"');
-    expect(markup).toContain("border-dashed");
+    expect(markup).toContain('data-frame="tile"');
+    expect(markup).toContain("surface-muted");
   });
 });

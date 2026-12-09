@@ -14,7 +14,7 @@ export const menuContentClassName = cn(
   listboxPanelClassName,
   radixPanelMotionClassName,
   listboxPanelPaddingClassName,
-  "z-50 min-w-42 overflow-x-hidden overflow-y-auto",
+  "z-50 min-w-48 overflow-x-hidden overflow-y-auto",
 );
 
 export const menuItemClassName = cn(

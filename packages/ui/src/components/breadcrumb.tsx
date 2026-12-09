@@ -11,6 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "./dropdown-menu";
+import { IconButton } from "./icon-button";
 import { TooltipContent, TooltipRoot, TooltipTrigger } from "./tooltip";
 
 type BreadcrumbLinkItem = { label: React.ReactNode; href: string };
@@ -22,7 +23,7 @@ type RenderBreadcrumbLink<Link extends BreadcrumbLinkItem> = (
 ) => React.ReactElement;
 
 const MAX_INLINE_LINKS = 2;
-// From md the sidebar takes 16rem, which leaves too little header room for inline links until lg.
+// From md the sidebar takes 16.5rem, which leaves too little header room for inline links until lg.
 const DESKTOP_ONLY = "hidden lg:inline-flex";
 
 const renderAnchor: RenderBreadcrumbLink<BreadcrumbLinkItem> = (link, content) => (
@@ -111,11 +112,10 @@ function BreadcrumbMenu<Link extends BreadcrumbLinkItem>({
     <>
       <BreadcrumbItem className={className}>
         <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label="Show more breadcrumbs"
-            className="flex h-7 items-center rounded-full px-2 outline-none transition-colors duration-(--duration-fast) ease-out-expo hover:bg-muted hover:text-foreground focus-visible:focus-ring data-[state=open]:bg-muted data-[state=open]:text-foreground"
-          >
-            <MoreHorizontal className="size-3.5" />
+          <DropdownMenuTrigger asChild>
+            <IconButton label="Show more breadcrumbs" size="icon-xs">
+              <MoreHorizontal />
+            </IconButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="max-w-72">
             {links.map((link) => (
@@ -148,7 +148,7 @@ function Breadcrumb<Link extends BreadcrumbLinkItem>({
         <TruncationTooltip content={link.label}>
           <Slot.Root
             data-slot="breadcrumb-link"
-            className="block max-w-40 truncate rounded-full px-1.5 py-1 outline-none transition-colors duration-(--duration-fast) ease-out-expo hover:bg-muted hover:text-foreground focus-visible:focus-ring"
+            className="block h-control-xs max-w-40 truncate leading-8 rounded-full bg-control px-3 font-medium text-foreground outline-none transition-shadow duration-(--duration-fast) ease-out-expo hover:control-edge focus-visible:focus-ring"
           >
             {renderLink(link, link.label)}
           </Slot.Root>
@@ -162,7 +162,7 @@ function Breadcrumb<Link extends BreadcrumbLinkItem>({
     <nav aria-label="breadcrumb" data-slot="breadcrumb" className={cn("min-w-0", className)}>
       <ol
         data-slot="breadcrumb-list"
-        className="flex items-center gap-0.5 text-sm text-muted-foreground"
+        className="flex items-center gap-1.5 text-sm text-muted-foreground"
       >
         {links.length > 0 && (
           <BreadcrumbMenu links={links} renderLink={renderLink} className="lg:hidden" />

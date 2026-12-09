@@ -33,7 +33,7 @@ function Meter({ value, label, "aria-label": ariaLabel, fill = false, className 
         value={percent}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabel || !hasLabel ? undefined : labelId}
-        className={cn("h-1 shrink-0", fill ? "flex-1" : "w-16")}
+        className={cn("shrink-0", fill ? "flex-1" : "w-24")}
       />
       {hasLabel ? (
         <span id={labelId} className="shrink-0 text-sm text-muted-foreground tabular-nums">

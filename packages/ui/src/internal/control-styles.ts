@@ -29,18 +29,47 @@ export const controlHeightBySizeAttributeClassName =
 /** Single-line fields are pills, like the buttons beside them; a textarea, a block InputGroup and the wrapping ComboboxChips field are rounded-xl instead. */
 export const fieldRadiusClassName = "rounded-full";
 
+/** Checkbox and radio keep an edge; text fields and triggers are filled (`fieldSurfaceClassName`). */
 export const controlSurfaceClassName = [
-  "border border-input bg-card shadow-hairline outline-none",
+  "border border-input bg-card outline-none",
   "transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) ease-out-expo",
-  "hover:border-ring/40",
+  "hover:border-subtle-foreground",
   "focus-visible:focus-ring",
-  "aria-invalid:border-destructive",
+  "aria-invalid:border-destructive aria-invalid:hover:border-destructive-foreground",
 ].join(" ");
 
-/** A read-only field keeps its value at full contrast on a muted surface; `:read-only` also matches
- * buttons and disabled fields, so only text fields use it. */
+// `aria-*` variants sort after `focus-visible` and `data-*`, so an ungated invalid edge would win over
+// the focus edge and focus on the field a user is sent back to would barely show.
+export const fieldSurfaceClassName = [
+  "border-0 bg-control outline-none",
+  "transition-[color,background-color,box-shadow] duration-(--duration-fast) ease-out-expo",
+  "hover:control-edge",
+  "focus-visible:focus-field data-[state=open]:focus-field aria-expanded:focus-field",
+  "aria-invalid:not-focus-visible:not-data-[state=open]:not-aria-expanded:field-invalid",
+].join(" ");
+
+/** A read-only field keeps its value at full contrast on the field fill, without the hover edge an editable
+ * one takes; `:read-only` also matches buttons and disabled fields, so only text fields use it. Gated
+ * like the invalid edge: the rule sorts after `focus-field` and would grey a focused or open field. */
 export const fieldReadOnlyClassName =
-  "read-only:not-disabled:bg-muted/60 read-only:not-disabled:shadow-none read-only:not-disabled:hover:border-input";
+  "read-only:not-disabled:not-focus-visible:not-data-[state=open]:not-aria-expanded:hover:shadow-none";
+
+/** The text of a single-line field, without its surface: an InputGroup's inner input takes the group's. */
+export const inputTextClassName =
+  "w-full min-w-0 px-4 text-base data-[size=sm]:px-3.5 md:text-sm selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50";
+
+/** The text of a textarea, without its surface, for the same reason. */
+export const textareaTextClassName =
+  "flex field-sizing-content min-h-20 w-full resize-none px-4 py-2.5 text-base md:text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
+
+/** Round icon-only buttons fill with ink on hover and while their menu is open; a logo button draws
+ * an edge instead. The svg rule turns an icon white even when an app coloured it, so it never sits grey on ink. */
+export const inkHoverClassName = [
+  "hover:bg-primary hover:text-primary-foreground hover:[&_svg]:text-primary-foreground",
+  "data-[state=open]:bg-primary data-[state=open]:text-primary-foreground data-[state=open]:[&_svg]:text-primary-foreground",
+  "data-popup-open:bg-primary data-popup-open:text-primary-foreground data-popup-open:[&_svg]:text-primary-foreground",
+  "has-[>img]:hover:bg-control has-[>img]:hover:control-edge has-[>img]:hover:text-current",
+].join(" ");
 
 /** Grows a small toggle's pointer target to at least 32px without moving the layout. */
 export const toggleHitAreaClassName = "relative after:absolute after:-inset-x-3 after:-inset-y-2";
@@ -51,31 +80,29 @@ export const choiceCardControlClassName =
 
 /** A picked-value pill (Chip, ComboboxChip): one look, the height comes from the caller. */
 export const chipClassName =
-  "inline-flex min-w-0 shrink-0 items-center rounded-full bg-chip font-medium whitespace-nowrap text-foreground";
+  "inline-flex min-w-0 shrink-0 items-center rounded-full bg-pill font-medium whitespace-nowrap text-foreground";
 
-/** The remove button inside a chip: ghost on the pill, so its hover darkens the pill tone. */
-export const chipRemoveClassName =
-  "text-muted-foreground hover:bg-foreground/8 hover:text-foreground";
+export const chipRemoveClassName = "text-muted-foreground";
 
 export const listboxPanelClassName =
   "rounded-lg bg-popover text-popover-foreground shadow-elevated";
 
 // Panel rounded-lg (18px) with p-1.5 (6px) leaves 12px for the items, so they are rounded-md.
-export const listboxPanelPaddingClassName = "flex flex-col gap-0.5 p-1.5";
+export const listboxPanelPaddingClassName = "flex flex-col p-1.5";
 
 // A group is one child of the panel's flex column, so its rows would lose the 2px between them.
-export const listboxGroupClassName = "flex flex-col gap-0.5";
+export const listboxGroupClassName = "flex flex-col";
 
 export const listboxItemClassName = [
-  "relative flex min-h-control-md w-full cursor-default items-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium outline-hidden select-none focus-visible:focus-ring-inset data-[state=checked]:font-semibold aria-selected:font-semibold",
+  "relative flex min-h-control-sm w-full cursor-default items-center gap-2.5 rounded-md px-3 py-1.5 text-sm font-medium outline-hidden select-none focus-visible:focus-ring-inset data-[state=checked]:font-semibold aria-selected:font-semibold",
   "data-disabled:pointer-events-none data-disabled:opacity-50",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
 ].join(" ");
 
 export const listboxIndicatorClassName =
-  "pointer-events-none absolute right-3.5 flex size-4 items-center justify-center text-foreground";
+  "pointer-events-none absolute right-3 flex size-4 items-center justify-center text-foreground";
 
-export const listboxLabelClassName = "px-3.5 pt-2 pb-1 text-sm text-subtle-foreground";
+export const listboxLabelClassName = "px-3 pt-2 pb-1 text-sm text-subtle-foreground";
 
 export const listboxSeparatorClassName = "pointer-events-none my-1.5 h-px shrink-0 bg-border";
 

@@ -1,5 +1,6 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { fileMatchesAccept, formatFileSize } from "../src/components/dropzone";
+import { Dropzone, fileMatchesAccept, formatFileSize } from "../src/components/dropzone";
 
 describe("fileMatchesAccept", () => {
   const video = { name: "Hook-V2.MP4", type: "video/mp4" };
@@ -22,5 +23,15 @@ describe("formatFileSize", () => {
     expect(formatFileSize(1024)).toBe("1 KB");
     expect(formatFileSize(8_400_000)).toBe("8 MB");
     expect(formatFileSize(10 * 1024 * 1024)).toBe("10 MB");
+  });
+});
+
+describe("Dropzone", () => {
+  it("is a filled tile with no dashed border and an ink icon disc", () => {
+    const markup = renderToStaticMarkup(<Dropzone onFiles={() => {}} />);
+
+    expect(markup).toContain("bg-control");
+    expect(markup).toContain("bg-primary");
+    expect(markup).not.toContain("border-dashed");
   });
 });

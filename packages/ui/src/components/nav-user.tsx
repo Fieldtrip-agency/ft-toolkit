@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronsUpDown, LogOut } from "lucide-react";
+import { ChevronDown, ChevronsUpDown } from "lucide-react";
 import type * as React from "react";
 import { getInitials } from "../lib/initials";
 import { cn } from "../lib/utils";
@@ -11,7 +11,6 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "./sidebar";
@@ -58,29 +57,17 @@ function UserSummary({ name, email, avatarUrl }: NavUserProfile) {
   );
 }
 
-/** The account menu's items: the user's avatar, name and email, the account items and Sign out.
+/** The account menu's items: the user's avatar, name and email, the account items and Sign out, as
+ * plain text rows with no icons and no separators (Sign out is not destructive).
  * NavUser renders it in its own menu; place it in a DropdownMenuContent to open it from another trigger. */
 function NavUserMenu({ children, onSignOut, ...profile }: NavUserProfile & NavUserMenuProps) {
   return (
     <>
-      <DropdownMenuLabel className="flex items-center gap-3 px-2.5 py-2">
+      <DropdownMenuLabel className="flex items-center gap-3 py-2">
         <UserSummary {...profile} />
       </DropdownMenuLabel>
-      {children ? (
-        <>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>{children}</DropdownMenuGroup>
-        </>
-      ) : null}
-      {onSignOut ? (
-        <>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={onSignOut}>
-            <LogOut />
-            Sign out
-          </DropdownMenuItem>
-        </>
-      ) : null}
+      {children ? <DropdownMenuGroup>{children}</DropdownMenuGroup> : null}
+      {onSignOut ? <DropdownMenuItem onSelect={onSignOut}>Sign out</DropdownMenuItem> : null}
     </>
   );
 }
@@ -98,10 +85,10 @@ function NavUserSidebar({ name, email, avatarUrl, ...menu }: Omit<NavUserProps, 
               data-slot="nav-user"
               data-variant="sidebar"
               tooltip={name}
-              className="h-14 gap-3 px-2.5 group-data-[collapsible=icon]:p-0! data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="h-14 gap-3 px-2.5 group-data-[collapsible=icon]:ps-1! data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <UserSummary {...profile} />
-              <ChevronsUpDown className="ml-auto text-subtle-foreground" />
+              <ChevronsUpDown className="ml-auto size-4! text-subtle-foreground" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -136,7 +123,7 @@ function NavUserAvatar({
         className={cn(
           "flex shrink-0 items-center gap-2 rounded-full outline-none transition-[box-shadow,background-color] duration-(--duration-fast) ease-out-expo focus-visible:focus-ring",
           showName
-            ? "md:h-11 md:py-1 md:pr-3 md:pl-1 md:hover:bg-muted md:data-[state=open]:bg-muted max-md:hover:ring-3 max-md:hover:ring-border max-md:data-[state=open]:ring-3 max-md:data-[state=open]:ring-border"
+            ? "md:h-11 md:py-1 md:pr-3 md:pl-1 md:hover:bg-hover md:data-[state=open]:bg-hover max-md:hover:ring-3 max-md:hover:ring-border max-md:data-[state=open]:ring-3 max-md:data-[state=open]:ring-border"
             : "hover:ring-3 hover:ring-border data-[state=open]:ring-3 data-[state=open]:ring-border",
         )}
       >

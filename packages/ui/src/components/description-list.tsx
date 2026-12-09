@@ -18,8 +18,8 @@ type DescriptionListProps = ComponentProps<"dl"> & {
   layout?: DescriptionLayout;
   /** `end` pushes inline values to the right edge, a receipt of amounts that line up on their last digit. */
   align?: DescriptionAlign;
-  /** Sets the list on a quiet near-white panel with a faint edge, one per section of a sheet or a
-   * card. Tiles are their own surfaces and ignore it. */
+  /** Sets the list on a tile, one per section of a sheet or a card. Tiles are their own surfaces and
+   * ignore it. */
   frame?: boolean;
   /** Faint rules between the rows of a framed inline list: a contained panel of label and value
    * pairs whose values sit far from their labels, a receipt. Ignored without `frame` or `inline`. */
@@ -30,7 +30,7 @@ const INLINE_COLUMNS = "grid-cols-[auto_minmax(0,1fr)] gap-x-4";
 
 // A divided list's rows share the panel edge's faint line. A row's 10px puts the first label's cap
 // height about 15px under the edge, level with the 16px sides.
-const DIVIDED_ROWS = "gap-y-0 px-4 py-0 divide-y divide-foreground/7";
+const DIVIDED_ROWS = "gap-y-0 px-5 py-1.5 divide-y divide-foreground/7";
 
 // Divided rows take a menu row's height, 40px (owner, 2026-11-24): a 20px line with 10px above and
 // below. The rule above a row is part of its 40px, so a ruled row gives 1px of its top.
@@ -64,7 +64,7 @@ function DescriptionList({
           "min-w-0",
           LIST_LAYOUT[layout],
           framed && panelClassName,
-          framed && (ruled ? DIVIDED_ROWS : "p-4"),
+          framed && (ruled ? DIVIDED_ROWS : "p-5"),
           className,
         )}
         {...props}
@@ -122,7 +122,7 @@ function itemClasses(layout: DescriptionLayout, list: ListContext, wide: boolean
       content: "",
     };
   return {
-    row: cn("flex max-w-full min-w-28 flex-[1_1_auto] flex-col gap-1 px-3 py-2.5", panelClassName),
+    row: cn("flex max-w-full min-w-28 flex-[1_1_auto] flex-col gap-1 px-4 py-3", panelClassName),
     label: "truncate text-sm leading-5 text-muted-foreground",
     value: "text-base font-medium",
     content: "truncate",
@@ -154,7 +154,7 @@ function DescriptionItem({
       <dt className={classes.label}>{label}</dt>
       <dd
         className={cn(
-          "min-w-0 text-sm break-words text-foreground tabular-nums",
+          "min-w-0 text-sm font-medium break-words text-foreground tabular-nums",
           classes.value,
         )}
       >

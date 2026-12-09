@@ -15,9 +15,11 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * The one focus indicator: a solid 2px ring with a 2px gap, at least 3:1 on every surface (theme.test.ts
- * holds that). Use `focus-visible:focus-ring`; `focus-ring-inset` draws inside for rows and menu items
- * whose container clips overflow.
+ * The one focus indicator: a solid 2px ink ring with a 2px gap, at least 3:1 on every surface
+ * (theme.test.ts holds that). Use `focus-visible:focus-ring`; `focus-ring-inset` draws inside for rows
+ * and menu items whose container clips overflow. On an ink fill (the active nav item) the ring turns
+ * white with `outline-primary-foreground`. A filled field is the exception that proves it: it turns
+ * white and takes an inset ink edge instead (`focus-field`), so a ring never doubles its edge.
  */
 @utility focus-ring {
   outline: 2px solid var(--ring);
@@ -29,80 +31,141 @@
   outline-offset: -2px;
 }
 
+@utility focus-field {
+  outline: none;
+  background-color: var(--color-card);
+  box-shadow: inset 0 0 0 1.5px var(--ring);
+}
+
+/* An invalid field's edge, at rest only: focus swaps it for the ink edge, or focus on the field a user is
+ * sent back to would show only as the fill turning white (1.10:1). The error text keeps the state. */
+@utility field-invalid {
+  box-shadow: inset 0 0 0 1.5px var(--color-destructive);
+}
+
 /*
  * Surface contexts: a surface sets the fills its neutral children read, as plain CSS variables, so
- * server components need no React context. A grey group (`surface-muted`) turns controls and chips
- * white, steps the hover fill to accent and tone tints down so nothing inside sinks, and matches
- * cutouts (`--surface`) to the grey. A white tile inside it (`surface-card`) switches everything back.
- * The coloured surfaces (`surface-highlight`, `surface-tone`) raise subtle text to muted, the lightest
- * level that holds AA on them. A hovered table row changes only `--surface`.
+ * server components need no React context. A cream tile (`surface-muted`) turns controls and row
+ * hovers white and matches cutouts (`--surface`) to the cream; badges and tracks stay grey-3 on every
+ * surface, and a removable pill (`--pill`) sits one step off its surface: cream on white, grey-3 on
+ * cream, so it is never white on grey. A white tile inside it (`surface-card`) switches
+ * everything back. A hovered table row changes only `--surface`.
  */
 @utility surface-muted {
   background-color: var(--color-muted);
   --surface: var(--color-muted);
   --control: var(--color-card);
-  --chip: var(--color-card);
-  --hover: var(--color-accent);
-  --track: color-mix(in oklab, var(--color-foreground) 20%, transparent);
-  --tone-tint-l: 0.9;
+  --chip: var(--color-chip);
+  --pill: var(--color-chip);
+  --hover: var(--color-card);
 }
 
-/* --color-control, --color-chip, --color-hover and --color-track are computed on :root, so they hold
- * the values on white whatever group the tile sits in; --tone-tint-l repeats :root's (theme.test.ts
- * holds the two equal). */
+/* --color-control, --color-chip and --color-hover are computed on :root, so they hold the values on
+ * white whatever group or tinted card the tile sits in. */
 @utility surface-card {
   background-color: var(--color-card);
   --surface: var(--color-card);
   --control: var(--color-control);
   --chip: var(--color-chip);
+  --pill: var(--color-muted);
   --hover: var(--color-hover);
-  --track: var(--color-track);
-  --tone-tint-l: 0.915;
 }
 
-@utility surface-highlight {
-  background-color: var(--color-highlight);
-  color: var(--color-highlight-foreground);
-  --surface: var(--color-highlight);
-  --subtle-foreground: var(--muted-foreground);
-}
-
-/* A tinted tile reads `--tone` like a badge, with more colour: its chroma cap stops at 0.07, where sky
- * would start to clip toward cyan. The recipe is written out because a var() of a recipe would resolve
- * on :root, where --tone is unset. */
+/* A tinted card or an alert: the family's light, every text in ink (muted fails AA on eight of the
+ * lights), white controls and chips (each light holds 1.18 or more against white). */
 @utility surface-tone {
-  background-color: oklab(
-    from var(--tone) var(--tone-tint-l)
-      calc(a * min(var(--tone-tint-chroma), var(--tone-tile-chroma-max) / hypot(a, b)))
-      calc(b * min(var(--tone-tint-chroma), var(--tone-tile-chroma-max) / hypot(a, b)))
-  );
-  --subtle-foreground: var(--muted-foreground);
+  background-color: var(--tone-light);
+  color: var(--color-foreground);
+  --surface: var(--tone-light);
+  --control: var(--color-card);
+  --chip: var(--color-card);
+  --pill: var(--color-card);
+  --hover: var(--color-card);
+  --muted-foreground: var(--foreground);
+  --subtle-foreground: var(--foreground);
+}
+
+/* The one emphasis card: the family's base with its on-colour for every text; ink when no family is set. */
+@utility surface-solid {
+  background-color: var(--tone, var(--color-foreground));
+  color: var(--tone-on, var(--color-primary-foreground));
+  --surface: var(--tone, var(--color-foreground));
+  --control: var(--color-card);
+  --chip: var(--color-card);
+  --pill: var(--color-card);
+  --hover: var(--color-card);
+  --muted-foreground: var(--tone-on, var(--primary-foreground));
+  --subtle-foreground: var(--tone-on, var(--primary-foreground));
+}
+
+/* A filled control's hover: an edge in grey-2, never a darker fill. Focus (`focus-field`) and the
+ * invalid edge sort after it and win. */
+@utility control-edge {
+  box-shadow: inset 0 0 0 1px var(--color-input);
+}
+
+/* An inner scroll area with a slim inset thumb that clears rounded corners. body's inherited
+ * scrollbar-color would switch Chromium's ::-webkit-scrollbar styling off, so this resets it.
+ * --scroll-gutter tells content how much of its end padding the gutter already takes (Page reads it). */
+@utility scroll-area {
+  --scroll-gutter: 12px;
+  scrollbar-gutter: stable;
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+  &::-webkit-scrollbar {
+    width: 12px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+    margin-block: 24px;
+  }
+  &::-webkit-scrollbar-thumb {
+    border: 4px solid transparent;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-foreground) 18%, transparent) padding-box;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklab, var(--color-foreground) 32%, transparent);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    --scroll-gutter: 0px;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-foreground) 20%, transparent) transparent;
+  }
 }
 
 /* A display role carries its face (Tailwind's text-* cannot): SwissNow for titles and figures,
- * Diplomat for the wordmark. A font-* class next to one of these roles does not change it. */
+ * Diplomat for the wordmark. A font-* class next to one of these roles does not change it;
+ * `face-diplomat` does, for page titles, the hero figure, page messages and card titles. It sets a
+ * variable, not font-family, so it wins whatever order the two utilities are emitted in, and loosens
+ * the tracking SwissNow needs. */
+@utility face-diplomat {
+  --display-face: var(--font-serif);
+  --tw-tracking: -0.015em;
+}
+
 @utility text-heading {
-  font-family: var(--font-display);
+  font-family: var(--display-face, var(--font-display));
 }
 
 @utility text-stat-sm {
-  font-family: var(--font-display);
+  font-family: var(--display-face, var(--font-display));
 }
 
 @utility text-title-sm {
-  font-family: var(--font-display);
+  font-family: var(--display-face, var(--font-display));
 }
 
 @utility text-title {
-  font-family: var(--font-display);
+  font-family: var(--display-face, var(--font-display));
 }
 
 @utility text-stat {
-  font-family: var(--font-display);
+  font-family: var(--display-face, var(--font-display));
 }
 
 @utility text-display {
-  font-family: var(--font-display);
+  font-family: var(--display-face, var(--font-display));
 }
 
 @utility text-wordmark {
@@ -156,10 +219,10 @@
   --text-heading--line-height: 1.1;
   --text-heading--letter-spacing: -0.025em;
   --text-heading--font-weight: 400;
-  --text-stat-sm: clamp(1.75rem, 1.6033rem + 0.6522vw, 2.125rem);
+  --text-stat-sm: 1.75rem;
   --text-stat-sm--line-height: 1;
-  --text-stat-sm--letter-spacing: -0.045em;
-  --text-stat-sm--font-weight: 400;
+  --text-stat-sm--letter-spacing: -0.035em;
+  --text-stat-sm--font-weight: 500;
   --text-title-sm: clamp(1.75rem, 1.6033rem + 0.6522vw, 2.125rem);
   --text-title-sm--line-height: 1;
   --text-title-sm--letter-spacing: -0.035em;
@@ -170,8 +233,8 @@
   --text-title--font-weight: 400;
   --text-stat: clamp(2rem, 1.8043rem + 0.8696vw, 2.5rem);
   --text-stat--line-height: 1;
-  --text-stat--letter-spacing: -0.045em;
-  --text-stat--font-weight: 400;
+  --text-stat--letter-spacing: -0.035em;
+  --text-stat--font-weight: 500;
   --text-display: clamp(2.75rem, 2.2609rem + 2.1739vw, 4rem);
   --text-display--line-height: 0.95;
   --text-display--letter-spacing: -0.045em;
@@ -197,32 +260,80 @@
   }
 }
 
-/* static: apps read these through var(--color-fieldtrip-<name>) for their own categories (a Badge
- * `color`), which Tailwind cannot see, so unused ones would be dropped. Base/light pairs from the
- * "Fieldtrip - Brand" Figma palette; ink has no light pair there, so it takes grey-3. */
+/* The Fieldtrip brand palette ("Fieldtrip - Brand" Figma): 21 families, each a base and a light tint,
+ * with the on-colour that reads on the base (orange and olive hold it for large text only), and the
+ * grey ladder. Apps reach a family through a `color` prop. static: Tailwind cannot see those uses, so
+ * unused families would be dropped. */
 @theme static {
-  --color-fieldtrip-ink: #191910;
-  --color-fieldtrip-ink-light: #e4e4df;
-  --color-fieldtrip-olive: #8e8003;
-  --color-fieldtrip-olive-light: #d2cc9a;
   --color-fieldtrip-orange: #ea4112;
   --color-fieldtrip-orange-light: #f6b3a0;
-  --color-fieldtrip-mauve: #b398ad;
-  --color-fieldtrip-mauve-light: #e1d6de;
-  --color-fieldtrip-brown: #ad7b53;
-  --color-fieldtrip-brown-light: #decaba;
-  --color-fieldtrip-green: #157428;
-  --color-fieldtrip-green-light: #a1c8a9;
-  --color-fieldtrip-spring: #46b832;
-  --color-fieldtrip-spring-light: #b5e3ad;
-  --color-fieldtrip-yellow: #f9d317;
-  --color-fieldtrip-yellow-light: #fdeda2;
-  --color-fieldtrip-sky: #46bdf0;
-  --color-fieldtrip-sky-light: #b5e5f9;
+  --color-fieldtrip-on-orange: #191910;
+  --color-fieldtrip-amber: #f48a03;
+  --color-fieldtrip-amber-light: #fad09a;
+  --color-fieldtrip-on-amber: #191910;
+  --color-fieldtrip-peach: #ffc592;
+  --color-fieldtrip-peach-light: #ffe8d3;
+  --color-fieldtrip-on-peach: #191910;
+  --color-fieldtrip-rust: #c1521f;
+  --color-fieldtrip-rust-light: #e6baa5;
+  --color-fieldtrip-on-rust: #ffffff;
+  --color-fieldtrip-tan: #ad7b53;
+  --color-fieldtrip-tan-light: #decaba;
+  --color-fieldtrip-on-tan: #191910;
+  --color-fieldtrip-brown: #43290f;
+  --color-fieldtrip-brown-light: #b4a99f;
+  --color-fieldtrip-on-brown: #ffffff;
+  --color-fieldtrip-maroon: #680c28;
+  --color-fieldtrip-maroon-light: #c39ea9;
+  --color-fieldtrip-on-maroon: #ffffff;
   --color-fieldtrip-pink: #ff97ab;
   --color-fieldtrip-pink-light: #ffd5dd;
-  --color-fieldtrip-powder: #bccfef;
-  --color-fieldtrip-powder-light: #e4ecf9;
+  --color-fieldtrip-on-pink: #191910;
+  --color-fieldtrip-magenta: #ed63d3;
+  --color-fieldtrip-magenta-light: #f8c1ee;
+  --color-fieldtrip-on-magenta: #191910;
+  --color-fieldtrip-mauve: #b398ad;
+  --color-fieldtrip-mauve-light: #e1d6de;
+  --color-fieldtrip-on-mauve: #191910;
+  --color-fieldtrip-yellow: #f9d317;
+  --color-fieldtrip-yellow-light: #fdeda2;
+  --color-fieldtrip-on-yellow: #191910;
+  --color-fieldtrip-olive: #8e8003;
+  --color-fieldtrip-olive-light: #d2cc9a;
+  --color-fieldtrip-on-olive: #191910;
+  --color-fieldtrip-olive-deep: #534b03;
+  --color-fieldtrip-olive-deep-light: #bab79a;
+  --color-fieldtrip-on-olive-deep: #ffffff;
+  --color-fieldtrip-green: #46b832;
+  --color-fieldtrip-green-light: #b5e3ad;
+  --color-fieldtrip-on-green: #191910;
+  --color-fieldtrip-green-mid: #157428;
+  --color-fieldtrip-green-mid-light: #a1c8a9;
+  --color-fieldtrip-on-green-mid: #ffffff;
+  --color-fieldtrip-green-deep: #194a36;
+  --color-fieldtrip-green-deep-light: #a3b7ae;
+  --color-fieldtrip-on-green-deep: #ffffff;
+  --color-fieldtrip-sage: #95b9ad;
+  --color-fieldtrip-sage-light: #d5e3de;
+  --color-fieldtrip-on-sage: #191910;
+  --color-fieldtrip-cyan: #46bdf0;
+  --color-fieldtrip-cyan-light: #b5e5f9;
+  --color-fieldtrip-on-cyan: #191910;
+  --color-fieldtrip-blue: #bccfef;
+  --color-fieldtrip-blue-light: #e4ecf9;
+  --color-fieldtrip-on-blue: #191910;
+  --color-fieldtrip-indigo: #2b3592;
+  --color-fieldtrip-indigo-light: #aaaed4;
+  --color-fieldtrip-on-indigo: #ffffff;
+  --color-fieldtrip-taupe: #cfc1b6;
+  --color-fieldtrip-taupe-light: #ece6e2;
+  --color-fieldtrip-on-taupe: #191910;
+  --color-fieldtrip-ink: #191910;
+  --color-fieldtrip-grey-1: #85857f;
+  --color-fieldtrip-grey-2: #aaaaa4;
+  --color-fieldtrip-grey-3: #e4e4df;
+  --color-fieldtrip-grey-4: #f3f3ef;
+  --color-fieldtrip-grey-5: #f7f7f3;
 }
 
 @theme inline {
@@ -249,41 +360,20 @@
   --color-info-foreground: var(--info-foreground);
   --color-neutral: var(--neutral);
   --color-brand: var(--brand);
+  --color-destructive-light: var(--destructive-light);
   /*
-   * Toned surfaces (status badges, the badge Select, Alert, a warning IconButton) read `--tone`, set on
-   * the element, and keep its hue at a fixed lightness: a translucent tint of a mid-tone darkens toward
-   * grey instead. The chroma caps keep light tints and dark inks inside sRGB, where a clipped blue
-   * drifts to cyan, and let a low-chroma tone (stone, mauve) keep its full colour. Solid keeps the
-   * tone's own colour once it is dark enough for white on it, else darkens it to --tone-solid-l-max.
-   * A grey group lowers --tone-tint-l so a tint still stands out on it. theme.test.ts checks AA and hue.
-   * The recipes scale a and b in oklab rather than capping c in oklch: Chromium 159 reads an sRGB colour
-   * under 0.02 chroma with no hue in oklch(from …) and paints it at 0°, so a grey app colour turned pink.
+   * A toned surface (status badge, the badge Select, Alert, a tinted Card) reads its family from the
+   * element: `--tone` the base, `--tone-light` the tint, `--tone-pill` the pill, `--tone-on` the text
+   * on the base. Exact brand values, so no hue drifts. tone-styles.ts sets them per family and status.
    */
-  --color-tone-tint: oklab(
-    from var(--tone) var(--tone-tint-l)
-      calc(a * min(var(--tone-tint-chroma), var(--tone-tint-chroma-max) / hypot(a, b)))
-      calc(b * min(var(--tone-tint-chroma), var(--tone-tint-chroma-max) / hypot(a, b)))
-  );
-  --color-tone-tint-hover: oklab(
-    from var(--tone) calc(var(--tone-tint-l) + var(--tone-tint-step))
-      calc(a * min(var(--tone-tint-chroma), var(--tone-tint-chroma-max) / hypot(a, b)))
-      calc(b * min(var(--tone-tint-chroma), var(--tone-tint-chroma-max) / hypot(a, b)))
-  );
-  --color-tone-tint-strong: oklab(
-    from var(--tone) calc(var(--tone-tint-l) + 2 * var(--tone-tint-step))
-      calc(a * min(var(--tone-tint-chroma), var(--tone-tint-chroma-max) / hypot(a, b)))
-      calc(b * min(var(--tone-tint-chroma), var(--tone-tint-chroma-max) / hypot(a, b)))
-  );
-  --color-tone-ink: oklab(
-    from var(--tone) var(--tone-ink-l)
-      calc(a * min(var(--tone-ink-chroma), var(--tone-ink-chroma-max) / hypot(a, b)))
-      calc(b * min(var(--tone-ink-chroma), var(--tone-ink-chroma-max) / hypot(a, b)))
-  );
-  --color-tone-solid: oklab(
-    from var(--tone) clamp(var(--tone-solid-l-min), l, var(--tone-solid-l-max)) a b
-  );
-  --color-highlight: var(--highlight);
-  --color-highlight-foreground: var(--highlight-foreground);
+  --color-tone: var(--tone);
+  --color-tone-light: var(--tone-light);
+  --color-tone-pill: var(--tone-pill);
+  --color-tone-pill-hover: var(--tone-pill-hover);
+  --color-tone-dot: var(--tone-dot);
+  --color-tone-on: var(--tone-on);
+  /* Orange cannot carry white 14px text (3.99:1); the count badge darkens it to .58 (4.74:1). */
+  --color-brand-strong: oklab(from var(--brand) min(l, 0.58) a b);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-subtle-foreground: var(--subtle-foreground);
@@ -299,6 +389,7 @@
   --color-card: var(--card);
   --color-cream: var(--cream);
   --color-chip: var(--chip);
+  --color-pill: var(--pill);
   --color-control: var(--control);
   --color-surface: var(--surface);
   --color-hover: var(--hover);
@@ -319,9 +410,6 @@
   --radius-3xl: calc(var(--radius) + 10px);
   /* Shadows in ink. hairline and raised lift a control; subtle a hovered card; elevated a menu or
    * popover, with no hairline ring; floating a sheet, the selection bar or a toast; overlay a dialog. */
-  --shadow-hairline: 0px 1px 2px 0px rgb(25 25 16 / 0.04);
-  --shadow-raised: 0px 1px 2px 0px rgb(25 25 16 / 0.08), 0px 0px 0px 1px rgb(25 25 16 / 0.04);
-  --shadow-subtle: 0px 22px 40px -24px rgb(25 25 16 / 0.45);
   --shadow-elevated:
     0px 2px 4px 0px rgb(25 25 16 / 0.04),
     0px 12px 28px -6px rgb(25 25 16 / 0.14),
@@ -331,13 +419,14 @@
 }
 
 /*
- * The shell is a grey canvas (sidebar) around a white panel (background); popovers, dialogs and cards
- * are white, a card with a faint border. control, chip, hover, surface and track are the fills neutral
- * children read; a surface utility switches them. Every text level passes WCAG AA (4.5:1) on every
- * neutral surface; on a coloured fill text is tone ink, foreground or muted, never subtle. Neutrals sit
- * on the ink's hue (106.5). highlight is the one coloured surface a page may use; brand (Fieldtrip
- * orange) is decoration, never a status; neutral (stone) is the tone of a status that is neither good
- * nor bad. The --tone-* numbers shape every toned surface.
+ * The shell is a cream nav (sidebar) around a white page (background); popovers and dialogs are white,
+ * a card on the page is a cream tile. control, chip, hover, surface and track are the fills neutral
+ * children read; a surface utility switches them. Every neutral fill and line is a step of the brand
+ * grey ladder (grey-2 #aaaaa4, grey-3 #e4e4df, grey-4 #f3f3ef, white); text keeps two ink levels off
+ * the ladder, because grey-1 fails AA as text. Every text level passes WCAG AA (4.5:1) on every
+ * neutral surface; on a coloured fill text is ink or the family's on-colour. The statuses are brand
+ * families (success green, warning yellow, info cyan); destructive is the kit's red, the brand has
+ * none. brand (Fieldtrip orange) is decoration, never a status.
  */
 :root {
   --background: oklch(1 0 0);
@@ -348,43 +437,33 @@
   --popover-foreground: #191910;
   --primary: #191910;
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.966 0.0053 106.5);
+  --secondary: #f3f3ef;
   --secondary-foreground: #191910;
-  --muted: oklch(0.966 0.0053 106.5);
+  --muted: #f3f3ef;
   --muted-foreground: oklch(0.45 0.0124 106.8);
   --subtle-foreground: oklch(0.5 0.0124 106.8);
-  --accent: oklch(0.9384 0.008 106.6);
+  --accent: var(--muted);
   --accent-foreground: #191910;
-  --chip: oklch(0.9175 0.0067 106.5);
+  --chip: #e4e4df;
+  --pill: var(--muted);
   --control: var(--muted);
   --hover: var(--muted);
   --surface: var(--background);
-  --track: color-mix(in oklab, var(--foreground) 16%, transparent);
+  --track: #e4e4df;
   --destructive: oklch(0.55 0.19 27);
   --destructive-foreground: oklch(0.47 0.17 27);
+  --destructive-light: #fadbd7;
   /* Fieldtrip's status hues for every app, so a "Pending" or "Approved" reads the same everywhere. */
-  --success: #157428;
-  --success-foreground: color-mix(in oklab, #157428 55%, var(--foreground));
+  --success: #46b832;
+  --success-foreground: color-mix(in oklab, #46b832 55%, var(--foreground));
   --warning: #f9d317;
-  --warning-foreground: color-mix(in oklab, #f9d317 32%, var(--foreground));
+  --warning-foreground: color-mix(in oklab, #f9d317 40%, var(--foreground));
   --info: #46bdf0;
   --info-foreground: color-mix(in oklab, #46bdf0 50%, var(--foreground));
-  --neutral: oklch(0.7128 0.0128 106.7);
+  --neutral: #aaaaa4;
   --brand: #ea4112;
-  --tone-tint-l: 0.915;
-  --tone-tint-chroma: 1;
-  --tone-tint-chroma-max: 0.035;
-  --tone-tint-step: -0.04;
-  --tone-tile-chroma-max: 0.07;
-  --tone-ink-l: 0.4;
-  --tone-ink-chroma: 1;
-  --tone-ink-chroma-max: 0.11;
-  --tone-solid-l-min: 0;
-  --tone-solid-l-max: 0.52;
-  --highlight: #bccfef;
-  --highlight-foreground: #191910;
-  --border: oklch(0.9447 0.001 106.4);
-  --input: oklch(0.8523 0.0109 106.6);
+  --border: #e4e4df;
+  --input: #aaaaa4;
   --ring: #191910;
   --radius: 1.125rem;
   /* Spacing roles. Layout components read these; an app changes its density by overriding them. */
@@ -396,17 +475,18 @@
   --card-padding: 1.5rem;
   --item-padding-x: 1.25rem;
   --item-padding-y: 1rem;
+  --page-padding: 2rem;
   --shell-inset: 0.625rem;
   /* Motion durations, read as duration-(--duration-fast|base|slow): Tailwind has no duration namespace in @theme. */
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --duration-slow: 400ms;
-  --cream: #f3f3f3;
-  --sidebar: oklch(0.9507 0.0066 106.5);
-  --sidebar-foreground: oklch(0.508 0.0124 106.8);
-  --sidebar-accent: oklch(0.9175 0.0067 106.5);
+  --cream: var(--muted);
+  --sidebar: #f3f3ef;
+  --sidebar-foreground: var(--subtle-foreground);
+  --sidebar-accent: #e4e4df;
   --sidebar-accent-foreground: #191910;
-  --sidebar-border: oklch(0.9447 0.001 106.4);
+  --sidebar-border: #e4e4df;
   --sidebar-ring: #191910;
 }
 
@@ -422,7 +502,7 @@
   }
 
   ::selection {
-    background: color-mix(in oklch, var(--highlight) 70%, transparent);
+    background: color-mix(in oklch, var(--color-fieldtrip-blue) 70%, transparent);
     color: var(--foreground);
   }
 

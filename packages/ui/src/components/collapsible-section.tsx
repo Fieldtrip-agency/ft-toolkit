@@ -5,13 +5,13 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Slot } from "radix-ui";
 import { createContext, useContext, useId, useState } from "react";
 import { DURATION_SECONDS, EASING_FUNCTION } from "../lib/easing";
+import { tileSurfaceClassName } from "../lib/surface";
 import { cn } from "../lib/utils";
 
 type CollapsibleContextValue = {
   open: boolean;
   toggle: () => void;
   contentId: string;
-  divider: boolean;
   chevron: "start" | "end";
 };
 
@@ -25,15 +25,18 @@ function useCollapsible() {
   return context;
 }
 
-// Header and body read one padding, so the space around the title, around the body and,
-// without a divider, between them stays equal.
-const PAD = { sm: "[--collapsible-pad:--spacing(3.5)]", md: "[--collapsible-pad:--spacing(5)]" };
+// Header and body read one padding, so the space around the title and around the body stays equal.
+const PAD = {
+  sm: "[--collapsible-pad:--spacing(3.5)] [--collapsible-disc:var(--spacing-control-xs)]",
+  md: "[--collapsible-pad:--spacing(5)] [--collapsible-disc:var(--spacing-control-md)]",
+};
 
-// `card` stands beside Cards, so it takes their radius and padding (after PAD, which it overrides):
-// a History card under titled cards lines up with them.
+// `card` stands beside Cards, so it takes their radius and pads its title like them (after PAD, which
+// it overrides): a History card under titled cards lines up with them. Its body pads by 8px, the step
+// from its 2xl corner to a tile's lg, so the white tiles it holds stay concentric with it.
 const SURFACE = {
-  default: "rounded-lg",
-  card: "rounded-2xl [--collapsible-pad:var(--card-padding)]",
+  default: "rounded-lg [--collapsible-body-pad:var(--collapsible-pad)]",
+  card: "rounded-2xl [--collapsible-pad:var(--card-padding)] [--collapsible-body-pad:--spacing(2)]",
 } as const;
 
 interface CollapsibleSectionProps {
@@ -41,11 +44,9 @@ interface CollapsibleSectionProps {
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** A line between header and body; without it the body loses its top padding. */
-  divider?: boolean;
   chevron?: "start" | "end";
   size?: keyof typeof PAD;
-  /** `card` takes a Card's radius and padding, for a section standing on the page canvas beside cards; `size` then has no effect. */
+  /** `card` takes a Card's radius and title padding and holds white tiles (Cards) 8px from its edge, for a section on the panel beside cards; `size` then has no effect. */
   variant?: keyof typeof SURFACE;
   className?: string;
 }
@@ -55,7 +56,6 @@ export function CollapsibleSection({
   defaultOpen = false,
   open: controlledOpen,
   onOpenChange,
-  divider = true,
   chevron = "end",
   size = "md",
   variant = "default",
@@ -70,12 +70,13 @@ export function CollapsibleSection({
   };
 
   return (
-    <CollapsibleContext.Provider value={{ open, toggle, contentId, divider, chevron }}>
+    <CollapsibleContext.Provider value={{ open, toggle, contentId, chevron }}>
       <div
         data-slot="collapsible-section"
         data-variant={variant}
         className={cn(
-          "group/collapsible-section overflow-hidden border border-border bg-card text-card-foreground",
+          "group/collapsible-section overflow-hidden text-card-foreground",
+          tileSurfaceClassName,
           PAD[size],
           SURFACE[variant],
           className,
@@ -115,14 +116,23 @@ function CollapsibleChevron() {
   const { open, chevron } = useCollapsible();
   const Icon = chevron === "start" ? ChevronRight : ChevronDown;
   return (
-    <Icon
+    <span
       data-slot="collapsible-chevron"
       aria-hidden
       className={cn(
-        "size-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-base) ease-out-expo",
-        open && (chevron === "start" ? "rotate-90" : "rotate-180"),
+        "flex size-(--collapsible-disc) shrink-0 items-center justify-center rounded-full bg-control text-foreground",
+        "transition-[color,background-color] duration-(--duration-fast) ease-out-expo",
+        "group-hover/collapsible-header:bg-primary group-hover/collapsible-header:text-primary-foreground",
+        open && "bg-primary text-primary-foreground",
       )}
-    />
+    >
+      <Icon
+        className={cn(
+          "size-4 transition-transform duration-(--duration-base) ease-out-expo",
+          open && (chevron === "start" ? "rotate-90" : "rotate-180"),
+        )}
+      />
+    </span>
   );
 }
 
@@ -146,11 +156,11 @@ export function CollapsibleHeader({ children, meta, actions, className }: Collap
     <div data-slot="collapsible-header" className="@container/collapsible-header">
       <div
         className={cn(
-          "relative isolate flex flex-wrap items-center gap-x-2 gap-y-1.5 p-(--collapsible-pad) transition-colors duration-(--duration-fast) ease-out-expo hover:bg-accent/40",
+          "group/collapsible-header relative isolate flex flex-wrap items-center gap-x-3 gap-y-1.5 p-(--collapsible-pad)",
           className,
         )}
       >
-        <div className="flex min-w-0 basis-full items-center gap-2 @sm/collapsible-header:contents">
+        <div className="flex min-w-0 basis-full items-center gap-3 @sm/collapsible-header:contents">
           {chevron === "start" && <CollapsibleChevron />}
           <CollapsibleTrigger className="min-w-0 flex-1 text-left text-heading outline-none after:absolute after:inset-0 after:rounded-lg group-data-[variant=card]/collapsible-section:after:rounded-2xl focus-visible:after:focus-ring-inset">
             <span className="block overflow-x-clip text-ellipsis whitespace-nowrap">{children}</span>
@@ -164,8 +174,8 @@ export function CollapsibleHeader({ children, meta, actions, className }: Collap
         {hasSecondRow && (
           <div
             className={cn(
-              "flex min-w-0 basis-full items-center gap-2 @sm/collapsible-header:contents",
-              chevron === "start" && "pl-6",
+              "flex min-w-0 basis-full items-center gap-3 @sm/collapsible-header:contents",
+              chevron === "start" && "pl-[calc(var(--collapsible-disc)+--spacing(3))]",
             )}
           >
             {meta && (
@@ -192,7 +202,7 @@ interface CollapsibleContentProps {
 
 /** The animated, unpadded area; CollapsibleBody adds the section's padding. */
 export function CollapsibleContent({ children, className }: CollapsibleContentProps) {
-  const { open, contentId, divider } = useCollapsible();
+  const { open, contentId } = useCollapsible();
   const reduceMotion = useReducedMotion();
 
   return (
@@ -208,7 +218,7 @@ export function CollapsibleContent({ children, className }: CollapsibleContentPr
             duration: reduceMotion ? 0 : DURATION_SECONDS.slow,
             ease: EASING_FUNCTION.exponential,
           }}
-          className={cn("overflow-hidden", divider && "border-t border-border", className)}
+          className={cn("overflow-hidden", className)}
         >
           {children}
         </motion.div>
@@ -218,13 +228,11 @@ export function CollapsibleContent({ children, className }: CollapsibleContentPr
 }
 
 export function CollapsibleBody({ children, className }: CollapsibleContentProps) {
-  const { divider } = useCollapsible();
-
   return (
     <CollapsibleContent>
       <div
         data-slot="collapsible-body"
-        className={cn("p-(--collapsible-pad)", !divider && "pt-0", className)}
+        className={cn("p-(--collapsible-body-pad) pt-0", className)}
       >
         {children}
       </div>

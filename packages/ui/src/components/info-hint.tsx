@@ -2,6 +2,7 @@
 
 import { Info } from "lucide-react";
 import { type ComponentProps, type ReactNode, useState } from "react";
+import { inkHoverClassName } from "../internal/control-styles";
 import { cn } from "../lib/utils";
 import { TooltipContent, TooltipRoot, TooltipTrigger } from "./tooltip";
 
@@ -36,7 +37,8 @@ function InfoHint({ label, children, side = "top", className, onClick, ...props 
             // the words before the icon. The start side pulls in less, so the hover fill stays 4px
             // clear of a preceding label.
             "-my-1 -me-1 -ms-0.5 inline-grid size-6 shrink-0 place-items-center rounded-full align-middle text-subtle-foreground outline-none",
-            "transition-colors duration-(--duration-fast) ease-out-expo hover:bg-muted hover:text-foreground",
+            "transition-colors duration-(--duration-fast) ease-out-expo",
+            inkHoverClassName,
             "focus-visible:text-foreground focus-visible:focus-ring-inset data-[state=delayed-open]:text-foreground data-[state=instant-open]:text-foreground",
             className,
           )}

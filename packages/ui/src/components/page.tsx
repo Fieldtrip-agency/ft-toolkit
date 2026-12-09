@@ -15,13 +15,15 @@ const PAGE_RHYTHM_CLASS =
 // one can take the room under the header. When the last block is that empty state the bottom padding
 // matches the sides: there is nothing below it to scroll clear of.
 const PAGE_GROW_CLASS =
-  "grow has-[>:last-child:is([data-slot=empty-state],:has(>[data-slot=empty-state]),:has([data-slot=data-table-status]))]:pb-6";
+  "grow has-[>:last-child:is([data-slot=empty-state],:has(>[data-slot=empty-state]),:has([data-slot=data-table-status]))]:pb-(--page-padding)";
 
-const PAGE_FLOW_CLASS = `px-6 pt-6 pb-12 ${PAGE_GROW_CLASS} ${PAGE_RHYTHM_CLASS}`;
+// Inside the shell's scroll area the scrollbar gutter already takes part of the end padding
+// (`--scroll-gutter`), so the content sits the same distance from both edges of the panel.
+const PAGE_FLOW_CLASS = `ps-(--page-padding) pe-[calc(var(--page-padding)-var(--scroll-gutter,0px))] pt-(--page-padding) pb-12 ${PAGE_GROW_CLASS} ${PAGE_RHYTHM_CLASS}`;
 
 // The page stops growing with its content and hands the height left in the shell to its last
 // child, which scrolls inside itself: boards and split views that run to the bottom edge.
-const PAGE_FILL_CLASS = "min-h-0 flex-1 pb-6 *:last:min-h-0 *:last:flex-1";
+const PAGE_FILL_CLASS = "min-h-0 flex-1 pb-(--page-padding) *:last:min-h-0 *:last:flex-1";
 
 // `default` fills the room beside the sidebar on laptops and desktops and stops at 1536px, where
 // a wider line of content only spreads the eye; `full` drops even that cap for workspaces.
@@ -32,7 +34,7 @@ const PAGE_SIZE = {
   medium: `${PAGE_FLOW_CLASS} max-w-5xl`,
   full: PAGE_FLOW_CLASS,
   centered:
-    "min-h-svh max-w-xl flex-1 items-center justify-center gap-(--gap-xl) px-6 py-12 in-data-[slot=app-shell-content]:min-h-0 has-[>[data-slot=page-footer]]:pb-6 has-[>[data-slot=page-footer]]:*:first:mt-auto",
+    "min-h-svh max-w-xl flex-1 items-center justify-center gap-(--gap-xl) px-6 py-12 in-data-[slot=app-shell-content]:min-h-0 in-data-[slot=page-frame]:min-h-0 has-[>[data-slot=page-footer]]:pb-6 has-[>[data-slot=page-footer]]:*:first:mt-auto",
 } as const;
 
 type PageProps = ComponentProps<"div"> & {
@@ -44,6 +46,8 @@ type PageProps = ComponentProps<"div"> & {
   footer?: ReactNode;
   /** The last child takes the remaining height of the shell instead of the page scrolling, for a board whose columns run to the bottom. */
   fill?: boolean;
+  /** Sets the page on the white panel inside the grey canvas, as the shell does, for a full-screen flow outside `AppShell`: a wizard, sign-in, an error or maintenance page. */
+  frame?: boolean;
 };
 
 function Page({
@@ -51,12 +55,13 @@ function Page({
   asChild = false,
   footer,
   fill = false,
+  frame = false,
   className,
   children,
   ...props
 }: PageProps) {
   const Comp = asChild ? Slot.Root : "div";
-  return (
+  const page = (
     <Comp
       data-slot="page"
       data-size={size}
@@ -77,6 +82,12 @@ function Page({
       ) : null}
     </Comp>
   );
+  if (!frame) return page;
+  return (
+    <div data-slot="page-frame" className="flex min-h-svh flex-col bg-sidebar p-(--shell-inset)">
+      <div className="flex flex-1 flex-col rounded-3xl bg-background">{page}</div>
+    </div>
+  );
 }
 
 type PageBackLinkProps = ComponentProps<"a"> & {
@@ -91,9 +102,10 @@ function PageBackLink({ asChild = false, className, children, ...props }: PageBa
     <Comp
       data-slot="page-back-link"
       className={cn(
-        "-my-1 -ml-1 inline-flex w-fit items-center gap-1 rounded-full px-1 py-1 text-sm text-muted-foreground outline-none",
-        "transition-colors duration-(--duration-fast) ease-out-expo hover:text-foreground focus-visible:focus-ring",
-        "[&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-(--duration-fast) hover:[&_svg]:-translate-x-0.5",
+        // The same pill as a Breadcrumb ancestor: both are the way back up.
+        "inline-flex h-control-xs w-fit items-center gap-1.5 rounded-full bg-control pr-3 pl-2.5 text-sm font-medium text-foreground outline-none",
+        "transition-[box-shadow] duration-(--duration-fast) ease-out-expo hover:control-edge focus-visible:focus-ring",
+        "[&_svg]:size-3.5 [&_svg]:shrink-0",
         className,
       )}
       {...props}
@@ -106,6 +118,8 @@ function PageBackLink({ asChild = false, className, children, ...props }: PageBa
 
 type PageHeaderProps = {
   title: ReactNode;
+  /** How many records the page lists, at the title's size in a faint ink right after it: "Collaborations 128". */
+  count?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   /** A `PageBackLink` above the title, on detail pages. */
@@ -119,7 +133,7 @@ type PageHeaderProps = {
   className?: string;
 };
 
-function PageHeader({ title, description, actions, back, pager, media, meta, className }: PageHeaderProps) {
+function PageHeader({ title, count, description, actions, back, pager, media, meta, className }: PageHeaderProps) {
   const metaElement = meta ? (
     <div data-slot="page-header-meta" className="flex flex-wrap items-center gap-(--gap-sm)">
       {meta}
@@ -144,7 +158,14 @@ function PageHeader({ title, description, actions, back, pager, media, meta, cla
           {/* Beside an avatar the name and role are one identity, so they sit closer than a page title and its description. */}
           <div className={cn("flex min-w-0 flex-col", media ? "gap-1" : "gap-2")}>
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="text-title text-balance in-data-[size=medium]:text-title-sm in-data-[size=narrow]:text-title-sm">{title}</h1>
+              <h1 className="text-title face-diplomat text-balance in-data-[size=medium]:text-title-sm in-data-[size=narrow]:text-title-sm">
+                {title}
+                {count === undefined ? null : (
+                  <span data-slot="title-count" className="ms-[0.22em] text-foreground/30 tabular-nums">
+                    {count}
+                  </span>
+                )}
+              </h1>
               {description ? null : metaElement}
             </div>
             {description ? (
@@ -226,21 +247,25 @@ function PagePager({
 
 type PageSectionProps = Omit<ComponentProps<"section">, "title"> & {
   title?: ReactNode;
+  /** How many items the section lists, at the title's size in a faint ink right after it: "Portfolio 5". */
+  count?: ReactNode;
   /** Muted text on the title's line, after it: the count and how the list is sorted ("20 profiles", "2,847 customers · sorted by last seen"). Never a count pill. */
   meta?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
 };
 
-// The title row centres on its actions (a 36px status select or icon buttons beside a 28 to 34px title);
-// with a description under the title the actions stay at the top of the two lines instead.
-function PageSection({ title, meta, description, actions, className, children, ...props }: PageSectionProps) {
+// The title row centres on its actions (a 36px status select or icon buttons beside a 24 to 34px title);
+// with a description under the title the actions stay at the top of the two lines instead. A section
+// title sits one step below its page's: a medium or narrow page title is title-sm, so its sections
+// take heading.
+function PageSection({ title, count, meta, description, actions, className, children, ...props }: PageSectionProps) {
   const hasHeader = title || description || actions;
   return (
     <section
       data-slot="page-section"
       className={cn(
-        "flex min-w-0 flex-col last:grow [&>*+*]:mt-4 [&>[data-slot=page-section-header]+*]:mt-3",
+        "flex min-w-0 flex-col last:grow [&>*+*]:mt-4 [&>[data-slot=page-section-header]+*]:mt-5",
         className,
       )}
       {...props}
@@ -256,7 +281,14 @@ function PageSection({ title, meta, description, actions, className, children, .
           <div className="flex min-w-0 flex-col gap-1">
             {title ? (
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                <h2 className="text-title-sm">{title}</h2>
+                <h2 className="text-title-sm in-data-[size=medium]:text-heading in-data-[size=narrow]:text-heading">
+                  {title}
+                  {count === undefined ? null : (
+                    <span data-slot="title-count" className="ms-[0.22em] text-foreground/30 tabular-nums">
+                      {count}
+                    </span>
+                  )}
+                </h2>
                 {meta ? (
                   <span data-slot="page-section-meta" className="text-sm text-muted-foreground tabular-nums">
                     {meta}
@@ -306,7 +338,10 @@ function PageScroll({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="page-scroll"
-      className={cn("-mb-6 flex min-h-0 flex-1 flex-col overflow-y-auto pb-6 *:shrink-0", className)}
+      className={cn(
+        "-mb-(--page-padding) flex min-h-0 flex-1 flex-col overflow-y-auto pb-(--page-padding) *:shrink-0",
+        className,
+      )}
       {...props}
     />
   );

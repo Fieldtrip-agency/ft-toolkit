@@ -1,27 +1,17 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
 
-import {
-  toneColorClassName,
-  toneTextClassName,
-  toneTintClassName,
-} from "../internal/tone-styles";
+import { toneColorClassName } from "../internal/tone-styles";
+import { tileSurfaceClassName } from "../lib/surface";
 import { cn } from "../lib/utils";
 
-// A toned alert reads in one colour family, like Radix Themes' soft Callout: the frame takes the tone's
-// tint, the icon, title and description its text colour (AA on the tint, checked in theme.test.ts), and
-// a secondary Button in AlertAction a step deeper tint instead of the neutral grey fill.
-const TONED = [
-  toneTintClassName,
-  toneTextClassName,
-  "*:data-[slot=alert-description]:text-current",
-  "[&_[data-slot=alert-action]_[data-variant=secondary]]:bg-tone-tint-hover [&_[data-slot=alert-action]_[data-variant=secondary]]:text-current",
-  "[&_[data-slot=alert-action]_[data-variant=secondary]:hover]:bg-tone-tint-strong",
-].join(" ");
+// A toned alert is a filled panel in its family's light tint with ink text: colour arrives as a fill,
+// never a line. surface-tone turns a secondary Button in AlertAction white.
+const TONED = "surface-tone";
 
 const alertVariants = cva(
   [
-    "relative grid w-full grid-cols-[0_1fr] items-start gap-y-1 rounded-xl border px-5 py-4 text-sm has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:text-current",
+    "relative grid w-full grid-cols-[0_1fr] items-start gap-y-1 rounded-lg px-5 py-4 text-sm has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:text-current",
     // The icon centres on the first text line: the title and the description share the alert's
     // text-sm, so the icon's 1lh is that line.
     "[&>svg]:mt-[calc(0.5lh-0.5rem)]",
@@ -31,27 +21,11 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-border bg-card text-card-foreground [&>svg]:text-muted-foreground",
-        info: cn(
-          TONED,
-          "border-(--tone)/25",
-          toneColorClassName.info,
-        ),
-        success: cn(
-          TONED,
-          "border-(--tone)/25",
-          toneColorClassName.success,
-        ),
-        warning: cn(
-          TONED,
-          "border-(--tone)/35",
-          toneColorClassName.warning,
-        ),
-        destructive: cn(
-          TONED,
-          "border-(--tone)/25",
-          toneColorClassName.destructive,
-        ),
+        default: cn(tileSurfaceClassName, "text-card-foreground [&>svg]:text-muted-foreground"),
+        info: cn(TONED, toneColorClassName.info),
+        success: cn(TONED, toneColorClassName.success),
+        warning: cn(TONED, toneColorClassName.warning),
+        destructive: cn(TONED, toneColorClassName.destructive),
       },
     },
     defaultVariants: {
@@ -70,7 +44,7 @@ const ALERT_ROLE: Record<NonNullable<VariantProps<typeof alertVariants>["variant
   destructive: "alert",
 };
 
-/** An inline message. Lead with a lucide icon as the first child. A toned variant tints the frame and sets the icon, title and description in the tone's text colour; the neutral default keeps a muted icon and description. An action is a `secondary` Button, tinted to match the tone. Pass `role` to override the live-region role the variant picks. */
+/** An inline message. Lead with a lucide icon as the first child. A toned variant fills the frame with its family's light tint and sets the icon, title and description in ink; the neutral default keeps a muted icon and description. An action is a `secondary` Button, white on a toned alert. Pass `role` to override the live-region role the variant picks. */
 function Alert({
   className,
   variant = "default",

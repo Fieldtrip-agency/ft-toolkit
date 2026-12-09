@@ -9,9 +9,11 @@ import {
   type ControlSize,
   controlHeightClassName,
   fieldRadiusClassName,
+  fieldSurfaceClassName,
+  inkHoverClassName,
+  inputTextClassName,
+  textareaTextClassName,
 } from "../internal/control-styles"
-import { Input } from "./input"
-import { Textarea } from "./textarea"
 
 function InputGroup({
   className,
@@ -24,7 +26,8 @@ function InputGroup({
       data-size={size}
       role="group"
       className={cn(
-        "group/input-group relative flex w-full items-center border border-input bg-card shadow-hairline transition-[color,border-color,box-shadow] duration-(--duration-fast) ease-out-expo outline-none hover:border-ring/40",
+        fieldSurfaceClassName,
+        "group/input-group relative flex w-full items-center",
         "has-[[data-slot=input-group-control]:disabled]:pointer-events-none has-[[data-slot=input-group-control]:disabled]:opacity-50",
         fieldRadiusClassName,
         controlHeightClassName[size],
@@ -33,9 +36,9 @@ function InputGroup({
         "has-[>[data-align=inline-end]]:[&>input]:pr-2.5",
         "has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:rounded-xl has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-start]]:[&>input]:pb-3",
         "has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:rounded-xl has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3",
-        "has-[[data-slot=input-group-control]:focus-visible]:focus-ring",
-        "has-[[data-slot][aria-invalid=true]]:border-destructive",
-        "has-[[data-slot=input-group-control]:read-only:not(:disabled)]:bg-muted/60 has-[[data-slot=input-group-control]:read-only:not(:disabled)]:shadow-none has-[[data-slot=input-group-control]:read-only:not(:disabled)]:hover:border-input",
+        "has-[[data-slot=input-group-control]:focus-visible]:focus-field has-[[data-slot=input-group-control][aria-expanded=true]]:focus-field",
+        "has-[[data-slot][aria-invalid=true]]:not-has-[[data-slot=input-group-control]:focus-visible]:not-has-[[data-slot=input-group-control][aria-expanded=true]]:field-invalid",
+        "has-[[data-slot=input-group-control]:read-only:not(:disabled):not(:focus-visible):not([aria-expanded=true])]:hover:shadow-none",
         className
       )}
       {...props}
@@ -93,8 +96,8 @@ const inputGroupButtonVariants = cva(
       size: {
         xs: "h-7 gap-1 px-2.5 text-sm has-[>svg]:px-2.5 [&>svg:not([class*='size-'])]:size-3.5",
         sm: "h-8 gap-1.5 px-3 has-[>svg]:px-3",
-        "icon-xs": "size-7 p-0 has-[>svg]:p-0 [&>svg:not([class*='size-'])]:size-3.5",
-        "icon-sm": "size-8 p-0 has-[>svg]:p-0",
+        "icon-xs": cn("size-7 p-0 has-[>svg]:p-0 [&>svg:not([class*='size-'])]:size-3.5", inkHoverClassName),
+        "icon-sm": cn("size-8 p-0 has-[>svg]:p-0", inkHoverClassName),
       },
     },
     defaultVariants: {
@@ -139,10 +142,11 @@ function InputGroupInput({
   ...props
 }: Omit<React.ComponentProps<"input">, "size">) {
   return (
-    <Input
+    <input
       data-slot="input-group-control"
       className={cn(
-        "flex-1 rounded-none border-0 bg-transparent read-only:not-disabled:bg-transparent shadow-none h-full group-data-[size=sm]/input-group:h-full focus-visible:outline-none disabled:opacity-100",
+        inputTextClassName,
+        "h-full flex-1 bg-transparent outline-none disabled:opacity-100",
         className
       )}
       {...props}
@@ -155,10 +159,11 @@ function InputGroupTextarea({
   ...props
 }: React.ComponentProps<"textarea">) {
   return (
-    <Textarea
+    <textarea
       data-slot="input-group-control"
       className={cn(
-        "flex-1 resize-none rounded-none border-0 bg-transparent read-only:not-disabled:bg-transparent py-3 shadow-none focus-visible:outline-none disabled:opacity-100",
+        textareaTextClassName,
+        "flex-1 bg-transparent py-3 outline-none disabled:opacity-100",
         className
       )}
       {...props}

@@ -103,7 +103,7 @@ export function MultiSelectOptionList({
             value={query}
             onChange={setQuery}
             placeholder={searchPlaceholder}
-            className="w-full min-w-0 [&_[data-slot=input]]:rounded-lg [&_[data-slot=input]]:border-transparent [&_[data-slot=input]]:bg-muted [&_[data-slot=input]]:shadow-none"
+            className="w-full min-w-0 [&_[data-slot=input]]:rounded-lg"
           />
         </div>
       ) : null}
@@ -122,7 +122,7 @@ export function MultiSelectOptionList({
               onPointerDown={keepOpenOnToggle ? (event) => event.preventDefault() : undefined}
               className={cn(
                 listboxItemClassName,
-                "gap-2.5 hover:bg-muted has-focus-visible:bg-muted",
+                "gap-2.5 hover:bg-hover has-focus-visible:bg-hover",
                 isDisabled && "pointer-events-none opacity-50",
               )}
             >

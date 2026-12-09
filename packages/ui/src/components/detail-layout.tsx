@@ -23,13 +23,13 @@ type DetailLayoutProps = Omit<ComponentProps<"div">, "children"> & {
 const MAIN_RHYTHM_CLASS =
   "[&>*+*]:mt-6 [&>[data-slot=page-section]+*]:mt-10 [&>*+[data-slot=page-section]]:mt-10";
 
-// The side column sticks at the page's top padding (24px under the shell header). Its height caps at
-// the room between that line and the page's 48px bottom padding: any taller and the column sets the
-// grid's height, so the grid's end pushes it up into the header at the bottom of the page. Past the
-// cap it scrolls on its own, with a visible thin scrollbar in a 12px gutter: a hidden one left the
-// decision's buttons below the fold with nothing to say they were there.
+// The side column sticks at the page's top padding (`--page-padding` under the shell header). Its
+// height caps at the room between that line and the page's 48px bottom padding: any taller and the
+// column sets the grid's height, so the grid's end pushes it up into the header at the bottom of the
+// page. Past the cap it scrolls on its own, with a visible thin scrollbar in a 12px gutter: a hidden
+// one left the decision's buttons below the fold with nothing to say they were there.
 const ASIDE_CLASS =
-  "contents lg:sticky lg:top-6 lg:-mx-3 lg:flex lg:max-h-[calc(100svh-var(--header-height,0px)-var(--app-shell-inset,0px)-4.5rem)] lg:min-w-0 lg:flex-col lg:gap-6 lg:overflow-y-auto lg:overscroll-contain lg:px-3 lg:[scrollbar-width:thin]";
+  "contents lg:sticky lg:top-(--page-padding) lg:-mx-3 lg:flex lg:max-h-[calc(100svh-var(--header-height,0px)-var(--app-shell-inset,0px)-var(--page-padding)-3rem)] lg:min-w-0 lg:flex-col lg:gap-6 lg:overflow-y-auto lg:overscroll-contain lg:px-3 lg:[scrollbar-width:thin]";
 
 // Below lg the side column is `display: contents`, so `summary` and `aside` join the main column's
 // flow and `order` can put the main content between them; from lg they stick together as one column.

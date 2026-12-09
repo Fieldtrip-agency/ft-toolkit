@@ -29,7 +29,7 @@ export function DataTableSortableHeader<TData, TValue>({
       onClick={column.getToggleSortingHandler()}
       className={cn(
         "group/sort -mx-2 -my-1 inline-flex align-middle cursor-pointer items-center gap-1.5 rounded-full px-2 py-1 transition-colors duration-(--duration-fast) ease-out-expo outline-none",
-        "hover:bg-muted hover:text-foreground focus-visible:focus-ring",
+        "hover:bg-hover hover:text-foreground focus-visible:focus-ring",
         "data-[sorted=asc]:text-foreground data-[sorted=desc]:text-foreground",
         column.columnDef.meta?.numeric && "flex-row-reverse",
       )}

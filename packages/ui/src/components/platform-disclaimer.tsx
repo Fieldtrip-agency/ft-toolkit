@@ -3,7 +3,6 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useLayoutEffect, useState } from "react";
 import { DURATION_SECONDS, EASING_FUNCTION } from "../lib/easing";
-import { Alert, AlertDescription, AlertTitle } from "./alert";
 import { Button } from "./button";
 
 const DISMISS_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
@@ -46,10 +45,14 @@ function PlatformDisclaimer({ title, description, cookieName }: PlatformDisclaim
           ease: EASING_FUNCTION.exponential,
         }}
       >
-        <Alert className="flex items-center justify-between gap-6 rounded-xl py-4 pr-4 pl-5 shadow-floating">
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <AlertTitle>{title}</AlertTitle>
-            <AlertDescription className="text-table">{description}</AlertDescription>
+        <div
+          role="status"
+          data-slot="platform-disclaimer"
+          className="flex items-center justify-between gap-6 rounded-2xl surface-solid py-4 pr-4 pl-6 shadow-floating"
+        >
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="text-base font-medium">{title}</p>
+            <p className="text-sm text-pretty opacity-70">{description}</p>
           </div>
           <Button
             type="button"
@@ -63,7 +66,7 @@ function PlatformDisclaimer({ title, description, cookieName }: PlatformDisclaim
           >
             Got it
           </Button>
-        </Alert>
+        </div>
       </motion.div>
     </div>
   );

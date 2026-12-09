@@ -5,6 +5,7 @@ import { Dialog as SheetPrimitive } from "radix-ui";
 import { createContext, type ReactNode, useContext } from "react";
 import { cn } from "../lib/utils";
 import { overlayClassName, overlayPanelClassName } from "../internal/overlay-motion";
+import { IconButton } from "./icon-button";
 
 /** Swallow pointer-up + click that complete on the element under the removed overlay (Radix / modal ghost click). */
 function swallowGhostPointerEvents(durationMs: number) {
@@ -129,7 +130,7 @@ function SheetContent({
   );
 }
 
-/** The pinned top of a sheet, ruled off from the body, with the same 24px padding. With
+/** The pinned top of a sheet, with the body's 32px padding. With
  * `showCloseButton` it is a two-column grid: the content in the first column, the close button
  * centred on the first row (a title line, or an avatar row) and inset by the padding. */
 function SheetHeader({ className, children, ...props }: React.ComponentProps<"div">) {
@@ -138,7 +139,7 @@ function SheetHeader({ className, children, ...props }: React.ComponentProps<"di
     <div
       data-slot="sheet-header"
       className={cn(
-        "flex shrink-0 flex-col gap-1.5 border-b p-6",
+        "flex shrink-0 flex-col gap-2 p-8 pb-3",
         showCloseButton &&
           "grid grid-cols-[minmax(0,1fr)_auto] gap-x-(--gap-md) *:col-start-1",
         className,
@@ -147,13 +148,17 @@ function SheetHeader({ className, children, ...props }: React.ComponentProps<"di
     >
       {children}
       {showCloseButton ? (
-        // The -my-1 lets the 32px button centre on the 26px title line without making the row taller.
-        <SheetPrimitive.Close
-          data-slot="sheet-close"
-          className="col-start-2! row-start-1 -my-1 flex size-8 items-center justify-center self-center rounded-full text-muted-foreground outline-none transition-colors duration-(--duration-fast) ease-out-expo hover:bg-muted hover:text-foreground focus-visible:focus-ring [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
-        >
-          <XIcon />
-          <span className="sr-only">Close</span>
+        // The -my-1.25 lets the 36px button centre on the 26px title line without making the row taller.
+        <SheetPrimitive.Close asChild>
+          <IconButton
+            data-slot="sheet-close"
+            label="Close"
+            variant="secondary"
+            size="icon-sm"
+            className="col-start-2! row-start-1 -my-1.25 self-center"
+          >
+            <XIcon />
+          </IconButton>
         </SheetPrimitive.Close>
       ) : null}
     </div>
@@ -166,7 +171,7 @@ function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="sheet-body"
       className={cn(
-        "flex min-h-0 flex-1 flex-col gap-(--gap-xl) overflow-y-auto overscroll-contain p-6 *:shrink-0",
+        "flex min-h-0 flex-1 flex-col gap-(--gap-xl) overflow-y-auto overscroll-contain p-8 *:shrink-0",
         className,
       )}
       {...props}
@@ -190,7 +195,7 @@ function SheetSection({ title, aside, className, children, ...props }: SheetSect
       {...props}
     >
       <div className="flex min-h-6 items-center justify-between gap-(--gap-md)">
-        <h3 className="min-w-0 truncate text-sm font-semibold text-foreground">{title}</h3>
+        <h3 className="min-w-0 truncate text-lead font-medium text-foreground">{title}</h3>
         {aside ? <span className="shrink-0 text-sm text-muted-foreground">{aside}</span> : null}
       </div>
       {children}
@@ -203,7 +208,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="sheet-footer"
       className={cn(
-        "sticky bottom-0 mt-auto flex shrink-0 flex-col-reverse gap-2 border-t bg-popover px-6 py-4 group-data-[side=bottom]/sheet:pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end",
+        "sticky bottom-0 mt-auto flex shrink-0 flex-col-reverse gap-2 bg-popover px-8 py-6 group-data-[side=bottom]/sheet:pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end",
         className,
       )}
       {...props}
@@ -215,7 +220,7 @@ function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPr
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("text-heading text-foreground", className)}
+      className={cn("text-title-sm text-foreground", className)}
       {...props}
     />
   );

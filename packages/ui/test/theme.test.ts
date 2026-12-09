@@ -1,15 +1,17 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { toneColorClassName } from "../src/internal/tone-styles";
+import {
+  FIELDTRIP_COLORS,
+  type FieldtripColor,
+  familyClassName,
+  hasSolid,
+  toneColorClassName,
+} from "../src/internal/tone-styles";
 
 const THEME = readFileSync(join(import.meta.dirname, "..", "theme.css"), "utf8");
 const component = (name: string) =>
   readFileSync(join(import.meta.dirname, "..", "src", "components", `${name}.tsx`), "utf8");
-const TONE_STYLES = readFileSync(
-  join(import.meta.dirname, "..", "src", "internal", "tone-styles.ts"),
-  "utf8",
-);
 const TONED_COMPONENT_NAMES = ["alert", "badge", "icon-button", "select"];
 
 type Oklch = [number, number, number];
@@ -45,6 +47,12 @@ function tokens() {
       (value, index) => value * weight + (second[index] ?? 0) * (1 - weight),
     ) as Oklab;
     resolved[name ?? ""] = [mixed[0], Math.hypot(mixed[1], mixed[2]), hueOf(mixed)];
+  }
+  // An alias (--accent: var(--muted)) takes its target's value; two passes resolve an alias of an alias.
+  const aliases = [...root.matchAll(/--([a-z-]+):\s*var\(--([a-z-]+)\);/g)];
+  for (const [, name, target] of [...aliases, ...aliases]) {
+    const value = resolved[target ?? ""];
+    if (value) resolved[name ?? ""] = value;
   }
   return resolved;
 }
@@ -96,11 +104,7 @@ const contrast = (foreground: Oklch, background: Oklch) =>
 const fromHex = (hex: string): Rgb =>
   [1, 3, 5].map((start) => decode(Number.parseInt(hex.slice(start, start + 2), 16) / 255)) as Rgb;
 
-const TONES = ["info", "success", "warning", "destructive", "neutral", "brand"] as const;
 const STATUS_TONES = ["info", "success", "warning", "destructive"] as const;
-// No warning solid renders: Badge keeps warning's tint when asked for a solid and paints its dot with the
-// ink (badge-and-icon-button.test.tsx), since a yellow dark enough for white text drifts 12.5° off its hue.
-const TONES_WITHOUT_SOLID: ReadonlySet<string> = new Set(["warning"]);
 const NEUTRAL_SURFACES = [
   "card",
   "background",
@@ -126,132 +130,72 @@ const oklchOf = (color: Rgb): Oklch => {
   return [lab[0], Math.hypot(lab[1], lab[2]), hueOf(lab)];
 };
 
-const scaledAb = (chroma: string, chromaMax: string) =>
-  ["a", "b"]
-    .map((channel) => `calc(${channel} * min(var(--${chroma}), var(--${chromaMax}) / hypot(a, b)))`)
-    .join(" ");
-const TINT_AB = scaledAb("tone-tint-chroma", "tone-tint-chroma-max");
-const TONE_RECIPES = {
-  "tone-tint": `oklab(from var(--tone) var(--tone-tint-l) ${TINT_AB})`,
-  "tone-tint-hover": `oklab(from var(--tone) calc(var(--tone-tint-l) + var(--tone-tint-step)) ${TINT_AB})`,
-  "tone-tint-strong": `oklab(from var(--tone) calc(var(--tone-tint-l) + 2 * var(--tone-tint-step)) ${TINT_AB})`,
-  "tone-ink": `oklab(from var(--tone) var(--tone-ink-l) ${scaledAb("tone-ink-chroma", "tone-ink-chroma-max")})`,
-  "tone-solid":
-    "oklab(from var(--tone) clamp(var(--tone-solid-l-min), l, var(--tone-solid-l-max)) a b)",
+const INK = "#191910";
+const WHITE = "#ffffff";
+// The brand book's values ("Fieldtrip - Brand" Figma, tokens.css): [base, light].
+const BRAND_FAMILIES: Record<FieldtripColor, readonly [base: string, light: string]> = {
+  orange: ["#ea4112", "#f6b3a0"],
+  amber: ["#f48a03", "#fad09a"],
+  peach: ["#ffc592", "#ffe8d3"],
+  rust: ["#c1521f", "#e6baa5"],
+  tan: ["#ad7b53", "#decaba"],
+  brown: ["#43290f", "#b4a99f"],
+  maroon: ["#680c28", "#c39ea9"],
+  pink: ["#ff97ab", "#ffd5dd"],
+  magenta: ["#ed63d3", "#f8c1ee"],
+  mauve: ["#b398ad", "#e1d6de"],
+  yellow: ["#f9d317", "#fdeda2"],
+  olive: ["#8e8003", "#d2cc9a"],
+  "olive-deep": ["#534b03", "#bab79a"],
+  green: ["#46b832", "#b5e3ad"],
+  "green-mid": ["#157428", "#a1c8a9"],
+  "green-deep": ["#194a36", "#a3b7ae"],
+  sage: ["#95b9ad", "#d5e3de"],
+  cyan: ["#46bdf0", "#b5e5f9"],
+  blue: ["#bccfef", "#e4ecf9"],
+  indigo: ["#2b3592", "#aaaed4"],
+  taupe: ["#cfc1b6", "#ece6e2"],
 };
-const TILE_RECIPE = `oklab(from var(--tone) var(--tone-tint-l) ${scaledAb("tone-tint-chroma", "tone-tile-chroma-max")})`;
-
-const TONE_TOKENS = {
-  tintL: "tone-tint-l",
-  tintChroma: "tone-tint-chroma",
-  tintChromaMax: "tone-tint-chroma-max",
-  tintStep: "tone-tint-step",
-  tileChromaMax: "tone-tile-chroma-max",
-  inkL: "tone-ink-l",
-  inkChroma: "tone-ink-chroma",
-  inkChromaMax: "tone-ink-chroma-max",
-  solidMin: "tone-solid-l-min",
-  solidMax: "tone-solid-l-max",
+const BRAND_LADDER = {
+  ink: INK,
+  "grey-1": "#85857f",
+  "grey-2": "#aaaaa4",
+  "grey-3": "#e4e4df",
+  "grey-4": "#f3f3ef",
+  "grey-5": "#f7f7f3",
 } as const;
+const LADDER_STEPS: ReadonlySet<string> = new Set([...Object.values(BRAND_LADDER), WHITE]);
 
-type ToneNumbers = Record<keyof typeof TONE_TOKENS, number>;
-
-const flatten = (css: string) =>
-  css.replace(/\s+/g, " ").replaceAll("( ", "(").replaceAll(" )", ")");
-
-const toneNumbersIn = (body: string): Record<string, number> =>
+const palette = (): Record<string, string> =>
   Object.fromEntries(
-    [...body.matchAll(/--(tone-[a-z-]+):\s*(-?[\d.]+);/g)].map(([, name, value]) => [
-      name,
-      Number(value),
-    ]),
-  );
-
-function toneNumbers(): ToneNumbers {
-  const values = toneNumbersIn(block(":root"));
-  return Object.fromEntries(
-    Object.entries(TONE_TOKENS)
-      .filter(([, token]) => values[token] !== undefined)
-      .map(([key, token]) => [key, values[token]]),
-  ) as ToneNumbers;
-}
-
-// A tone's class in tone-styles.ts may set its own --tone-* numbers (warning raises its tint cap), so
-// each tone is checked with the numbers its components render with.
-function toneNumbersOf(tone: string, numbers: ToneNumbers): ToneNumbers {
-  const root = toneNumbersIn(block(":root"));
-  const toneClass = toneColorClassName[tone as keyof typeof toneColorClassName] ?? "";
-  const overrides: Record<string, number | undefined> = Object.fromEntries(
-    [...toneClass.matchAll(/\[--(tone-[a-z-]+):([^\]]+)\]/g)].map(([, token, value = ""]) => [
-      token,
-      value.startsWith("var(--") ? root[value.slice("var(--".length, -1)] : Number(value),
-    ]),
-  );
-  return Object.fromEntries(
-    Object.entries(TONE_TOKENS).map(([key, token]) => [
-      key,
-      overrides[token] ?? numbers[key as keyof ToneNumbers],
-    ]),
-  ) as ToneNumbers;
-}
-
-const groupTintL = () =>
-  toneNumbersIn(block("@utility surface-muted"))["tone-tint-l"] ?? Number.NaN;
-
-const palette = (): Record<string, Oklch> =>
-  Object.fromEntries(
-    [...block("@theme static").matchAll(/--color-fieldtrip-([a-z-]+):\s*(#[0-9a-f]{6});/gi)].map(
-      ([, name, hex]) => [`fieldtrip-${name}`, oklchOf(fromHex(hex ?? ""))],
+    [...block("@theme static").matchAll(/--color-fieldtrip-([a-z0-9-]+):\s*(#[0-9a-f]{6});/gi)].map(
+      ([, name, hex]) => [name ?? "", (hex ?? "").toLowerCase()],
     ),
   );
 
-function toneColors([toneL, toneC, toneH]: Oklch, numbers: ToneNumbers, tintL: number) {
-  const tintC = Math.min(toneC * numbers.tintChroma, numbers.tintChromaMax);
-  const fills = [0, 1, 2].map((steps) =>
-    rgbOf(toOklab([tintL + steps * numbers.tintStep, tintC, toneH])),
-  );
-  const tile = rgbOf(
-    toOklab([tintL, Math.min(toneC * numbers.tintChroma, numbers.tileChromaMax), toneH]),
-  );
-  const ink = rgbOf(
-    toOklab([numbers.inkL, Math.min(toneC * numbers.inkChroma, numbers.inkChromaMax), toneH]),
-  );
-  const solidL = Math.min(Math.max(toneL, numbers.solidMin), numbers.solidMax);
-  const solid = rgbOf(toOklab([solidL, toneC, toneH]));
-  return { toneH, fills, tile, ink, solid };
-}
+const toHex = (color: Oklch) =>
+  `#${linearRgb(color)
+    .map((channel) =>
+      Math.round(
+        (channel <= 0.0031308 ? channel * 12.92 : 1.055 * channel ** (1 / 2.4) - 0.055) * 255,
+      )
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 
-// Measured after the sRGB clip a browser applies, so an out-of-gamut colour that drifts shows here.
-const hueDrift = (color: Rgb, toneH: number) => hueDistance(hueOf(oklabOf(color)), toneH);
+const mix = (first: Rgb, weight: number, second: Rgb): Rgb => {
+  const [a, b] = [oklabOf(first), oklabOf(second)];
+  return rgbOf(a.map((value, index) => value * weight + (b[index] ?? 0) * (1 - weight)) as Oklab);
+};
 
-function expectToneReadable(
-  tone: string,
-  tintL: number,
-  colors: ReturnType<typeof toneColors>,
-  text: { page: Rgb; muted: Rgb },
-) {
-  const label = `${tone} (tint at ${tintL})`;
-  const { toneH, fills, ink, solid } = colors;
-  for (const [index, fill] of fills.entries()) {
-    expect(ratio(ink, fill), `${label} text on fill step ${index}`).toBeGreaterThanOrEqual(4.5);
-  }
-  // Muted text holds on the rest and hover steps only; the pressed step never carries it.
-  for (const [index, fill] of fills.slice(0, 2).entries()) {
-    expect(
-      ratio(text.muted, fill),
-      `muted-foreground on ${label} fill step ${index}`,
-    ).toBeGreaterThanOrEqual(4.5);
-  }
-  const hasSolid = !TONES_WITHOUT_SOLID.has(tone);
-  if (hasSolid) {
-    expect(ratio(text.page, solid), `page colour on a solid ${label}`).toBeGreaterThanOrEqual(4.5);
-  }
-  const parts = { tint: fills[0] ?? text.page, ink, ...(hasSolid ? { solid } : {}) };
-  for (const [part, color] of Object.entries(parts)) {
-    expect(hueDrift(color, toneH), `${label} ${part} stays in its tone's hue`).toBeLessThanOrEqual(
-      12,
-    );
-  }
+// What tone-styles.ts renders for a family: the pill's fill and its hover step.
+function pillOf(family: FieldtripColor) {
+  const [base, light] = BRAND_FAMILIES[family].map(fromHex) as [Rgb, Rgb];
+  const onBase = familyClassName[family].includes(`[--tone-pill:var(--color-fieldtrip-${family})]`);
+  return onBase
+    ? { fill: base, hover: mix(base, 0.88, fromHex(INK)) }
+    : { fill: light, hover: mix(light, 0.78, base) };
 }
 
 describe("theme tokens", () => {
@@ -279,17 +223,127 @@ describe("theme tokens", () => {
     }
   });
 
-  it("keeps foreground and muted text AA on the highlight, and the coloured surfaces raise subtle text to muted", () => {
-    const theme = tokens();
-    for (const text of ["foreground", "muted-foreground"]) {
-      expect(contrast(theme[text], theme.highlight), `${text} on highlight`).toBeGreaterThanOrEqual(
-        4.5,
+  it("carries the brand palette exactly", () => {
+    const shipped = palette();
+    expect(Object.keys(BRAND_FAMILIES)).toEqual([...FIELDTRIP_COLORS]);
+    for (const [family, [base, light]] of Object.entries(BRAND_FAMILIES)) {
+      expect(shipped[family], `${family} base`).toBe(base);
+      expect(shipped[`${family}-light`], `${family} light`).toBe(light);
+      expect([INK, WHITE], `${family} on-colour is ink or white`).toContain(
+        shipped[`on-${family}`],
       );
     }
-    for (const utility of ["surface-highlight", "surface-tone"]) {
-      expect(block(`@utility ${utility}`), `${utility} raises subtle to muted`).toMatch(
-        /--subtle-foreground:\s*var\(--muted-foreground\);/,
+    for (const [step, hex] of Object.entries(BRAND_LADDER)) {
+      expect(shipped[step], step).toBe(hex);
+    }
+    expect(Object.keys(shipped)).toHaveLength(21 * 3 + 6);
+  });
+
+  it("keeps every family's text and pills readable", () => {
+    const shipped = palette();
+    const ink = fromHex(INK);
+    const surfaces = { white: fromHex(WHITE), cream: fromHex(BRAND_LADDER["grey-4"]) };
+    for (const family of FIELDTRIP_COLORS) {
+      const [base, light] = BRAND_FAMILIES[family].map(fromHex) as [Rgb, Rgb];
+      const { fill, hover } = pillOf(family);
+      expect(ratio(ink, light), `ink on ${family} light`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(ink, fill), `ink on the ${family} pill`).toBeGreaterThanOrEqual(4.5);
+      for (const [name, surface] of Object.entries(surfaces)) {
+        expect(ratio(fill, surface), `${family} pill on ${name}`).toBeGreaterThanOrEqual(1.1);
+      }
+      expect(ratio(hover, fill), `${family} pill hover step`).toBeGreaterThanOrEqual(1.06);
+      expect(ratio(ink, hover), `ink on the ${family} pill hover`).toBeGreaterThanOrEqual(4.5);
+      if (hasSolid(family)) {
+        expect(
+          ratio(fromHex(shipped[`on-${family}`] ?? ""), base),
+          `${family} on-colour on its base`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("refuses a solid only where neither ink nor white holds 4.5:1 on the base", () => {
+    for (const family of FIELDTRIP_COLORS) {
+      const base = fromHex(BRAND_FAMILIES[family][0]);
+      const best = Math.max(ratio(fromHex(INK), base), ratio(fromHex(WHITE), base));
+      expect(hasSolid(family), `${family} solid`).toBe(best >= 4.5);
+    }
+  });
+
+  it("sets every tone variable on every family and status, so a nested tone never inherits its parent's", () => {
+    const variables = ["tone", "tone-light", "tone-pill", "tone-pill-hover", "tone-dot", "tone-on"];
+    const classes = { ...familyClassName, ...toneColorClassName };
+    for (const [name, className] of Object.entries(classes)) {
+      for (const variable of variables) {
+        expect(className, `${name} sets --${variable}`).toContain(`[--${variable}:`);
+      }
+    }
+  });
+
+  it("maps the statuses to brand families: success green, warning yellow, info cyan, brand orange", () => {
+    const theme = tokens();
+    const families = {
+      success: "green",
+      warning: "yellow",
+      info: "cyan",
+      brand: "orange",
+    } as const;
+    for (const [tone, family] of Object.entries(families)) {
+      expect(toneColorClassName[tone as keyof typeof families]).toBe(familyClassName[family]);
+      expect(toHex(theme[tone]), `--${tone}`).toBe(BRAND_FAMILIES[family][0]);
+    }
+  });
+
+  it("keeps ink readable on the destructive light and white on the destructive solid", () => {
+    const theme = tokens();
+    expect(contrast(theme.foreground, theme["destructive-light"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(theme["primary-foreground"], theme.destructive)).toBeGreaterThanOrEqual(4.5);
+    for (const surface of ["card", "muted"]) {
+      expect(
+        contrast(theme["destructive-light"], theme[surface]),
+        `destructive pill on ${surface}`,
+      ).toBeGreaterThanOrEqual(1.1);
+    }
+  });
+
+  it("keeps every neutral fill and line on the brand ladder", () => {
+    const theme = tokens();
+    for (const token of [
+      "background",
+      "card",
+      "popover",
+      "muted",
+      "secondary",
+      "accent",
+      "chip",
+      "track",
+      "sidebar",
+      "sidebar-accent",
+      "border",
+      "sidebar-border",
+      "input",
+      "neutral",
+    ]) {
+      expect(LADDER_STEPS, `--${token} (${toHex(theme[token])})`).toContain(toHex(theme[token]));
+    }
+  });
+
+  it("sets every text on a coloured fill in ink or the on-colour, never muted or subtle", () => {
+    for (const utility of ["surface-tone", "surface-solid"]) {
+      const body = block(`@utility ${utility}`);
+      expect(body, `${utility} drops muted`).toMatch(
+        /--muted-foreground:\s*var\(--(foreground|tone-on)/,
       );
+      expect(body, `${utility} drops subtle`).toMatch(
+        /--subtle-foreground:\s*var\(--(foreground|tone-on)/,
+      );
+    }
+    expect(block("@utility surface-tone")).toMatch(/background-color:\s*var\(--tone-light\);/);
+  });
+
+  it("keeps chips grey-3 on every neutral surface, so a tag is never white on grey", () => {
+    for (const utility of ["surface-muted", "surface-card"]) {
+      expect(block(`@utility ${utility}`), utility).toMatch(/--chip:\s*var\(--color-chip\);/);
     }
   });
 
@@ -304,12 +358,7 @@ describe("theme tokens", () => {
       }
     }
     for (const text of STATUS_TEXT) {
-      for (const surface of ["accent", "chip"]) {
-        expect(
-          contrast(theme[text], theme[surface]),
-          `${text} on ${surface}`,
-        ).toBeGreaterThanOrEqual(4.5);
-      }
+      expect(contrast(theme[text], theme.chip), `${text} on chip`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
@@ -327,9 +376,8 @@ describe("theme tokens", () => {
   it("keeps every hover fill apart from its surface and every child above it", () => {
     const theme = tokens();
     const hoverFills = [
-      ["accent", "card"],
-      ["accent", "muted"],
       ["muted", "card"],
+      ["card", "muted"],
       ["sidebar-accent", "sidebar"],
     ] as const;
     for (const [fill, surface] of hoverFills) {
@@ -338,104 +386,26 @@ describe("theme tokens", () => {
       );
     }
     expect(contrast(theme.chip, theme.muted), "chip on the row hover").toBeGreaterThanOrEqual(1.1);
-    expect(
-      contrast(theme.card, theme.accent),
-      "a white chip or control on a group's hover",
-    ).toBeGreaterThanOrEqual(1.1);
-    const numbers = toneNumbers();
-    const rowHover = linearRgb(theme.muted);
-    const groupHover = linearRgb(theme.accent);
-    for (const tone of TONES) {
-      const toneColor = oklchOf(linearRgb(theme[tone]));
-      const ownNumbers = toneNumbersOf(tone, numbers);
-      const [tint] = toneColors(toneColor, ownNumbers, numbers.tintL).fills;
-      const [groupTint] = toneColors(toneColor, ownNumbers, groupTintL()).fills;
-      expect(
-        ratio(tint ?? rowHover, rowHover),
-        `${tone} tint on the row hover`,
-      ).toBeGreaterThanOrEqual(1.1);
-      expect(
-        ratio(groupTint ?? groupHover, groupHover),
-        `${tone} group tint on a group's hover`,
-      ).toBeGreaterThanOrEqual(1.1);
-    }
   });
 
-  it("defines the tone colours and the tinted tile as the recipes this test checks", () => {
-    const css = flatten(THEME);
-    for (const [name, recipe] of Object.entries(TONE_RECIPES)) {
-      expect(css, `--color-${name} in theme.css`).toContain(`--color-${name}: ${recipe};`);
-    }
-    expect(flatten(block("@utility surface-tone")), "the surface-tone fill").toContain(
-      `background-color: ${TILE_RECIPE};`,
+  it("hovers a filled control with a grey-2 edge that reads on white and on cream, never a darker fill", () => {
+    const theme = tokens();
+    expect(block("@utility control-edge")).toMatch(
+      /box-shadow:\s*inset 0 0 0 1px var\(--color-input\);/,
     );
+    for (const surface of ["card", "muted"]) {
+      expect(contrast(theme.input, theme[surface]), `edge on ${surface}`).toBeGreaterThanOrEqual(2);
+    }
+    expect(toHex(theme.accent), "accent is no darker than muted").toBe(toHex(theme.muted));
   });
 
-  it("lowers the tint in a grey group and puts it back on a white tile", () => {
-    const rootTintL = toneNumbers().tintL;
-    expect(groupTintL()).toBeLessThan(rootTintL);
-    expect(toneNumbersIn(block("@utility surface-card"))["tone-tint-l"]).toBe(rootTintL);
-  });
-
-  it("builds every toned surface from the tone colours, not a translucent tint", () => {
-    expect(TONE_STYLES).toContain('"text-tone-ink"');
-    expect(TONE_STYLES).toContain('"bg-tone-tint"');
-    expect(TONE_STYLES).toContain('"bg-tone-solid text-background"');
+  it("builds every toned surface from the family variables, not a translucent tint", () => {
     for (const name of TONED_COMPONENT_NAMES) {
       const source = component(name);
-      expect(source, `${name} reads tone-styles`).toContain("toneTintClassName");
-      expect(source, `${name} has no translucent tone fill`).not.toMatch(/bg-\(--[a-z-]*tone\)\//);
-    }
-  });
-
-  it("keeps every tone's text AA 4.5:1 on its tint, hover and pressed fills on white and in a grey group, the page colour AA on its solid, all in the tone's hue", () => {
-    const theme = tokens();
-    const numbers = toneNumbers();
-    expect(Object.keys(numbers)).toHaveLength(Object.keys(TONE_TOKENS).length);
-    const text = { page: linearRgb(theme.background), muted: linearRgb(theme["muted-foreground"]) };
-    for (const tintL of [numbers.tintL, groupTintL()]) {
-      for (const tone of TONES) {
-        expectToneReadable(
-          tone,
-          tintL,
-          toneColors(oklchOf(linearRgb(theme[tone])), toneNumbersOf(tone, numbers), tintL),
-          text,
-        );
-      }
-    }
-  });
-
-  it("sets each tone's own tint cap, so a tone inside a warning surface keeps the shared one", () => {
-    const numbers = toneNumbers();
-    for (const tone of TONES) {
-      expect(toneColorClassName[tone], `${tone} sets its tint cap`).toContain(
-        "[--tone-tint-chroma-max:",
+      expect(source, `${name} reads tone-styles`).toContain("toneColorClassName");
+      expect(source, `${name} has no translucent tone fill`).not.toMatch(
+        /(bg|border)-\(--[a-z-]*tone\)\//,
       );
-      const { tintChromaMax } = toneNumbersOf(tone, numbers);
-      if (tone === "warning") {
-        expect(tintChromaMax, "warning takes the tile's cap").toBe(numbers.tileChromaMax);
-      } else {
-        expect(tintChromaMax, `${tone} keeps :root's cap`).toBe(numbers.tintChromaMax);
-      }
-    }
-  });
-
-  // A warning badge's dot is the tone ink (badge.tsx): the yellow itself sinks into its tint.
-  it("keeps a warning badge's dot 1.1:1 or more on its tint and hover step, and in its tone's hue, on white and in a group", () => {
-    const theme = tokens();
-    const numbers = toneNumbersOf("warning", toneNumbers());
-    for (const tintL of [numbers.tintL, groupTintL()]) {
-      const { toneH, fills, ink } = toneColors(oklchOf(linearRgb(theme.warning)), numbers, tintL);
-      for (const [index, fill] of fills.slice(0, 2).entries()) {
-        expect(
-          ratio(ink, fill),
-          `warning dot on fill step ${index} (tint at ${tintL})`,
-        ).toBeGreaterThanOrEqual(1.1);
-      }
-      expect(
-        hueDrift(ink, toneH),
-        `warning dot (tint at ${tintL}) stays in its tone's hue`,
-      ).toBeLessThanOrEqual(12);
     }
   });
 
@@ -447,49 +417,6 @@ describe("theme tokens", () => {
         expect(hueDistance(hue, otherHue), `${tone} and ${otherTone} hues`).toBeGreaterThanOrEqual(
           30,
         );
-      }
-    }
-  });
-
-  // Chromium 159 reads an sRGB colour under 0.02 OKLCH chroma with no hue in `oklch(from …)` and paints the
-  // recipe at 0°: Pool's grey rating colour #71717a came out pink. `oklab(from …)` keeps its a and b.
-  it("computes every tone recipe in oklab, so a near-grey app colour keeps its hue in the browser", () => {
-    const spaces = [
-      ...flatten(THEME).matchAll(
-        /(?:--color-tone-[a-z-]+|background-color): ([a-z]+)\(from var\(--tone\)/g,
-      ),
-    ].map(([, space]) => space);
-
-    expect(spaces).toHaveLength(Object.keys(TONE_RECIPES).length + 1);
-    expect(new Set(spaces)).toEqual(new Set(["oklab"]));
-  });
-
-  it("keeps tone ink, foreground and muted text AA on a tinted tile of every status and palette tone, in the tone's hue", () => {
-    const theme = tokens();
-    const numbers = toneNumbers();
-    const texts = {
-      foreground: linearRgb(theme.foreground),
-      "muted-foreground": linearRgb(theme["muted-foreground"]),
-    };
-    const paletteTones = palette();
-    const tones = {
-      ...Object.fromEntries(TONES.map((tone) => [tone, oklchOf(linearRgb(theme[tone]))])),
-      ...paletteTones,
-    };
-    expect(Object.keys(paletteTones)).toHaveLength(22);
-    for (const tintL of [numbers.tintL, groupTintL()]) {
-      for (const [tone, toneColor] of Object.entries(tones)) {
-        const { toneH, tile, ink } = toneColors(toneColor, numbers, tintL);
-        for (const [label, color] of Object.entries({ "tone ink": ink, ...texts })) {
-          expect(
-            ratio(color, tile),
-            `${label} on the ${tone} tile (tint at ${tintL})`,
-          ).toBeGreaterThanOrEqual(4.5);
-        }
-        expect(
-          hueDrift(tile, toneH),
-          `${tone} tile stays in its tone's hue (tint at ${tintL})`,
-        ).toBeLessThanOrEqual(12);
       }
     }
   });

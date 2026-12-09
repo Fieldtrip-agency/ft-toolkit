@@ -1,6 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { getPageItems, Pagination, PaginationLoadMore } from "../src/components/pagination";
+import { TooltipProvider } from "../src/components/tooltip";
+
+const render = (node: React.ReactElement) =>
+  renderToStaticMarkup(<TooltipProvider>{node}</TooltipProvider>);
 
 describe("getPageItems", () => {
   it("lists every page when they fit in seven slots", () => {
@@ -16,7 +20,7 @@ describe("getPageItems", () => {
 
 describe("Pagination", () => {
   it("states the visible range and marks the current page", () => {
-    const markup = renderToStaticMarkup(
+    const markup = render(
       <Pagination page={2} pageSize={25} total={2847} onPageChange={() => {}} />,
     );
 
@@ -24,8 +28,24 @@ describe("Pagination", () => {
     expect(markup).toMatch(/aria-current="page"[^>]*>2</);
   });
 
+  it("names previous and next in a tooltip, as buttons and as links", () => {
+    const buttons = render(
+      <Pagination page={2} pageSize={25} total={100} onPageChange={() => {}} />,
+    );
+    const links = render(
+      <Pagination page={2} pageSize={25} total={100} getHref={(page) => `?page=${page}`} />,
+    );
+
+    const tagOf = (markup: string, label: string) =>
+      markup.match(new RegExp(`<(button|a) [^>]*aria-label="${label}"[^>]*>`))?.[0] ?? "";
+
+    expect(tagOf(buttons, "Next page")).toMatch(/^<button [^>]*data-slot="tooltip-trigger"/);
+    expect(tagOf(links, "Previous page")).toMatch(/^<a [^>]*data-slot="tooltip-trigger"/);
+    expect(tagOf(links, "Previous page")).toContain('href="?page=1"');
+  });
+
   it("renders links when given getHref, and no link for the current page", () => {
-    const markup = renderToStaticMarkup(
+    const markup = render(
       <Pagination page={1} pageSize={25} total={100} getHref={(page) => `?page=${page}`} />,
     );
 
@@ -34,9 +54,7 @@ describe("Pagination", () => {
   });
 
   it("hides the page buttons when everything fits on one page", () => {
-    const markup = renderToStaticMarkup(
-      <Pagination page={1} pageSize={25} total={18} onPageChange={() => {}} />,
-    );
+    const markup = render(<Pagination page={1} pageSize={25} total={18} onPageChange={() => {}} />);
 
     expect(markup).toContain("Showing 1–18 of 18");
     expect(markup).not.toContain("<button");

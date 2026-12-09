@@ -12,6 +12,11 @@ type SettingsNavGroup<Item extends NavLinkItem> = {
 
 type RenderSettingsLink<Item extends NavLinkItem> = (item: Item, content: ReactNode) => ReactElement;
 
+// The phone pill row bleeds to the panel's edges; at the end the scrollbar gutter already takes part of
+// the page padding (see Page).
+const PILL_ROW_BLEED_CLASS =
+  "-ms-(--page-padding) ps-(--page-padding) -me-[calc(var(--page-padding)-var(--scroll-gutter,0px))] pe-[calc(var(--page-padding)-var(--scroll-gutter,0px))]";
+
 type SettingsLayoutProps<Item extends NavLinkItem> = {
   /** The section nav: one group per topic, such as Account, Workspace, or one per client. */
   groups: SettingsNavGroup<Item>[];
@@ -79,7 +84,7 @@ function SettingsLayout<Item extends NavLinkItem>({
     >
       <nav aria-label={navLabel} data-slot="settings-nav" className="min-w-0 md:sticky md:top-8 md:self-start">
         <div ref={pillRowRef} className="md:hidden">
-          <NavLinks items={items} renderLink={renderLink} className="-mx-6 px-6" />
+          <NavLinks items={items} renderLink={renderLink} className={PILL_ROW_BLEED_CLASS} />
         </div>
         <div className="hidden flex-col gap-(--gap-lg) md:flex">
           {groups.map((group) => (

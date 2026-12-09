@@ -107,7 +107,7 @@ function Table({
           "[--table-gutter:0px] in-data-frame:[--table-gutter:--spacing(1.5)] in-data-[slot=card]:[--table-gutter:--spacing(1.5)]",
           // The first and last cells pad by the inset, so cell text lines up with the content around
           // the table: the page column, the frame's or the card's padding.
-          "[--table-inset:--spacing(2)] in-data-frame:[--table-inset:calc(var(--item-padding-x)-var(--table-gutter))] in-data-[slot=card]:[--table-inset:calc(var(--card-padding)-var(--table-gutter))]",
+          "[--table-inset:--spacing(4)] in-data-frame:[--table-inset:calc(var(--item-padding-x)-var(--table-gutter))] in-data-[slot=card]:[--table-inset:calc(var(--card-padding)-var(--table-gutter))]",
           "[--table-actions-width:calc(--spacing(10)+var(--table-inset)+var(--table-gutter))]",
           "[--table-row-radius:calc(var(--radius-lg)+var(--table-gutter))] [--table-ring-radius:calc(var(--radius-lg)-2px)]",
           "[--table-surface:var(--surface)]",
@@ -208,10 +208,12 @@ const scrollEdgeClassName = cn(
 // A frozen column that holds only hover-revealed row actions would otherwise cover the scrolled
 // cells with an empty band on every resting row; it takes a surface only while its actions show.
 // A selected row counts as resting: its band would hide the figure scrolled under it.
+// Only while the table scrolls sideways: with nothing under the cell, a see-through one would cut
+// the selected row's tint square before its rounded end.
 // Touch screens always show the actions, so there the band stays. While the cell is see-through its
 // edge shadow moves to the frame's edge, where the scrolled cells are cut.
 const idleActionsCellClassName = cn(
-  "pointer-fine:[tr:not(:hover,:focus-within)>&[data-sticky]:has(>[data-variant=dots],>[data-slot=table-row-actions]):not(:has([data-state=open]))]:bg-transparent",
+  "pointer-fine:group-[:is([data-overflow-start],[data-overflow-end])]/table:[tr:not(:hover,:focus-within)>&[data-sticky]:has(>[data-variant=dots],>[data-slot=table-row-actions]):not(:has([data-state=open]))]:bg-transparent",
   "pointer-fine:[tr:not(:hover,:focus-within)>&[data-sticky=end]:has(>[data-variant=dots],>[data-slot=table-row-actions]):not(:has([data-state=open]))]:before:start-auto",
   "pointer-fine:[tr:not(:hover,:focus-within)>&[data-sticky=end]:has(>[data-variant=dots],>[data-slot=table-row-actions]):not(:has([data-state=open]))]:before:end-0",
   "pointer-fine:[tr:not(:hover,:focus-within)>&[data-sticky=end]:has(>[data-variant=dots],>[data-slot=table-row-actions]):not(:has([data-state=open]))]:before:w-6",

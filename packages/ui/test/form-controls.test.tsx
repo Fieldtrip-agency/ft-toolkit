@@ -1,37 +1,159 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Badge } from "../src/components/badge";
-import { Combobox, ComboboxChips, ComboboxChipsInput } from "../src/components/combobox";
+import {
+  Combobox,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxInput,
+} from "../src/components/combobox";
+import { DatePicker } from "../src/components/date-picker";
 import { FieldLabel } from "../src/components/field";
+import { Input } from "../src/components/input";
+import { InputGroup, InputGroupInput } from "../src/components/input-group";
 import { MultiSelectPopover } from "../src/components/multi-select-popover";
 import { RadioGroup, RadioGroupItem } from "../src/components/radio-group";
 import { Select, SelectTrigger, SelectValue } from "../src/components/select";
 import { Switch } from "../src/components/switch";
+import { Textarea } from "../src/components/textarea";
+import { TooltipProvider } from "../src/components/tooltip";
 
 function attributesOf(markup: string, slot: string): string {
   return markup.match(new RegExp(`<[^>]*data-slot="${slot}"[^>]*>`))?.[0] ?? "";
 }
 
 function classesOf(markup: string, slot: string): string[] {
-  return (attributesOf(markup, slot).match(/class="([^"]*)"/)?.[1] ?? "").split(" ");
+  return (attributesOf(markup, slot).match(/class="([^"]*)"/)?.[1] ?? "")
+    .replaceAll("&amp;", "&")
+    .split(" ");
 }
 
-function trigger(variant?: "default" | "ghost" | "badge") {
+function trigger(variant?: "default" | "ghost" | "badge", tone?: "warning") {
   return renderToStaticMarkup(
     <Select defaultValue="approved">
-      <SelectTrigger variant={variant} aria-label="Status">
-        <SelectValue />
-      </SelectTrigger>
+      {variant === "badge" ? (
+        <SelectTrigger variant="badge" tone={tone} aria-label="Status">
+          <SelectValue />
+        </SelectTrigger>
+      ) : (
+        <SelectTrigger variant={variant} aria-label="Status">
+          <SelectValue />
+        </SelectTrigger>
+      )}
     </Select>,
   );
 }
 
+const INVALID_AT_REST =
+  "aria-invalid:not-focus-visible:not-data-[state=open]:not-aria-expanded:field-invalid";
+
+describe("Filled fields", () => {
+  it("rest on the control fill, hover to accent and turn white with an ink edge when focused or open", () => {
+    const fields = {
+      input: classesOf(renderToStaticMarkup(<Input aria-label="Email" />), "input"),
+      textarea: classesOf(renderToStaticMarkup(<Textarea aria-label="Notes" />), "textarea"),
+      select: classesOf(trigger(), "select-trigger"),
+      datePicker: (
+        renderToStaticMarkup(<DatePicker value="" onChange={() => {}} />).match(
+          /<button[^>]*class="([^"]*)"/,
+        )?.[1] ?? ""
+      ).split(" "),
+    };
+
+    for (const classes of Object.values(fields)) {
+      expect(classes).toEqual(
+        expect.arrayContaining([
+          "bg-control",
+          "hover:control-edge",
+          "focus-visible:focus-field",
+          INVALID_AT_REST,
+        ]),
+      );
+      expect(classes).not.toContain("hover:bg-accent");
+      expect(classes).not.toContain("border-input");
+      expect(classes).not.toContain("focus-visible:focus-ring");
+    }
+  });
+
+  it("puts the surface on an InputGroup and none on the input inside it", () => {
+    const markup = renderToStaticMarkup(
+      <InputGroup>
+        <InputGroupInput aria-label="Profile link" />
+      </InputGroup>,
+    );
+    const group = classesOf(markup, "input-group");
+    const control = classesOf(markup, "input-group-control");
+
+    expect(group).toEqual(
+      expect.arrayContaining([
+        "bg-control",
+        "hover:control-edge",
+        "has-[[data-slot=input-group-control]:focus-visible]:focus-field",
+      ]),
+    );
+    expect(control).toContain("bg-transparent");
+    expect(control.filter((name) => /focus-field|field-invalid|hover:bg-/.test(name))).toEqual([]);
+  });
+
+  it("rests the chips in a ComboboxChips field on the fill around it, so they hold in a grey group, and on the chip fill once it turns white", () => {
+    const markup = renderToStaticMarkup(
+      <Combobox multiple items={["TikTok"]}>
+        <ComboboxChips>
+          <ComboboxChipsInput aria-label="Platforms" />
+        </ComboboxChips>
+      </Combobox>,
+    );
+
+    expect(classesOf(markup, "combobox-chips")).toEqual(
+      expect.arrayContaining([
+        "bg-control",
+        "[--chip:var(--surface)]",
+        "has-[input:focus-visible]:focus-field",
+        "has-[input:focus-visible]:[--chip:var(--color-chip)]",
+      ]),
+    );
+  });
+
+  it("draws no hover edge on a read-only field at rest, and keeps the focus edge once focused or open", () => {
+    const readOnlyAtRest =
+      "read-only:not-disabled:not-focus-visible:not-data-[state=open]:not-aria-expanded:hover:shadow-none";
+    const input = classesOf(
+      renderToStaticMarkup(<Input aria-label="Current pay" readOnly />),
+      "input",
+    );
+    const textarea = classesOf(
+      renderToStaticMarkup(<Textarea aria-label="Notes" readOnly />),
+      "textarea",
+    );
+    const group = classesOf(
+      renderToStaticMarkup(
+        <InputGroup>
+          <InputGroupInput aria-label="Profile link" readOnly />
+        </InputGroup>,
+      ),
+      "input-group",
+    );
+
+    expect(input).toContain(readOnlyAtRest);
+    expect(textarea).toContain(readOnlyAtRest);
+    expect(group).toContain(
+      "has-[[data-slot=input-group-control]:read-only:not(:disabled):not(:focus-visible):not([aria-expanded=true])]:hover:shadow-none",
+    );
+    for (const classes of [input, textarea, group]) {
+      expect(classes.filter((name) => /read-only.*hover:shadow-none/.test(name))).toHaveLength(1);
+    }
+  });
+});
+
 describe("SelectTrigger", () => {
-  it("keeps the bordered field look by default", () => {
+  it("is a filled field by default", () => {
     const markup = trigger();
 
     expect(attributesOf(markup, "select-trigger")).toContain('data-variant="default"');
-    expect(classesOf(markup, "select-trigger")).toContain("border-input");
+    expect(classesOf(markup, "select-trigger")).toEqual(
+      expect.arrayContaining(["bg-control", "rounded-full", INVALID_AT_REST]),
+    );
+    expect(classesOf(markup, "select-trigger")).not.toContain("border-input");
   });
 
   it("draws a badge without the field border for variant badge", () => {
@@ -47,13 +169,17 @@ describe("SelectTrigger", () => {
 
     expect(classes).toContain("bg-chip");
     expect(classes).toContain("text-muted-foreground");
-    expect(classes).toContain("hover:bg-tone-tint-hover");
-    expect(classes).toContain("[--tone:var(--color-neutral)]");
+    expect(classes).toContain("hover:bg-tone-pill-hover");
+    expect(classes).toContain("[--tone-pill:var(--color-chip)]");
     expect(classes).not.toContain("bg-muted");
   });
 
-  it("keeps an untoned status picker's chevron at its muted text, not dimmed below 3:1", () => {
+  it("keeps a status picker's chevron at its text colour, never dimmed below 3:1", () => {
     expect(classesOf(trigger("badge"), "select-trigger")).not.toContain(
+      "[&>svg:last-child]:opacity-60",
+    );
+    expect(classesOf(trigger("badge", "warning"), "select-trigger")).toContain("bg-tone-pill");
+    expect(classesOf(trigger("badge", "warning"), "select-trigger")).not.toContain(
       "[&>svg:last-child]:opacity-60",
     );
   });
@@ -74,7 +200,7 @@ describe("SelectTrigger", () => {
 
     expect(classes).not.toContain("border-input");
     expect(classes).not.toContain("bg-card");
-    expect(classes).toContain("hover:bg-muted");
+    expect(classes).toContain("hover:bg-hover");
   });
 });
 
@@ -112,6 +238,24 @@ describe("ComboboxChips", () => {
 
     expect(classes).toContain("min-h-control-default");
     expect(classes).toContain("data-[size=sm]:min-h-control-sm");
+  });
+});
+
+describe("ComboboxInput", () => {
+  it("names its chevron and its clear button, each with a tooltip", () => {
+    const markup = renderToStaticMarkup(
+      <TooltipProvider>
+        <Combobox items={["TikTok"]} defaultValue="TikTok">
+          <ComboboxInput aria-label="Platform" showClear />
+        </Combobox>
+      </TooltipProvider>,
+    );
+    const tooltipClosed = 'data-state="closed"';
+
+    expect(attributesOf(markup, "input-group-button")).toContain('aria-label="Show options"');
+    expect(attributesOf(markup, "input-group-button")).toContain(tooltipClosed);
+    expect(attributesOf(markup, "combobox-clear")).toContain('aria-label="Clear selection"');
+    expect(attributesOf(markup, "combobox-clear")).toContain(tooltipClosed);
   });
 });
 

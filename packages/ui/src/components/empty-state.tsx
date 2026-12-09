@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
+import { tileSurfaceClassName } from "../lib/surface";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 
@@ -35,8 +36,8 @@ export type EmptyStateProps = EmptyStateBaseProps &
   (
     | {
         size?: "default";
-        /** Frameless by default: on a list page, in a table, a card or a panel it sits on the surface around it. `dashed` only marks an "add something" slot inside a section among other content (Proof's "No languages yet"). */
-        frame?: "dashed";
+        /** Frameless by default: on a list page, in a table, a card or a panel it sits on the surface around it. `tile` only marks an "add something" slot inside a section among other content (Proof's "No languages yet"). */
+        frame?: "tile";
       }
     | {
         /** `page` for a message that is the whole page (404, error, maintenance, access denied), in a `centered` Page: the title becomes the page's h1, the description reads at body size, the actions are large. Never framed: it sits on the page. */
@@ -50,7 +51,7 @@ const renderAnchor: RenderEmptyStateLink = (href, content) => <a href={href}>{co
 // Never a solid card: a page-level empty state in a white box reads as a broken panel (shadcn Empty,
 // Geist blank slate, Linear and Primer Blankslate all sit on the page). A page-size message pads
 // nothing: the centred Page around it owns the room, and a mark above it stays at the Page's own gap.
-const DASHED_FRAME_CLASS = "rounded-xl border border-dashed border-input px-6";
+const TILE_FRAME_CLASS = `rounded-2xl px-6 ${tileSurfaceClassName}`;
 
 const SIZE_CLASS = {
   default: {
@@ -66,7 +67,7 @@ const SIZE_CLASS = {
     icon: "mb-3 size-12 [&>svg]:size-6",
     root: "gap-5",
     header: "max-w-xl gap-3",
-    title: "text-title-sm",
+    title: "text-title-sm face-diplomat",
     description: "text-base/relaxed",
     meta: "text-sm text-muted-foreground",
     button: "lg",
@@ -132,7 +133,7 @@ export function EmptyState({
         "flex w-full min-w-0 grow flex-col items-center justify-center text-center",
         sizeClass.root,
         size === "default" && "py-12",
-        frame === "dashed" && DASHED_FRAME_CLASS,
+        frame === "tile" && TILE_FRAME_CLASS,
         className,
       )}
     >
@@ -144,7 +145,7 @@ export function EmptyState({
               "flex shrink-0 items-center justify-center rounded-full",
               tone === "destructive"
                 ? "bg-destructive/10 text-destructive"
-                : "bg-muted text-muted-foreground",
+                : "bg-chip text-muted-foreground",
               sizeClass.icon,
             )}
           >

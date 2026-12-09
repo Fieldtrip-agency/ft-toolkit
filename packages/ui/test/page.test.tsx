@@ -168,6 +168,34 @@ describe("Page", () => {
     expect(renderToStaticMarkup(<Page>Content</Page>)).toMatch(/class="[^"]*\bgrow\b/);
   });
 
+  it("sets the page on the white panel inside the grey canvas with frame", () => {
+    const framed = renderToStaticMarkup(
+      <Page asChild size="centered" frame>
+        <main>Down for maintenance</main>
+      </Page>,
+    );
+
+    expect(framed).toMatch(
+      /^<div data-slot="page-frame" class="[^"]*\bmin-h-svh\b[^"]*\bbg-sidebar\b[^"]*\bp-\(--shell-inset\)"><div class="[^"]*\brounded-3xl bg-background"><main data-slot="page"/,
+    );
+    expect(renderToStaticMarkup(<Page>Content</Page>)).not.toContain("page-frame");
+  });
+
+  it("pads the content by --page-padding, less the scroll gutter at the end", () => {
+    const pageClass =
+      renderToStaticMarkup(<Page>Content</Page>)
+        .match(/class="([^"]*)"/)?.[1]
+        ?.split(" ") ?? [];
+
+    expect(pageClass).toEqual(
+      expect.arrayContaining([
+        "ps-(--page-padding)",
+        "pe-[calc(var(--page-padding)-var(--scroll-gutter,0px))]",
+        "pt-(--page-padding)",
+      ]),
+    );
+  });
+
   it("renders the footer inside the child element with asChild", () => {
     const markup = renderToStaticMarkup(
       <Page asChild size="centered" footer="Help">
@@ -215,6 +243,26 @@ describe("PageSection", () => {
     expect(markup).toMatch(
       /<h2[^>]*>Sourced profiles<\/h2><span data-slot="page-section-meta" class="[^"]*text-muted-foreground[^"]*">20 profiles<\/span>/,
     );
+  });
+
+  it("keeps its title one step below the page title on every page size", () => {
+    const markup = renderToStaticMarkup(
+      <Page size="narrow">
+        <PageHeader title="Workspace" />
+        <PageSection title="Profile" />
+      </Page>,
+    );
+    const titleClass = (tag: "h1" | "h2") =>
+      markup.match(new RegExp(`<${tag} class="([^"]*)"`))?.[1]?.split(" ") ?? [];
+    const sizesSetting = (tag: "h1" | "h2", role: string) =>
+      titleClass(tag)
+        .map((name) => name.match(new RegExp(`^in-data-\\[size=(\\w+)\\]:${role}$`))?.[1])
+        .filter(Boolean);
+
+    expect(titleClass("h1")).toContain("text-title");
+    expect(titleClass("h2")).toContain("text-title-sm");
+    expect(sizesSetting("h1", "text-title-sm")).toEqual(["medium", "narrow"]);
+    expect(sizesSetting("h2", "text-heading")).toEqual(sizesSetting("h1", "text-title-sm"));
   });
 
   it("centres the title row on its actions, and tops it under a description", () => {

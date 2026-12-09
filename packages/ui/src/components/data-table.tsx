@@ -255,7 +255,7 @@ export function DataTable<TData, TValue = unknown>({
                       {column.id === SELECTION_COLUMN_ID ? (
                         <Skeleton className="size-4 rounded-sm" />
                       ) : isNarrowColumn(column) ? null : (
-                        <Skeleton className="h-3 w-full" />
+                        <Skeleton className="h-4 w-full" />
                       )}
                     </TableCell>
                   );
