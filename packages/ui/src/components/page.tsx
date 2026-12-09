@@ -116,6 +116,21 @@ function PageBackLink({ asChild = false, className, children, ...props }: PageBa
   );
 }
 
+// The gap is the title's trailing padding, not the count's margin, so a count that wraps under a
+// long title on a phone starts on the title's left edge.
+function CountedTitle({ title, count }: { title: ReactNode; count?: ReactNode }) {
+  if (count === undefined) return title;
+  return (
+    <>
+      <span className="pe-[0.22em]">{title}</span>
+      <wbr />
+      <span data-slot="title-count" className="text-foreground/30 tabular-nums">
+        {count}
+      </span>
+    </>
+  );
+}
+
 type PageHeaderProps = {
   title: ReactNode;
   /** How many records the page lists, at the title's size in a faint ink right after it: "Collaborations 128". */
@@ -159,12 +174,7 @@ function PageHeader({ title, count, description, actions, back, pager, media, me
           <div className={cn("flex min-w-0 flex-col", media ? "gap-1" : "gap-2")}>
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
               <h1 className="text-title face-diplomat text-balance in-data-[size=medium]:text-title-sm in-data-[size=narrow]:text-title-sm">
-                {title}
-                {count === undefined ? null : (
-                  <span data-slot="title-count" className="ms-[0.22em] text-foreground/30 tabular-nums">
-                    {count}
-                  </span>
-                )}
+                <CountedTitle title={title} count={count} />
               </h1>
               {description ? null : metaElement}
             </div>
@@ -282,12 +292,7 @@ function PageSection({ title, count, meta, description, actions, className, chil
             {title ? (
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                 <h2 className="text-title-sm in-data-[size=medium]:text-heading in-data-[size=narrow]:text-heading">
-                  {title}
-                  {count === undefined ? null : (
-                    <span data-slot="title-count" className="ms-[0.22em] text-foreground/30 tabular-nums">
-                      {count}
-                    </span>
-                  )}
+                  <CountedTitle title={title} count={count} />
                 </h2>
                 {meta ? (
                   <span data-slot="page-section-meta" className="text-sm text-muted-foreground tabular-nums">

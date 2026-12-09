@@ -65,8 +65,8 @@ export function CollaborationsToolbar({ sticky }: { sticky?: boolean }) {
   return (
     <PageToolbar sticky={sticky}>
       <CollaborationsSearch className="w-full sm:w-80" />
-      <Inline gap="sm" wrap={false} className="sm:ml-auto">
-        <CollaborationsFilters />
+      <Inline gap="sm" className="sm:ml-auto">
+        <CollaborationsFilters className="max-sm:contents" />
         <IconButton label="Export as CSV">
           <Download />
         </IconButton>
