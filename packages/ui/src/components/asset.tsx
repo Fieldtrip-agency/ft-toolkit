@@ -52,7 +52,7 @@ function Asset({ name, actions, aspect = "9/16", className, children, ...props }
       <figcaption className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-1 bg-linear-to-b from-black/55 via-black/20 via-60% to-transparent p-2 pb-8">
         <FileName
           name={name}
-          className="pointer-events-auto h-7 flex-1 items-center px-1 text-xs font-medium @min-[15rem]/asset:text-sm"
+          className="pointer-events-auto h-7 flex-1 items-center px-1 text-sm font-medium"
         />
         {actions ? (
           // Out of the row until shown, so the name has the whole width at rest.
@@ -269,7 +269,7 @@ function AssetVideo({ src, className, onPlay, onPause, ...props }: AssetVideoPro
             {playing ? <Pause /> : <Play />}
           </AssetAction>
           {hasDuration ? (
-            <span className="px-1 text-xs font-medium tabular-nums">
+            <span className="px-1 text-sm font-medium tabular-nums">
               {started
                 ? `${formatTime(currentTime)} / ${formatTime(duration)}`
                 : formatTime(duration)}
