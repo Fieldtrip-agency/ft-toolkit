@@ -91,7 +91,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The three layouts. `inline` is a properties list for a panel or a sheet: muted labels in one column, each value beside its label. `stacked` sets label over value in as many columns as fit, for a record's details. `tiles` sets a few short facts side by side. Rows are separated by spacing; `frame` sets a list on a near-white panel with a faint edge, and `divided` adds faint rules between a framed inline list's rows. A row without a value (Completed here) is left out. */
+/** The three layouts. `inline` is a properties list for a panel or a sheet: muted labels in one column, each value beside its label. `stacked` sets label over value in as many columns as fit, for a record's details. `tiles` sets a few short facts side by side. Rows are separated by spacing; `frame` sets a list on a near-white panel with a faint edge, and `divided` adds faint rules between an inline list's rows, on its frame or on the card around it. A row without a value (Completed here) is left out. */
 export const AllStates: Story = {
   render: () => (
     <div className="grid w-full max-w-6xl grid-cols-1 items-start sm:grid-cols-[24rem_minmax(0,1fr)] gap-x-12 gap-y-10">
@@ -190,6 +190,25 @@ export const Divided: Story = {
     <DescriptionList frame divided className="w-sm">
       <RequestFacts />
     </DescriptionList>
+  ),
+};
+
+/** Both lists at a phone sheet's width, 288px. Under 20rem a start-aligned list moves each label above its value, so prose such as Personas / Topics reads across the panel instead of running four lines deep in a 150px column. An end-aligned list is a receipt of short values and keeps its lanes at any width. */
+export const Narrow: Story = {
+  render: () => (
+    <Inline gap="lg" align="start">
+      <DescriptionList frame divided className="w-72">
+        <DescriptionItem label="Priority">
+          {request.priority ? <PriorityBadge priority={request.priority} /> : null}
+        </DescriptionItem>
+        <DescriptionItem label="Platforms">{request.platforms.join(", ")}</DescriptionItem>
+        <DescriptionItem label="Personas / Topics">{request.personasTopics}</DescriptionItem>
+        <DescriptionItem label="Deliverables">{request.deliverables}</DescriptionItem>
+      </DescriptionList>
+      <DescriptionList frame divided align="end" className="w-72">
+        <BudgetImpact />
+      </DescriptionList>
+    </Inline>
   ),
 };
 

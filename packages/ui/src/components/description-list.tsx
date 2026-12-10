@@ -23,7 +23,8 @@ const ListContext = createContext<ListContext>({
 
 type DescriptionListProps = ComponentProps<"dl"> & {
   /** `inline` a properties list: muted labels in one column, each value beside its label, for a
-   * panel or a sheet; `stacked` the label over the value in a grid of as many columns as fit, for a
+   * panel or a sheet, and each label above its value where the list is narrower than 20rem, unless
+   * `align="end"`; `stacked` the label over the value in a grid of as many columns as fit, for a
    * record's details; `tiles` a few short facts side by side as muted tiles, label over a figure. */
   layout?: DescriptionLayout;
   /** `end` pushes inline values to the right edge, a receipt of amounts that line up on their last digit. */
@@ -31,18 +32,18 @@ type DescriptionListProps = ComponentProps<"dl"> & {
   /** Sets the list on a tile, one per section of a sheet or a card. Tiles are their own surfaces and
    * ignore it. */
   frame?: boolean;
-  /** Faint rules between the rows of a framed inline list: a contained panel of label and value
-   * pairs whose values sit far from their labels, a receipt. Ignored without `frame` or `inline`. */
+  /** Faint rules between the rows of an inline list, each fact in its own lane: a receipt whose values
+   * sit far from their labels, on its own `frame` or on the card around it. Ignored unless `inline`. */
   divided?: boolean;
 };
 
 const INLINE_COLUMNS = "grid-cols-[auto_minmax(0,1fr)] gap-x-4";
 
-// A divided list's rows share a faint warm rule inside the rounded-2xl bento card, at a comfortable
-// 44px scan height (20px line + 12px above and below).
-const DIVIDED_ROWS = "gap-y-0 px-5 py-1.5 divide-y divide-foreground/7";
+// A divided list's rows share a faint warm rule at a comfortable 44px scan height: the 26px Badge
+// line + 9px above and below, so a status pill neither grows its row nor sits off its label.
+const DIVIDED_ROWS = "gap-y-0 divide-y divide-foreground/7";
 
-const DIVIDED_ROW = "py-3 not-first:pt-2.75";
+const DIVIDED_ROW = "py-2.25 not-first:pt-2";
 
 const LIST_LAYOUT: Record<DescriptionLayout, string> = {
   inline: cn("grid gap-y-3", INLINE_COLUMNS),
@@ -60,7 +61,8 @@ function DescriptionList({
   ...props
 }: DescriptionListProps) {
   const framed = frame && layout !== "tiles";
-  const ruled = divided && framed && layout === "inline";
+  const ruled = divided && layout === "inline";
+  const reflows = layout === "inline" && align === "start";
   return (
     <ListContext.Provider value={{ layout, align, frame: framed, divided: ruled }}>
       <dl
@@ -70,15 +72,13 @@ function DescriptionList({
         data-divided={ruled || undefined}
         className={cn(
           "min-w-0",
+          reflows && "@container/description-list",
           LIST_LAYOUT[layout],
+          ruled && DIVIDED_ROWS,
           framed && panelClassName,
           framed && "rounded-2xl",
           framed &&
-            (ruled
-              ? DIVIDED_ROWS
-              : layout === "stacked"
-                ? "gap-2 p-2"
-                : "px-5 py-4.5"),
+            (ruled ? "px-5 py-1.5" : layout === "stacked" ? "gap-2 p-2" : "px-5 py-4.5"),
           className,
         )}
         {...props}
@@ -102,27 +102,32 @@ type DescriptionItemProps = Omit<ComponentProps<"div">, "children"> & {
 // Side by side, label and value share a 26px first line, the height of a Badge: the value is one box
 // the dd centres on that line, its first text line is 26px (the rest stay 20px).
 // Baselines would not do: a value led by an avatar has no text baseline, and the label sank below it.
-// A divided panel keeps the 40px row's 20px line instead; a value taller than that grows its row.
 function itemClasses(layout: DescriptionLayout, list: ListContext, wide: boolean, total: boolean) {
+  // Under 20rem, a sheet's panel on a phone, the value column of a start-aligned list falls to about
+  // 150px and prose runs four lines deep, so each label moves above its value. 20rem, not wider: a
+  // desktop sheet's panel is 21rem and keeps its lanes. An end-aligned list is a receipt of short
+  // values and keeps them at any width.
+  const reflows = list.layout === "inline" && list.align === "start";
   if (layout === "inline")
     return {
       row: cn(
         "col-span-full grid items-start",
         list.layout === "inline" ? "grid-cols-subgrid" : INLINE_COLUMNS,
+        reflows && "@max-[20rem]/description-list:flex @max-[20rem]/description-list:flex-col",
         list.divided
           ? cn(DIVIDED_ROW, total && "border-t! border-foreground/15! pt-3.5!")
           : total && "border-t border-foreground/12 pt-3",
       ),
       label: cn(
-        "max-w-60 min-w-24 text-sm leading-6.5 sm:min-w-28",
+        "max-w-60 min-w-24 text-sm leading-6.5 sm:min-w-30",
+        reflows &&
+          "@max-[20rem]/description-list:max-w-none @max-[20rem]/description-list:min-w-0 @max-[20rem]/description-list:leading-5",
         total ? "font-semibold text-foreground" : "text-subtle-foreground",
-        list.divided && "leading-5",
       ),
       value: cn(
-        "flex min-h-6.5 flex-col justify-center text-pretty *:first-line:leading-6.5",
+        "flex min-h-6.5 flex-col justify-center text-item text-pretty *:first-line:leading-6.5 sm:text-base",
         list.align === "end" && "items-end text-right",
         total && "text-base font-semibold",
-        list.divided && "min-h-5 *:first-line:leading-5",
       ),
       content: "",
     };

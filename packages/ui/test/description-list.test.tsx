@@ -47,8 +47,8 @@ describe("DescriptionList", () => {
     expect(tiles).not.toContain("data-frame");
   });
 
-  it("divides only a framed inline list", () => {
-    const divided = renderToStaticMarkup(
+  it("divides an inline list, framed or on the card around it, and no other layout", () => {
+    const framed = renderToStaticMarkup(
       <DescriptionList frame divided>
         <DescriptionItem label="Deadline">Nov 26, 2026</DescriptionItem>
       </DescriptionList>,
@@ -63,9 +63,16 @@ describe("DescriptionList", () => {
         <DescriptionItem label="Deadline">Nov 26, 2026</DescriptionItem>
       </DescriptionList>,
     );
+    const tiles = renderToStaticMarkup(
+      <DescriptionList layout="tiles" divided>
+        <DescriptionItem label="Deadline">Nov 26, 2026</DescriptionItem>
+      </DescriptionList>,
+    );
 
-    expect(divided).toContain('data-divided="true"');
-    expect(unframed).not.toContain("data-divided");
+    expect(framed).toContain('data-divided="true"');
+    expect(unframed).toContain('data-divided="true"');
+    expect(unframed).not.toContain("data-frame");
     expect(stacked).not.toContain("data-divided");
+    expect(tiles).not.toContain("data-divided");
   });
 });
