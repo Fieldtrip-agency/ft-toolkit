@@ -1,7 +1,15 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { Ban, Pencil, Play, Plus, Share2 } from "lucide-react";
+import { Ban, Download, Pencil, Plus, Share2 } from "lucide-react";
+import { Asset, AssetAction, AssetVideo } from "../../src/components/asset";
 import { Badge } from "../../src/components/badge";
 import { Card, CardGroup, CardTitle } from "../../src/components/card";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "../../src/components/carousel";
 import {
   CollapsibleBody,
   CollapsibleHeader,
@@ -12,12 +20,11 @@ import { DataTableShell } from "../../src/components/data-table-shell";
 import { DescriptionItem, DescriptionList } from "../../src/components/description-list";
 import { DetailLayout } from "../../src/components/detail-layout";
 import { Grid, Inline, Stack } from "../../src/components/layout";
-import { MediaFrame } from "../../src/components/media-frame";
 import { Page, PageActions, PageHeader, PageSection } from "../../src/components/page";
 import { PersonAvatar, PersonIdentity } from "../../src/components/person-identity";
 import { Skeleton } from "../../src/components/skeleton";
 import { Stat, StatLabel, StatMeta, StatValue } from "../../src/components/stat";
-import { cn } from "../../src/lib/utils";
+import { TextLink } from "../../src/components/text-link";
 import { formatShortDate } from "./creator-cells";
 import { capitalize, RATING_COLOR, RatingBadge, TablePlaceholder } from "./pool-display";
 import {
@@ -26,6 +33,7 @@ import {
   type CreatorProfile,
   formatMoney,
   photoUrl,
+  SAMPLE_VIDEO_URL,
 } from "./pool-fixtures";
 
 // Generic patterns built only from toolkit components, filled with real app data shapes.
@@ -196,7 +204,8 @@ export function CreatorDetail({
 const formatRange = ({ min, max }: { min: number; max: number }) =>
   `${formatMoney(min)}–${formatMoney(max)}`;
 
-/** A portfolio video: its poster in a rounded frame and a play disc that fills with ink on hover. */
+/** A portfolio video as Pool's admin profile lists it (creator-content.tsx): it plays in place, and
+ * Download is its one action. */
 export function PortfolioVideo({
   video,
   className,
@@ -205,21 +214,46 @@ export function PortfolioVideo({
   className?: string;
 }) {
   return (
-    <a
-      href={`#${video.id}`}
-      className={cn(
-        "group relative block rounded-lg outline-none focus-visible:focus-ring",
-        className,
-      )}
+    <Asset
+      name={video.filename}
+      className={className}
+      actions={
+        <AssetAction label="Download" asChild>
+          <a href={SAMPLE_VIDEO_URL} download={video.filename}>
+            <Download />
+          </a>
+        </AssetAction>
+      }
     >
-      <MediaFrame aspect="9/16" src={photoUrl(video.seed)} alt={video.filename} />
-      <span
-        aria-hidden
-        className="absolute bottom-3 left-3 flex size-9 items-center justify-center rounded-full bg-card text-foreground transition-[color,background-color] duration-(--duration-fast) ease-out-expo group-hover:bg-primary group-hover:text-primary-foreground [&_svg]:size-4"
+      <AssetVideo src={SAMPLE_VIDEO_URL} poster={photoUrl(video.seed)} />
+    </Asset>
+  );
+}
+
+/** A creator's portfolio as Pool's profile-portfolio.tsx shows it, a carousel: whole videos per page,
+ * as many as the column has room for, and previous and next at the end of the section's title row. */
+export function PortfolioCarousel({ portfolio }: { portfolio: CreatorProfile["portfolio"] }) {
+  return (
+    <Carousel opts={{ align: "start", slidesToScroll: "auto" }}>
+      <PageSection
+        title="Portfolio"
+        count={portfolio.length}
+        actions={
+          <Inline gap="sm" wrap={false}>
+            <CarouselPrevious />
+            <CarouselNext />
+          </Inline>
+        }
       >
-        <Play />
-      </span>
-    </a>
+        <CarouselContent className="[--carousel-per-view:2] @md:[--carousel-per-view:3] @3xl:[--carousel-per-view:4]">
+          {portfolio.map((video) => (
+            <CarouselItem key={video.id}>
+              <PortfolioVideo video={video} />
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+      </PageSection>
+    </Carousel>
   );
 }
 
@@ -279,8 +313,69 @@ const TAG_GROUPS = [
   ["UGC categories", "ugcCategories"],
   ["Content formats", "contentFormats"],
   ["Brand interests", "brandInterests"],
+  ["Brand types", "brandTypes"],
   ["Worked on", "workedOn"],
 ] as const;
+
+/** Who a creator is, in the order Pool's profile lists it, with where to see their work. */
+export function CreatorAbout({ creator }: { creator: CreatorProfile }) {
+  return (
+    <Card>
+      <CardTitle>About</CardTitle>
+      <DescriptionList divided align="end">
+        <DescriptionItem label="Country">{creator.country}</DescriptionItem>
+        <DescriptionItem label="Languages">{creator.languages.join(", ")}</DescriptionItem>
+        <DescriptionItem label="Age">{creator.age} years old</DescriptionItem>
+        <DescriptionItem label="Gender">{creator.genderIdentity}</DescriptionItem>
+        <DescriptionItem label="Ethnicity">{creator.ethnicity.join(", ")}</DescriptionItem>
+        <DescriptionItem label="Social channels">
+          {creator.socialChannels.join(", ")}
+        </DescriptionItem>
+        <DescriptionItem label="Portfolio">
+          <TextLink tone="default" href={creator.portfolioUrl}>
+            {creator.portfolioUrl.replace(/^https?:\/\//, "")}
+          </TextLink>
+        </DescriptionItem>
+      </DescriptionList>
+    </Card>
+  );
+}
+
+export function CreatorTags({ creator }: { creator: CreatorProfile }) {
+  return (
+    <Card>
+      <DescriptionList layout="stacked">
+        {TAG_GROUPS.map(([label, field]) => (
+          <DescriptionItem key={field} label={label} wide>
+            <TagList tags={creator[field]} />
+          </DescriptionItem>
+        ))}
+      </DescriptionList>
+    </Card>
+  );
+}
+
+/** The rate the creator asks beside Pool's own estimate from past collaborations. */
+export function CreatorRates({ creator }: { creator: CreatorProfile }) {
+  return (
+    <CardGroup className="grid-cols-2">
+      <Card>
+        <Stat>
+          <StatLabel>Rate</StatLabel>
+          <StatValue size="sm">{formatRange(creator.rateRange)}</StatValue>
+          <StatMeta>Per piece, asked by the creator</StatMeta>
+        </Stat>
+      </Card>
+      <Card tone="brand">
+        <Stat>
+          <StatLabel>Internal</StatLabel>
+          <StatValue size="sm">{formatRange(creator.internalRange)}</StatValue>
+          <StatMeta>Per piece, from past collaborations</StatMeta>
+        </Stat>
+      </Card>
+    </CardGroup>
+  );
+}
 
 /** Pool's creator profile: who it is and the page's actions, the rate beside Pool's own estimate, the facts and tags in cards on the left, the portfolio and each closed collaboration on the right. */
 export function CreatorProfilePage({ creator = CREATOR_PROFILE }: { creator?: CreatorProfile }) {
@@ -317,50 +412,12 @@ export function CreatorProfilePage({ creator = CREATOR_PROFILE }: { creator?: Cr
       />
       <div className="grid items-start gap-6 lg:grid-cols-[28rem_minmax(0,1fr)]">
         <Stack gap="md">
-          <Card>
-            <CardTitle>About</CardTitle>
-            <DescriptionList>
-              <DescriptionItem label="Country">{creator.country}</DescriptionItem>
-              <DescriptionItem label="Languages">{creator.languages.join(", ")}</DescriptionItem>
-              <DescriptionItem label="Age">{creator.age} years old</DescriptionItem>
-              <DescriptionItem label="Gender">{creator.genderIdentity}</DescriptionItem>
-              <DescriptionItem label="Ethnicity">{creator.ethnicity.join(", ")}</DescriptionItem>
-            </DescriptionList>
-          </Card>
-          <Card>
-            <DescriptionList layout="stacked">
-              {TAG_GROUPS.map(([label, field]) => (
-                <DescriptionItem key={field} label={label} wide>
-                  <TagList tags={creator[field]} />
-                </DescriptionItem>
-              ))}
-            </DescriptionList>
-          </Card>
-          <CardGroup className="grid-cols-2">
-            <Card>
-              <Stat>
-                <StatLabel>Rate</StatLabel>
-                <StatValue size="sm">{formatRange(creator.rateRange)}</StatValue>
-                <StatMeta>Per piece, asked by the creator</StatMeta>
-              </Stat>
-            </Card>
-            <Card tone="brand">
-              <Stat>
-                <StatLabel>Internal</StatLabel>
-                <StatValue size="sm">{formatRange(creator.internalRange)}</StatValue>
-                <StatMeta>Per piece, from past collaborations</StatMeta>
-              </Stat>
-            </Card>
-          </CardGroup>
+          <CreatorAbout creator={creator} />
+          <CreatorTags creator={creator} />
+          <CreatorRates creator={creator} />
         </Stack>
         <Stack gap="xl">
-          <PageSection title="Portfolio" count={portfolio.length}>
-            <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
-              {portfolio.map((video) => (
-                <PortfolioVideo key={video.id} video={video} />
-              ))}
-            </div>
-          </PageSection>
+          <PortfolioCarousel portfolio={portfolio} />
           <PageSection title="Collaborations" count={closedCollaborations.length}>
             <Stack gap="sm">
               {closedCollaborations.map((collaboration, index) => (

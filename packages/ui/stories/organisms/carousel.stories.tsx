@@ -1,12 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "../../src/components/carousel";
-import { PortfolioVideo } from "../lib/patterns";
+import { Carousel, CarouselContent, CarouselItem } from "../../src/components/carousel";
+import { PortfolioCarousel, PortfolioVideo } from "../lib/patterns";
 import { CREATOR_PROFILE } from "../lib/pool-fixtures";
 
 const { portfolio } = CREATOR_PROFILE;
@@ -20,32 +14,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Jade Rivera's portfolio as on her profile: the section title and count, previous and next as discs at the end of the row, and the videos as rounded frames with a play disc that fills with ink on hover. The arrow keys scroll too; Previous is disabled at the start. */
+/** Jade Rivera's portfolio as on her profile: the section title and count, previous and next as discs at the end of the title row, and whole videos per page, as many as the row has room for (2, 3 or 4 by the row's own width, not the screen's). Each video is an Asset: it plays in place, names its file and keeps Download a hover away. The arrow keys scroll too; Previous is disabled at the start. */
 export const AllStates: Story = {
   render: () => (
-    <Carousel
-      className="flex w-full max-w-5xl flex-col gap-5"
-      opts={{ align: "start", slidesToScroll: "auto" }}
-    >
-      <div className="flex items-center gap-3">
-        <h2 className="text-title-sm">
-          Portfolio
-          <span className="ms-[0.22em] text-foreground/30 tabular-nums">{portfolio.length}</span>
-        </h2>
-        <div className="ml-auto flex items-center gap-2">
-          <CarouselPrevious />
-          <CarouselNext />
-        </div>
-      </div>
-      <CarouselContent>
-        {[...portfolio, ...portfolio].map((video, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the fixture is repeated to overflow the row
-          <CarouselItem key={`${video.id}-${index}`} className="basis-auto">
-            <PortfolioVideo video={video} className="w-56" />
-          </CarouselItem>
-        ))}
-      </CarouselContent>
-    </Carousel>
+    <div className="w-full max-w-5xl">
+      <PortfolioCarousel portfolio={portfolio} />
+    </div>
   ),
 };
 
