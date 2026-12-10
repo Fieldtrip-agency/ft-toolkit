@@ -3,7 +3,14 @@ import { Slot } from "radix-ui";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/utils";
 import { IconButton } from "./icon-button";
-import { type PageActionItem, PageActions, type PageActionsProps } from "../internal/page-actions";
+import {
+  FloatingPageActions,
+  type PageActionItem,
+  PageActions,
+  type PageActionsProps,
+  PageActionsRegistry,
+  usePageActionsRegistry,
+} from "../internal/page-actions";
 
 // Margins, not `gap`: the space before a block depends on what precedes it (a header or a toolbar
 // sits close to what it introduces, sections stand apart), which one gap value cannot express.
@@ -62,6 +69,7 @@ function Page({
   ...props
 }: PageProps) {
   const Comp = asChild ? Slot.Root : "div";
+  const { registry, sources } = usePageActionsRegistry();
   const page = (
     <Comp
       data-slot="page"
@@ -71,6 +79,8 @@ function Page({
         "mx-auto flex w-full min-w-0 flex-col",
         PAGE_SIZE[size],
         fill && PAGE_FILL_CLASS,
+        // Room under the last row for the floating actions button.
+        sources.size > 0 && "max-sm:pb-24",
         className,
       )}
       {...props}
@@ -83,11 +93,17 @@ function Page({
       ) : null}
     </Comp>
   );
-  if (!frame) return page;
   return (
-    <div data-slot="page-frame" className="flex min-h-svh flex-col bg-sidebar p-(--shell-inset)">
-      <div className="flex flex-1 flex-col rounded-3xl bg-background">{page}</div>
-    </div>
+    <PageActionsRegistry value={registry}>
+      {frame ? (
+        <div data-slot="page-frame" className="flex min-h-svh flex-col bg-sidebar p-(--shell-inset)">
+          <div className="flex flex-1 flex-col rounded-3xl bg-background">{page}</div>
+        </div>
+      ) : (
+        page
+      )}
+      <FloatingPageActions sources={sources} />
+    </PageActionsRegistry>
   );
 }
 
@@ -190,7 +206,7 @@ function PageHeader({ title, count, description, actions, back, pager, media, me
         {actions ? (
           <div
             data-slot="page-header-actions"
-            className="flex min-h-[calc(var(--text-title)*var(--text-title--line-height))] shrink-0 items-center gap-(--gap-sm) in-data-[size=medium]:min-h-[calc(var(--text-title-sm)*var(--text-title-sm--line-height))] in-data-[size=narrow]:min-h-[calc(var(--text-title-sm)*var(--text-title-sm--line-height))]"
+            className="max-sm:has-[>[data-slot=page-actions]:only-child]:hidden flex min-h-[calc(var(--text-title)*var(--text-title--line-height))] shrink-0 items-center gap-(--gap-sm) in-data-[size=medium]:min-h-[calc(var(--text-title-sm)*var(--text-title-sm--line-height))] in-data-[size=narrow]:min-h-[calc(var(--text-title-sm)*var(--text-title-sm--line-height))]"
           >
             {actions}
           </div>

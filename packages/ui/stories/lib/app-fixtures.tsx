@@ -19,7 +19,7 @@ import {
 import { IconButton } from "../../src/components/icon-button";
 import { Inline } from "../../src/components/layout";
 import { MultiSelectPopover } from "../../src/components/multi-select-popover";
-import { Page, PageHeader, PageToolbar } from "../../src/components/page";
+import { Page, PageActions, PageHeader, PageToolbar } from "../../src/components/page";
 import { Pagination } from "../../src/components/pagination";
 import { PersonIdentity } from "../../src/components/person-identity";
 import { SearchInput } from "../../src/components/search-input";
@@ -67,9 +67,11 @@ export function CollaborationsToolbar({ sticky }: { sticky?: boolean }) {
       <CollaborationsSearch expandable className="sm:w-80" />
       <Inline gap="sm" wrap={false} className="min-w-0 max-sm:flex-1 sm:ml-auto">
         <CollaborationsFilters className="max-sm:min-w-0 max-sm:flex-1 max-sm:overflow-x-auto max-sm:[scrollbar-width:none]" />
-        <IconButton label="Export as CSV">
-          <Download />
-        </IconButton>
+        <PageActions
+          items={[
+            { label: "Export as CSV", icon: <Download />, iconOnly: true, onSelect: () => {} },
+          ]}
+        />
       </Inline>
     </PageToolbar>
   );

@@ -1,3 +1,4 @@
+import { Ban, Download } from "lucide-react";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -292,7 +293,7 @@ describe("PageSection", () => {
 });
 
 describe("PageActions", () => {
-  it("renders a full row on desktop and collapses overflow into a mobile menu", () => {
+  it("is a row of buttons on a wider screen and leaves the layout on a phone", () => {
     const markup = renderWithTooltips(
       <PageActions
         items={[
@@ -302,17 +303,40 @@ describe("PageActions", () => {
       />,
     );
 
-    expect(markup).toContain('data-slot="page-actions"');
-    expect(markup).toContain("hidden sm:flex");
-    expect(markup).toContain("sm:hidden");
-    expect(markup).toContain('aria-label="More actions"');
+    expect(markup).toMatch(/data-slot="page-actions" class="hidden [^"]*sm:flex/);
+    expect(markup).toContain(">Share<");
+    expect(markup).not.toContain('aria-label="More actions"');
   });
 
-  it("keeps a single action inline without a mobile overflow trigger", () => {
+  it("keeps overflow actions in a menu on a wider screen", () => {
     const markup = renderWithTooltips(
-      <PageActions items={[{ label: "Add creator", primary: true, onSelect: () => {} }]} />,
+      <PageActions
+        items={[
+          { label: "Edit profile", primary: true, onSelect: () => {} },
+          { label: "Blacklist", destructive: true, overflow: "always", onSelect: () => {} },
+        ]}
+      />,
     );
 
-    expect(markup).not.toContain('aria-label="More actions"');
+    expect(markup).toContain('aria-label="More actions"');
+    expect(markup).not.toContain(">Blacklist<");
+  });
+
+  it("names an icon-only action by its label", () => {
+    const markup = renderWithTooltips(
+      <PageActions items={[{ label: "Export as CSV", icon: <Download />, iconOnly: true }]} />,
+    );
+
+    expect(markup).toContain('aria-label="Export as CSV"');
+    expect(markup).not.toContain(">Export as CSV<");
+  });
+
+  it("never renders a destructive action as a red button", () => {
+    const markup = renderWithTooltips(
+      <PageActions items={[{ label: "Blacklist", icon: <Ban />, destructive: true }]} />,
+    );
+
+    expect(markup).toContain("Blacklist");
+    expect(markup).not.toContain('data-variant="destructive"');
   });
 });
