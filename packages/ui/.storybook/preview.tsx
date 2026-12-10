@@ -75,7 +75,7 @@ const preview: Preview = {
     a11y: { test: "todo" },
     options: {
       storySort: {
-        order: ["Foundations", "Atoms", "Molecules", "Organisms", "Explorations"],
+        order: ["Foundations", "Atoms", "Molecules", "Organisms", "Blocks", "Explorations"],
       },
     },
   },

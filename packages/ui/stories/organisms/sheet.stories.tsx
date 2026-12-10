@@ -20,7 +20,6 @@ import {
 } from "../../src/components/sheet";
 import { Stat, StatLabel, StatValue } from "../../src/components/stat";
 import { HolderStatus } from "../lib/impact-and-recognition-display";
-import { CreatorInfo } from "../lib/patterns";
 import { RatingBadge } from "../lib/pool-display";
 import { CREATOR_PROFILE, formatMoney } from "../lib/pool-fixtures";
 
@@ -157,29 +156,6 @@ function ClosedCollaborationSheet() {
   );
 }
 
-/** Pool, features/collaborations/components/creator-preview-sheet.tsx. */
-function CreatorPreviewSheet() {
-  return (
-    <Sheet defaultOpen>
-      <SheetTrigger asChild>
-        <Button variant="outline">{CREATOR_PROFILE.fullName}</Button>
-      </SheetTrigger>
-      <SheetContent side="right" size="lg" showCloseButton>
-        <SheetHeader>
-          <SheetTitle>{CREATOR_PROFILE.fullName}</SheetTitle>
-          <SheetDescription className="sr-only">Creator profile preview</SheetDescription>
-        </SheetHeader>
-        <SheetBody>
-          <CreatorInfo creator={CREATOR_PROFILE} />
-        </SheetBody>
-        <SheetFooter>
-          <Button className="w-full">View full profile</Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
-  );
-}
-
 /** I&R, features/requests/components/eligible-people.tsx: a person on the Eligibility list. The
  * verdict leads, then the three facts it rests on, who they report to, and this round's requests. */
 function EligibilitySheet() {
@@ -288,16 +264,4 @@ export const DetailDrawer: Story = {
     },
   },
   render: () => <EligibilitySheet />,
-};
-
-export const MediaInBody: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Pool\'s creator preview at `size="lg"`. SheetBody children keep their own height, so the photo frame scrolls with the body instead of collapsing.',
-      },
-    },
-  },
-  render: () => <CreatorPreviewSheet />,
 };
