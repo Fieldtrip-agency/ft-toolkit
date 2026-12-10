@@ -1,12 +1,13 @@
 "use client";
 
-import { FileText, RotateCw, Upload, X } from "lucide-react";
+import { Check, CircleAlert, FileText, ImageIcon, Plus, RotateCw, Upload, Video, X } from "lucide-react";
+import { Progress as ProgressPrimitive } from "radix-ui";
 import { type ChangeEvent, type DragEvent, type ReactNode, useId, useRef, useState } from "react";
+import { toneColorClassName } from "../internal/tone-styles";
 import { tileSurfaceClassName } from "../lib/surface";
 import { cn } from "../lib/utils";
-import { Badge } from "./badge";
+import { FileName, splitFileName } from "./file-name";
 import { IconButton } from "./icon-button";
-import { Progress } from "./progress";
 
 const UNITS = ["B", "KB", "MB", "GB"] as const;
 
@@ -35,6 +36,21 @@ export function fileMatchesAccept(file: Pick<File, "name" | "type">, accept?: st
     );
 }
 
+const DROPZONE_VARIANT = {
+  default: {
+    zone: "rounded-2xl px-6 py-8",
+    mark: "mb-2 size-12 bg-primary text-primary-foreground [&_svg]:size-5",
+    title: "text-heading",
+    Icon: Upload,
+  },
+  slot: {
+    zone: "rounded-lg p-3",
+    mark: "mb-1 size-10 bg-card text-foreground group-hover/dropzone:bg-primary group-hover/dropzone:text-primary-foreground group-has-[input:focus-visible]/dropzone:bg-primary group-has-[input:focus-visible]/dropzone:text-primary-foreground [&_svg]:size-4.5",
+    title: "text-sm font-medium",
+    Icon: Plus,
+  },
+} as const;
+
 type DropzoneProps = {
   /** Called with the files that pass `accept` and `maxSize`, and those that don't, so the app can say why. */
   onFiles: (accepted: File[], rejected: File[]) => void;
@@ -48,6 +64,9 @@ type DropzoneProps = {
   description?: ReactNode;
   /** Turns the frame red and replaces the description, announced to screen readers. */
   error?: ReactNode;
+  /** `slot` is the next free place in a grid of what was picked, once there is something: a plus and
+   * a short title, without the rules. Its cell sizes it, so give it the tiles' aspect (`aspect-9/16`). */
+  variant?: keyof typeof DROPZONE_VARIANT;
   name?: string;
   id?: string;
   className?: string;
@@ -63,10 +82,12 @@ function Dropzone({
   title = "Drop files here",
   description,
   error,
+  variant = "default",
   name,
   id,
   className,
 }: DropzoneProps) {
+  const { Icon, ...variantClassName } = DROPZONE_VARIANT[variant];
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const messageId = `${inputId}-message`;
@@ -125,7 +146,8 @@ function Dropzone({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={cn(
-        "group/dropzone flex w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl bg-control px-6 py-8 text-center",
+        "group/dropzone flex w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 bg-control text-center",
+        variantClassName.zone,
         "transition-[box-shadow,background-color] duration-(--duration-fast) ease-out-expo",
         "hover:control-edge",
         "has-[input:focus-visible]:focus-ring",
@@ -150,13 +172,19 @@ function Dropzone({
       <span
         aria-hidden
         className={cn(
-          "mb-2 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground [&_svg]:size-5",
-          "transition-[translate,color,background-color] duration-(--duration-base) ease-out-expo group-hover/dropzone:-translate-y-0.5 group-data-dragging/dropzone:-translate-y-0.5 group-data-dragging/dropzone:bg-card group-data-dragging/dropzone:text-foreground",
+          "flex shrink-0 items-center justify-center rounded-full",
+          variantClassName.mark,
+          "transition-[color,background-color] duration-(--duration-base) ease-out-expo group-data-dragging/dropzone:bg-card group-data-dragging/dropzone:text-foreground",
         )}
       >
-        <Upload />
+        <Icon />
       </span>
-      <span className="text-heading text-foreground group-data-dragging/dropzone:text-primary-foreground">
+      <span
+        className={cn(
+          "text-foreground group-data-dragging/dropzone:text-primary-foreground",
+          variantClassName.title,
+        )}
+      >
         {dragging ? "Drop to upload" : title}
       </span>
       {message ? (
@@ -177,86 +205,114 @@ function Dropzone({
   );
 }
 
+const VIDEO_EXTENSIONS = new Set([".mp4", ".mov", ".webm", ".m4v", ".avi"]);
+const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".heic", ".avif"]);
+
+function FileKindIcon({ name, className }: { name: string; className?: string }) {
+  const extension = splitFileName(name).extension.toLowerCase();
+  if (VIDEO_EXTENSIONS.has(extension)) return <Video className={className} />;
+  if (IMAGE_EXTENSIONS.has(extension)) return <ImageIcon className={className} />;
+  return <FileText className={className} />;
+}
+
+type DropzoneFileStatus = "waiting" | "uploading" | "uploaded" | "failed";
+
 type DropzoneFileProps = {
   name: string;
   /** Bytes. */
   size: number;
-  /** 0 to 100 while uploading; leave undefined once it is done. */
+  /** Where its upload stands. Leave it out for a file that is only picked, such as one a form
+   * uploads on save: the row then reports its size and nothing else. */
+  status?: DropzoneFileStatus;
+  /** 0 to 100 while `uploading`. */
   progress?: number;
-  /** Why the upload failed; the row turns red and offers `onRetry`. */
+  /** Why it `failed`, in place of "Upload failed"; offer `onRetry` with it. */
   error?: string;
   onRemove?: () => void;
   onRetry?: () => void;
   className?: string;
 };
 
-/** One picked file as a self-contained bento tile: rounded-square file mark, name, size, status pill or progress bar, and remove/retry actions. */
+/** One file to upload, as a tile: a mark for its kind, its name with the format kept in view, its
+ * size and where its upload stands, and remove or retry. The mark carries the status: a check once
+ * uploaded, an alert once failed; a ring fills around it while uploading. */
 function DropzoneFile({
   name,
   size,
-  progress,
+  status,
+  progress = 0,
   error,
   onRemove,
   onRetry,
   className,
 }: DropzoneFileProps) {
-  const uploading = progress !== undefined && !error;
-  const percent = uploading ? Math.round(progress) : undefined;
+  const statusText = {
+    waiting: "Waiting",
+    uploading: `Uploading ${Math.round(progress)}%`,
+    uploaded: "Uploaded",
+    failed: error ?? "Upload failed",
+  };
   return (
     <div
       data-slot="dropzone-file"
-      data-invalid={error ? true : undefined}
+      data-status={status}
       className={cn(
-        "flex min-w-0 flex-col gap-3 rounded-xl px-4 py-3.5",
+        "flex min-w-0 items-center gap-3 rounded-xl px-4 py-3.5",
         tileSurfaceClassName,
-        error && "shadow-[inset_0_0_0_1.5px_var(--color-destructive)]",
         className,
       )}
     >
-      <div className="flex min-w-0 items-center gap-3">
-        <span
-          aria-hidden
-          className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-md",
-            error ? "bg-destructive-light text-destructive-foreground" : "bg-chip text-foreground",
-          )}
-        >
-          <FileText className="size-4" />
-        </span>
+        {status === "uploading" ? (
+          <UploadRing name={name} progress={progress} />
+        ) : (
+          <span
+            aria-hidden
+            className={cn(
+              "flex size-10 shrink-0 items-center justify-center rounded-md [&_svg]:size-4",
+              status === "uploaded"
+                ? cn(toneColorClassName.success, "bg-(--tone-light) text-success-foreground")
+                : status === "failed"
+                  ? "bg-destructive-light text-destructive-foreground"
+                  : "bg-chip text-foreground",
+            )}
+          >
+            {status === "uploaded" ? (
+              <Check strokeWidth={2.5} />
+            ) : status === "failed" ? (
+              <CircleAlert />
+            ) : (
+              <FileKindIcon name={name} />
+            )}
+          </span>
+        )}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-sm font-medium text-foreground">{name}</span>
-            {!uploading && !error ? (
-              <Badge variant="success" size="sm" dot>
-                Uploaded
-              </Badge>
-            ) : null}
-            {error ? (
-              <Badge variant="destructive" size="sm" dot>
-                Failed
-              </Badge>
-            ) : null}
-          </div>
+          <FileName
+            name={name}
+            className={cn(
+              "text-sm font-medium",
+              status === "waiting" ? "text-muted-foreground" : "text-foreground",
+            )}
+          />
           <p
             className={cn(
               "truncate text-sm tabular-nums",
-              error ? "text-destructive-foreground" : "text-subtle-foreground",
+              status === "failed" ? "text-destructive-foreground" : "text-subtle-foreground",
             )}
           >
             {formatFileSize(size)}
-            {uploading ? ` · Uploading ${percent}%` : error ? ` · ${error}` : ""}
+            {status ? ` · ${statusText[status]}` : ""}
           </p>
         </div>
         {onRetry || onRemove ? (
           <div className="flex shrink-0 items-center gap-1">
-            {error && onRetry ? (
+            {status === "failed" && onRetry ? (
               <IconButton label="Retry upload" variant="ghost" size="icon-sm" onClick={onRetry}>
                 <RotateCw />
               </IconButton>
             ) : null}
             {onRemove ? (
               <IconButton
-                label={uploading ? "Cancel upload" : "Remove file"}
+                label={status === "uploading" ? "Cancel upload" : "Remove file"}
                 variant="ghost"
                 size="icon-sm"
                 onClick={onRemove}
@@ -266,9 +322,38 @@ function DropzoneFile({
             ) : null}
           </div>
         ) : null}
-      </div>
-      {uploading ? <Progress value={progress} aria-label={`Uploading ${name}`} /> : null}
     </div>
+  );
+}
+
+const RING_RADIUS = 18.5;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+// A ring in the mark, not a bar under the row: a bar made the uploading row taller, so a list of
+// files jumped each time one finished.
+function UploadRing({ name, progress }: { name: string; progress: number }) {
+  return (
+    <ProgressPrimitive.Root
+      value={progress}
+      aria-label={`Uploading ${name}`}
+      className="relative flex size-10 shrink-0 items-center justify-center text-foreground"
+    >
+      <svg aria-hidden viewBox="0 0 40 40" className="absolute inset-0 size-full -rotate-90">
+        <circle cx="20" cy="20" r={RING_RADIUS} fill="none" strokeWidth="3" className="stroke-track" />
+        <circle
+          cx="20"
+          cy="20"
+          r={RING_RADIUS}
+          fill="none"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeDasharray={RING_CIRCUMFERENCE}
+          strokeDashoffset={RING_CIRCUMFERENCE * (1 - Math.min(100, Math.max(0, progress)) / 100)}
+          className="stroke-primary transition-[stroke-dashoffset] duration-(--duration-slow) ease-out-expo"
+        />
+      </svg>
+      <FileKindIcon name={name} className="size-4" />
+    </ProgressPrimitive.Root>
   );
 }
 

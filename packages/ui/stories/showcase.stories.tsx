@@ -212,8 +212,8 @@ const TILES: ReactNode[] = [
   </Tile>,
   <Tile key="files">
     <ItemGroup>
-      <DropzoneFile name="hook-v2.mp4" size={8_400_000} progress={64} />
-      <DropzoneFile name="unboxing.mov" size={96_400_000} />
+      <DropzoneFile name="hook-v2.mp4" size={8_400_000} status="uploading" progress={64} />
+      <DropzoneFile name="unboxing.mov" size={96_400_000} status="uploaded" />
     </ItemGroup>
   </Tile>,
   <Tile key="alert">

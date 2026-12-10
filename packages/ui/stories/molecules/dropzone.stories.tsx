@@ -1,13 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
-import { Button } from "../../src/components/button";
-import {
-  Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../src/components/card";
 import { Dropzone, DropzoneFile } from "../../src/components/dropzone";
 import { Stack } from "../../src/components/layout";
 
@@ -40,7 +32,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Idle, error and disabled zones, then file rows uploading, uploaded and failed. The drag-over state is its own story, DragOver. */
+/** Idle, error and disabled zones, the `slot` that waits for the next file at the end of a grid of picked ones, then a file in each state of its upload: picked, waiting, uploading, uploaded and failed. A file row is a tile, so it takes its surface from where it sits: cream here on the white page, white inside a Card, as in Blocks/Upload. The drag-over state is its own story, DragOver. */
 export const AllStates: Story = {
   render: () => (
     <div className="grid gap-4">
@@ -53,13 +45,35 @@ export const AllStates: Story = {
         error="hook-final.mov is 212 MB. Max 150 MB each."
       />
       <Dropzone onFiles={() => {}} title={TITLE} description={FULL} disabled />
+      <div className="grid w-40">
+        <Dropzone
+          onFiles={() => {}}
+          multiple
+          variant="slot"
+          title="Add video"
+          className="aspect-9/16"
+        />
+      </div>
       <Stack gap="sm">
-        <DropzoneFile name="hook-v2.mp4" size={8_400_000} progress={64} onRemove={() => {}} />
-        <DropzoneFile name="unboxing-final.mov" size={96_400_000} onRemove={() => {}} />
         <DropzoneFile
-          name="demo-cut.mov"
-          size={6_100_000}
-          error="Upload failed. Try again."
+          name="Glossier brand guidelines 2026.pdf"
+          size={3_240_000}
+          onRemove={() => {}}
+        />
+        <DropzoneFile name="Liquid Death - taste test.mp4" size={41_900_000} status="waiting" />
+        <DropzoneFile
+          name="Glossier - Balm Dotcom hook, final cut with captions.mp4"
+          size={88_400_000}
+          status="uploading"
+          progress={64}
+          onRemove={() => {}}
+        />
+        <DropzoneFile name="Oura - morning routine.mov" size={96_400_000} status="uploaded" />
+        <DropzoneFile
+          name="Nutramax - unboxing raw.mov"
+          size={612_100_000}
+          status="failed"
+          error="Connection lost. Try again."
           onRetry={() => {}}
           onRemove={() => {}}
         />
@@ -68,46 +82,9 @@ export const AllStates: Story = {
   ),
 };
 
-/** Dropzone inside a real Pool upload card with files in progress, uploaded, and failed. */
-export const InContext: Story = {
-  decorators: [
-    (Story) => (
-      <div className="w-full max-w-xl">
-        <Story />
-      </div>
-    ),
-  ],
-  render: () => (
-    <Card>
-      <CardHeader>
-        <CardTitle>Upload deliverables</CardTitle>
-        <CardDescription>
-          Holiday gifting UGC · Glossier. Add up to 5 video cuts for client review.
-        </CardDescription>
-      </CardHeader>
-      <Dropzone onFiles={() => {}} multiple title={TITLE} description={RULES} />
-      <Stack gap="sm">
-        <DropzoneFile name="hook-v2.mp4" size={8_400_000} progress={64} onRemove={() => {}} />
-        <DropzoneFile name="unboxing-final.mov" size={96_400_000} onRemove={() => {}} />
-        <DropzoneFile
-          name="demo-cut.mov"
-          size={6_100_000}
-          error="Upload failed. Try again."
-          onRetry={() => {}}
-          onRemove={() => {}}
-        />
-      </Stack>
-      <CardFooter className="justify-end gap-2">
-        <Button variant="secondary">Cancel</Button>
-        <Button>Submit 2 videos</Button>
-      </CardFooter>
-    </Card>
-  ),
-};
-
 export const Idle: Story = {};
 
-/** A file held over the zone: solid ring border, tinted fill, the icon lifts. */
+/** A file held over the zone: it fills with ink and says so. Nothing moves. */
 export const DragOver: Story = {
   play: ({ canvasElement }) => {
     canvasElement
@@ -124,7 +101,7 @@ export const Disabled: Story = {
   args: { disabled: true, description: FULL },
 };
 
-type UploadingFile = { id: string; file: File; progress?: number; error?: string };
+type UploadingFile = { id: string; file: File; progress: number };
 
 /** Pick or drop files: accepted ones upload with progress, rejected ones raise the zone's error. */
 export const WithFileList: Story = {
@@ -133,14 +110,10 @@ export const WithFileList: Story = {
     const [error, setError] = useState<string>();
 
     useEffect(() => {
-      if (!files.some((entry) => entry.progress !== undefined)) return;
+      if (!files.some((entry) => entry.progress < 100)) return;
       const timer = setInterval(() => {
         setFiles((current) =>
-          current.map((entry) => {
-            if (entry.progress === undefined) return entry;
-            const progress = entry.progress + 12;
-            return { ...entry, progress: progress >= 100 ? undefined : progress };
-          }),
+          current.map((entry) => ({ ...entry, progress: Math.min(100, entry.progress + 12) })),
         );
       }, 300);
       return () => clearInterval(timer);
@@ -170,8 +143,8 @@ export const WithFileList: Story = {
                 key={entry.id}
                 name={entry.file.name}
                 size={entry.file.size}
+                status={entry.progress < 100 ? "uploading" : "uploaded"}
                 progress={entry.progress}
-                error={entry.error}
                 onRemove={() =>
                   setFiles((current) => current.filter((item) => item.id !== entry.id))
                 }
