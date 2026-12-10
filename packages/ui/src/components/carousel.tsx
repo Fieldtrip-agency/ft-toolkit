@@ -89,25 +89,38 @@ function Carousel({
 function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
   const { carouselRef } = useCarousel();
 
+  // The viewport is the query container, so items size to the room the row has where it is placed,
+  // not to the screen. Inline-size containment means it must get its width from its parent.
   return (
     <div
       ref={carouselRef}
-      className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="@container overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       data-slot="carousel-content"
     >
-      <div className={cn("flex h-full gap-3 backface-hidden touch-pan-y", className)} {...props} />
+      <div
+        className={cn(
+          "flex h-full gap-(--carousel-gap) backface-hidden touch-pan-y [--carousel-gap:--spacing(3)]",
+          className,
+        )}
+        {...props}
+      />
     </div>
   );
 }
 
-/** Embla needs fixed item widths to compute snaps: override `basis-full` (e.g. `basis-auto`, `basis-1/4`). */
+/** One page's share of the row, gaps included, so a page ends on a whole item. Set how many items a
+ * page holds on CarouselContent, by the room it has: `[--carousel-per-view:2] @xl:[--carousel-per-view:3]`.
+ * Items of their own size override the basis: `basis-auto` and a width. */
 function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
   useCarousel();
 
   return (
     <div
       data-slot="carousel-item"
-      className={cn("min-w-0 shrink-0 grow-0 basis-full [&_video]:touch-pan-y", className)}
+      className={cn(
+        "min-w-0 shrink-0 grow-0 basis-[calc((100%_-_(var(--carousel-per-view,1)_-_1)_*_var(--carousel-gap))_/_var(--carousel-per-view,1))] [&_video]:touch-pan-y",
+        className,
+      )}
       {...props}
     />
   );
