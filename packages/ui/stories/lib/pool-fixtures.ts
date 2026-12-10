@@ -3,6 +3,11 @@ export type Platform = "Instagram" | "TikTok" | "YouTube";
 
 export const photoUrl = (seed: number, size = 480) => `https://i.pravatar.cc/${size}?img=${seed}`;
 
+// One CC0 clip from MDN plays for every fixture video, so a video's poster (the creator's photo) and
+// what plays differ.
+export const SAMPLE_VIDEO_URL =
+  "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
+
 type StaffMember = { id: string; name: string; email: string; imageUrl: string };
 
 export const STAFF = {
