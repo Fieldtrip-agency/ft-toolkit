@@ -5,6 +5,7 @@ import { DetailLayout } from "../src/components/detail-layout";
 import { Grid } from "../src/components/layout";
 import {
   Page,
+  PageActions,
   PageBackLink,
   PageHeader,
   PagePager,
@@ -287,5 +288,31 @@ describe("PageSection", () => {
         ),
       ),
     ).toContain("items-start");
+  });
+});
+
+describe("PageActions", () => {
+  it("renders a full row on desktop and collapses overflow into a mobile menu", () => {
+    const markup = renderWithTooltips(
+      <PageActions
+        items={[
+          { label: "Share", onSelect: () => {} },
+          { label: "Edit profile", primary: true, onSelect: () => {} },
+        ]}
+      />,
+    );
+
+    expect(markup).toContain('data-slot="page-actions"');
+    expect(markup).toContain("hidden sm:flex");
+    expect(markup).toContain("sm:hidden");
+    expect(markup).toContain('aria-label="More actions"');
+  });
+
+  it("keeps a single action inline without a mobile overflow trigger", () => {
+    const markup = renderWithTooltips(
+      <PageActions items={[{ label: "Add creator", primary: true, onSelect: () => {} }]} />,
+    );
+
+    expect(markup).not.toContain('aria-label="More actions"');
   });
 });

@@ -28,7 +28,7 @@ function RadioGroupItem({ className, ...props }: React.ComponentProps<typeof Rad
         controlSurfaceClassName,
         toggleHitAreaClassName,
         choiceCardControlClassName,
-        "group/radio flex aspect-square size-4 shrink-0 items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-50",
+        "group/radio flex aspect-square size-5 shrink-0 items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-50",
         "data-[state=checked]:border-primary data-[state=checked]:bg-primary",
         className,
       )}
@@ -36,7 +36,7 @@ function RadioGroupItem({ className, ...props }: React.ComponentProps<typeof Rad
     >
       <RadioGroupPrimitive.Indicator
         data-slot="radio-group-indicator"
-        className="size-2 rounded-full bg-primary-foreground duration-(--duration-fast) ease-out-expo animate-in fade-in-0 zoom-in-50"
+        className="size-2.5 rounded-full bg-primary-foreground duration-(--duration-fast) ease-out-expo animate-in fade-in-0 zoom-in-50"
       />
     </RadioGroupPrimitive.Item>
   );

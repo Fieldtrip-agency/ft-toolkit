@@ -21,7 +21,10 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        default: cn(tileSurfaceClassName, "text-card-foreground [&>svg]:text-muted-foreground"),
+        default: cn(
+          tileSurfaceClassName,
+          "text-card-foreground [&>svg]:text-muted-foreground [&_[data-slot=alert-action]_[data-variant=secondary]]:shadow-[inset_0_0_0_1px_var(--color-border)]",
+        ),
         info: cn(TONED, toneColorClassName.info),
         success: cn(TONED, toneColorClassName.success),
         warning: cn(TONED, toneColorClassName.warning),

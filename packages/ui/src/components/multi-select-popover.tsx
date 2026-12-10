@@ -154,7 +154,7 @@ export function MultiSelectPopover({
   onChange,
   renderLabel,
   size = "default",
-  triggerClassName = "w-auto min-w-24 max-w-44",
+  triggerClassName = "w-auto max-w-44",
   contentClassName = "w-72 overflow-hidden",
   id,
   "aria-invalid": ariaInvalid,

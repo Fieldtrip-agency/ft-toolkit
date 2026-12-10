@@ -35,7 +35,7 @@ function ItemGroup({ asChild = false, frame = true, className, ...props }: ItemG
         frame
           ? cn(
               // 2xl is 8px rounder than a row's lg, so 8px of padding keeps their corners concentric.
-              "gap-0.5 rounded-2xl p-2 [--item-padding-x:--spacing(4)] [--item-padding-y:--spacing(3)] *:data-[slot=item]:rounded-lg",
+              "gap-1 rounded-2xl p-2 [--item-padding-x:--spacing(4)] [--item-padding-y:--spacing(3)] *:data-[slot=item]:rounded-lg",
               tileSurfaceClassName,
             )
           : // A tint that bled past the content edge read as misaligned next to a search field above

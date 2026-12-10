@@ -5,7 +5,6 @@ import { Button } from "../../src/components/button";
 import { IconButton } from "../../src/components/icon-button";
 import { MultiSelectOptionList } from "../../src/components/multi-select-popover";
 import { Popover, PopoverContent, PopoverTrigger } from "../../src/components/popover";
-import { Separator } from "../../src/components/separator";
 import { cn } from "../../src/lib/utils";
 import { CLIENT_LANGUAGES, PRODUCTS } from "../lib/proof-agent-fixtures";
 
@@ -28,13 +27,11 @@ function ClientLanguagePicker({ defaultOpen = false }: { defaultOpen?: boolean }
   return (
     <Popover modal={false} open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="secondary" size="sm">
-          {triggerLabel}
-        </Button>
+        <Button variant="secondary">{triggerLabel}</Button>
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="w-52 p-1"
+        className="flex w-60 flex-col gap-0.5 p-2"
         onOpenAutoFocus={(event) => event.preventDefault()}
       >
         {LANGUAGE_OPTIONS.map((language) => {
@@ -43,28 +40,25 @@ function ClientLanguagePicker({ defaultOpen = false }: { defaultOpen?: boolean }
             <Fragment key={language.id}>
               <Button
                 variant="ghost"
-                size="sm"
                 onClick={() => {
                   setValue(language.id);
                   setOpen(false);
                 }}
                 className={cn(
-                  "w-full justify-start rounded-lg font-normal",
-                  isSelected && "font-medium",
+                  "h-control-md w-full justify-start rounded-lg px-3.5 font-medium",
+                  isSelected && "font-semibold",
+                  language.id === "all" && "mb-1.5",
                 )}
               >
                 <span className="min-w-0 flex-1 truncate text-left">{language.label}</span>
                 {isSelected ? <CheckIcon aria-hidden /> : null}
               </Button>
-              {language.id === "all" ? <Separator className="my-1" /> : null}
             </Fragment>
           );
         })}
-        <Separator className="my-1" />
         <Button
           variant="ghost"
-          size="sm"
-          className="w-full justify-start rounded-lg font-normal text-muted-foreground"
+          className="mt-1.5 h-control-md w-full justify-start rounded-lg px-3.5 font-medium text-muted-foreground"
         >
           <PlusIcon aria-hidden />
           Add language

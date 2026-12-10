@@ -82,7 +82,19 @@ export function ActionDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent role="alertdialog" showCloseButton={!isPending} dismissible={false}>
+      <DialogContent
+        role="alertdialog"
+        size="sm"
+        showCloseButton={!isPending}
+        dismissible={false}
+        onOpenAutoFocus={(event) => {
+          if (variant === "typed") return;
+          // Focus the dialog panel rather than Cancel so opening a confirmation modal never paints
+          // a stark focus ring around Cancel; Tab still moves straight into the buttons.
+          event.preventDefault();
+          (event.currentTarget as HTMLElement | null)?.focus();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -112,9 +124,9 @@ export function ActionDialog({
             />
           </Field>
         ) : null}
-        <DialogFooter>
+        <DialogFooter className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <DialogClose asChild>
-            <Button variant="secondary" disabled={isPending}>
+            <Button variant="secondary" disabled={isPending} className="w-full">
               {cancelLabel}
             </Button>
           </DialogClose>
@@ -123,6 +135,7 @@ export function ActionDialog({
             loading={isPending}
             disabled={!canConfirm}
             onClick={onConfirm}
+            className="w-full"
           >
             {isPending ? pendingLabel : confirmLabel}
           </Button>

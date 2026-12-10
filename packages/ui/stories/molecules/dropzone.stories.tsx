@@ -1,11 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
+import { Button } from "../../src/components/button";
+import {
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "../../src/components/card";
 import { Dropzone, DropzoneFile } from "../../src/components/dropzone";
-import { ItemGroup } from "../../src/components/item";
+import { Stack } from "../../src/components/layout";
 
 const MAX_SIZE = 150 * 1024 * 1024;
-const TITLE = "Click to upload or drag and drop";
-const RULES = "MP4 or MOV · Max 150 MB each";
+const TITLE = "Drop videos here";
+const RULES = "or click to browse · MP4 or MOV up to 150 MB";
 const FULL = "You can add a maximum of 5 highlights.";
 
 const meta = {
@@ -45,7 +53,7 @@ export const AllStates: Story = {
         error="hook-final.mov is 212 MB. Max 150 MB each."
       />
       <Dropzone onFiles={() => {}} title={TITLE} description={FULL} disabled />
-      <ItemGroup>
+      <Stack gap="sm">
         <DropzoneFile name="hook-v2.mp4" size={8_400_000} progress={64} onRemove={() => {}} />
         <DropzoneFile name="unboxing-final.mov" size={96_400_000} onRemove={() => {}} />
         <DropzoneFile
@@ -55,8 +63,45 @@ export const AllStates: Story = {
           onRetry={() => {}}
           onRemove={() => {}}
         />
-      </ItemGroup>
+      </Stack>
     </div>
+  ),
+};
+
+/** Dropzone inside a real Pool upload card with files in progress, uploaded, and failed. */
+export const InContext: Story = {
+  decorators: [
+    (Story) => (
+      <div className="w-full max-w-xl">
+        <Story />
+      </div>
+    ),
+  ],
+  render: () => (
+    <Card>
+      <CardHeader>
+        <CardTitle>Upload deliverables</CardTitle>
+        <CardDescription>
+          Holiday gifting UGC · Glossier. Add up to 5 video cuts for client review.
+        </CardDescription>
+      </CardHeader>
+      <Dropzone onFiles={() => {}} multiple title={TITLE} description={RULES} />
+      <Stack gap="sm">
+        <DropzoneFile name="hook-v2.mp4" size={8_400_000} progress={64} onRemove={() => {}} />
+        <DropzoneFile name="unboxing-final.mov" size={96_400_000} onRemove={() => {}} />
+        <DropzoneFile
+          name="demo-cut.mov"
+          size={6_100_000}
+          error="Upload failed. Try again."
+          onRetry={() => {}}
+          onRemove={() => {}}
+        />
+      </Stack>
+      <CardFooter className="justify-end gap-2">
+        <Button variant="secondary">Cancel</Button>
+        <Button>Submit 2 videos</Button>
+      </CardFooter>
+    </Card>
   ),
 };
 
@@ -119,7 +164,7 @@ export const WithFileList: Story = {
           }}
         />
         {files.length > 0 ? (
-          <ItemGroup>
+          <Stack gap="sm">
             {files.map((entry) => (
               <DropzoneFile
                 key={entry.id}
@@ -132,7 +177,7 @@ export const WithFileList: Story = {
                 }
               />
             ))}
-          </ItemGroup>
+          </Stack>
         ) : null}
       </div>
     );

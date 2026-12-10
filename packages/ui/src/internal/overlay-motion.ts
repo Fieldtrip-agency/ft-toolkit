@@ -1,7 +1,7 @@
 import { useReducedMotion } from "motion/react";
 import { DURATION_SECONDS, EASING_FUNCTION } from "../lib/easing";
 
-export const overlayClassName = "fixed inset-0 z-50 bg-foreground/32";
+export const overlayClassName = "fixed inset-0 z-50 bg-foreground/20 backdrop-blur-[2px]";
 
 export const overlayPanelClassName = "bg-popover text-popover-foreground shadow-floating";
 

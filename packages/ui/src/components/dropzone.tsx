@@ -1,10 +1,11 @@
 "use client";
 
-import { CircleCheck, FileText, RotateCw, Upload, X } from "lucide-react";
+import { FileText, RotateCw, Upload, X } from "lucide-react";
 import { type ChangeEvent, type DragEvent, type ReactNode, useId, useRef, useState } from "react";
+import { tileSurfaceClassName } from "../lib/surface";
 import { cn } from "../lib/utils";
+import { Badge } from "./badge";
 import { IconButton } from "./icon-button";
-import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "./item";
 import { Progress } from "./progress";
 
 const UNITS = ["B", "KB", "MB", "GB"] as const;
@@ -59,7 +60,7 @@ function Dropzone({
   multiple = false,
   maxSize,
   disabled = false,
-  title = "Drop files here or browse",
+  title = "Drop files here",
   description,
   error,
   name,
@@ -124,12 +125,12 @@ function Dropzone({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={cn(
-        "group/dropzone flex w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl bg-control px-6 py-14 text-center",
+        "group/dropzone flex w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl bg-control px-6 py-8 text-center",
         "transition-[box-shadow,background-color] duration-(--duration-fast) ease-out-expo",
         "hover:control-edge",
         "has-[input:focus-visible]:focus-ring",
         "data-dragging:bg-primary",
-        "data-invalid:shadow-[inset_0_0_0_1px_var(--color-destructive)]",
+        "data-invalid:field-invalid",
         "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:shadow-none",
         className,
       )}
@@ -149,14 +150,14 @@ function Dropzone({
       <span
         aria-hidden
         className={cn(
-          "mb-3 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground [&_svg]:size-5",
-          "transition-[translate,color,background-color] duration-(--duration-base) ease-out-expo group-data-dragging/dropzone:-translate-y-0.5 group-data-dragging/dropzone:bg-card group-data-dragging/dropzone:text-foreground",
+          "mb-2 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground [&_svg]:size-5",
+          "transition-[translate,color,background-color] duration-(--duration-base) ease-out-expo group-hover/dropzone:-translate-y-0.5 group-data-dragging/dropzone:-translate-y-0.5 group-data-dragging/dropzone:bg-card group-data-dragging/dropzone:text-foreground",
         )}
       >
         <Upload />
       </span>
-      <span className="text-lead font-medium text-foreground group-data-dragging/dropzone:text-primary-foreground">
-        {title}
+      <span className="text-heading text-foreground group-data-dragging/dropzone:text-primary-foreground">
+        {dragging ? "Drop to upload" : title}
       </span>
       {message ? (
         <span
@@ -166,7 +167,7 @@ function Dropzone({
             "text-sm",
             error
               ? "text-destructive-foreground"
-              : "text-muted-foreground group-data-dragging/dropzone:text-primary-foreground/70",
+              : "text-muted-foreground group-data-dragging/dropzone:text-primary-foreground/75",
           )}
         >
           {message}
@@ -189,7 +190,7 @@ type DropzoneFileProps = {
   className?: string;
 };
 
-/** One picked file as an Item row: name, size, upload progress or error, and remove. Put the rows in an ItemGroup. */
+/** One picked file as a self-contained bento tile: rounded-square file mark, name, size, status pill or progress bar, and remove/retry actions. */
 function DropzoneFile({
   name,
   size,
@@ -200,64 +201,74 @@ function DropzoneFile({
   className,
 }: DropzoneFileProps) {
   const uploading = progress !== undefined && !error;
-  const status = error
-    ? error
-    : uploading
-      ? `Uploading · ${Math.round(progress)}%`
-      : "Uploaded";
+  const percent = uploading ? Math.round(progress) : undefined;
   return (
-    <Item data-slot="dropzone-file" data-invalid={error ? true : undefined} className={className}>
-      <ItemMedia>
+    <div
+      data-slot="dropzone-file"
+      data-invalid={error ? true : undefined}
+      className={cn(
+        "flex min-w-0 flex-col gap-3 rounded-xl px-4 py-3.5",
+        tileSurfaceClassName,
+        error && "shadow-[inset_0_0_0_1.5px_var(--color-destructive)]",
+        className,
+      )}
+    >
+      <div className="flex min-w-0 items-center gap-3">
         <span
+          aria-hidden
           className={cn(
-            "flex size-10 items-center justify-center rounded-full",
-            error ? "bg-destructive-light text-destructive-foreground" : "bg-control text-foreground",
+            "flex size-10 shrink-0 items-center justify-center rounded-md",
+            error ? "bg-destructive-light text-destructive-foreground" : "bg-chip text-foreground",
           )}
         >
           <FileText className="size-4" />
         </span>
-      </ItemMedia>
-      <ItemContent>
-        <ItemTitle className="text-sm">{name}</ItemTitle>
-        <ItemDescription
-          className={cn(
-            "flex flex-wrap items-center gap-x-1 tabular-nums",
-            error && "text-destructive-foreground",
-          )}
-        >
-          <span className="shrink-0 whitespace-nowrap">{formatFileSize(size)}</span>
-          <span aria-hidden>·</span>
-          <span className="inline-flex min-w-0 items-center gap-1">
-            {!error && !uploading ? (
-              <CircleCheck aria-hidden className="size-3 text-success" />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-sm font-medium text-foreground">{name}</span>
+            {!uploading && !error ? (
+              <Badge variant="success" size="sm" dot>
+                Uploaded
+              </Badge>
             ) : null}
-            {status}
-          </span>
-        </ItemDescription>
-        {uploading ? (
-          <Progress value={progress} aria-label={`Uploading ${name}`} className="mt-1.5 h-2" />
+            {error ? (
+              <Badge variant="destructive" size="sm" dot>
+                Failed
+              </Badge>
+            ) : null}
+          </div>
+          <p
+            className={cn(
+              "truncate text-sm tabular-nums",
+              error ? "text-destructive-foreground" : "text-subtle-foreground",
+            )}
+          >
+            {formatFileSize(size)}
+            {uploading ? ` · Uploading ${percent}%` : error ? ` · ${error}` : ""}
+          </p>
+        </div>
+        {onRetry || onRemove ? (
+          <div className="flex shrink-0 items-center gap-1">
+            {error && onRetry ? (
+              <IconButton label="Retry upload" variant="ghost" size="icon-sm" onClick={onRetry}>
+                <RotateCw />
+              </IconButton>
+            ) : null}
+            {onRemove ? (
+              <IconButton
+                label={uploading ? "Cancel upload" : "Remove file"}
+                variant="ghost"
+                size="icon-sm"
+                onClick={onRemove}
+              >
+                <X />
+              </IconButton>
+            ) : null}
+          </div>
         ) : null}
-      </ItemContent>
-      {onRetry || onRemove ? (
-        <ItemActions className="gap-1">
-          {error && onRetry ? (
-            <IconButton label="Retry upload" variant="ghost" size="icon-sm" onClick={onRetry}>
-              <RotateCw />
-            </IconButton>
-          ) : null}
-          {onRemove ? (
-            <IconButton
-              label={uploading ? "Cancel upload" : "Remove file"}
-              variant="ghost"
-              size="icon-sm"
-              onClick={onRemove}
-            >
-              <X />
-            </IconButton>
-          ) : null}
-        </ItemActions>
-      ) : null}
-    </Item>
+      </div>
+      {uploading ? <Progress value={progress} aria-label={`Uploading ${name}`} /> : null}
+    </div>
   );
 }
 

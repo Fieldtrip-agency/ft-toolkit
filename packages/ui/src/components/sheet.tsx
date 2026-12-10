@@ -47,11 +47,11 @@ function SheetPortal({ ...props }: React.ComponentProps<typeof SheetPrimitive.Po
 // alone it would rest on the screen's edge as a sliver while the exit eases out.
 const sheetSideClassName = {
   right:
-    "inset-y-(--shell-inset) right-(--shell-inset) w-3/4 rounded-xl data-[state=open]:slide-in-from-right-[calc(100%+var(--shell-inset))] data-[state=closed]:slide-out-to-right-[calc(100%+var(--shell-inset))]",
-  left: "inset-y-(--shell-inset) left-(--shell-inset) w-3/4 rounded-xl data-[state=open]:slide-in-from-left-[calc(100%+var(--shell-inset))] data-[state=closed]:slide-out-to-left-[calc(100%+var(--shell-inset))]",
+    "inset-y-(--shell-inset) right-(--shell-inset) w-[calc(100%-var(--shell-inset)*2)] rounded-3xl data-[state=open]:slide-in-from-right-[calc(100%+var(--shell-inset))] data-[state=closed]:slide-out-to-right-[calc(100%+var(--shell-inset))] sm:w-3/4",
+  left: "inset-y-(--shell-inset) left-(--shell-inset) w-[calc(100%-var(--shell-inset)*2)] rounded-3xl data-[state=open]:slide-in-from-left-[calc(100%+var(--shell-inset))] data-[state=closed]:slide-out-to-left-[calc(100%+var(--shell-inset))] sm:w-3/4",
   bottom:
-    "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-xl data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
-  top: "inset-x-0 top-0 max-h-[85dvh] rounded-b-xl data-[state=open]:slide-in-from-top data-[state=closed]:slide-out-to-top",
+    "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-3xl data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
+  top: "inset-x-0 top-0 max-h-[85dvh] rounded-b-3xl data-[state=open]:slide-in-from-top data-[state=closed]:slide-out-to-top",
 } as const;
 
 const sheetSizeClassName = {
@@ -69,7 +69,7 @@ function SheetOverlay({
       data-slot="sheet-overlay"
       className={cn(
         overlayClassName,
-        "bg-foreground/16 duration-(--duration-slow) ease-out-expo data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-(--duration-base)",
+        "bg-foreground/16 backdrop-blur-[2px] duration-(--duration-slow) ease-out-expo data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-(--duration-base)",
         className,
       )}
       {...props}
@@ -123,6 +123,15 @@ function SheetContent({
         {...props}
       >
         <SheetCloseButtonContext.Provider value={showCloseButton}>
+          {side === "bottom" ? (
+            <div
+              data-slot="sheet-handle"
+              aria-hidden
+              className="flex shrink-0 justify-center pt-3 pb-1"
+            >
+              <span className="h-1 w-10 rounded-full bg-foreground/20" />
+            </div>
+          ) : null}
           {children}
         </SheetCloseButtonContext.Provider>
       </SheetPrimitive.Content>
@@ -139,7 +148,7 @@ function SheetHeader({ className, children, ...props }: React.ComponentProps<"di
     <div
       data-slot="sheet-header"
       className={cn(
-        "flex shrink-0 flex-col gap-2 p-8 pb-3",
+        "flex shrink-0 flex-col gap-1.5 px-5 pt-5 pb-3.5 group-data-[side=bottom]/sheet:pt-2 sm:px-7 sm:pt-7 sm:pb-4",
         showCloseButton &&
           "grid grid-cols-[minmax(0,1fr)_auto] gap-x-(--gap-md) *:col-start-1",
         className,
@@ -171,7 +180,7 @@ function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="sheet-body"
       className={cn(
-        "flex min-h-0 flex-1 flex-col gap-(--gap-xl) overflow-y-auto overscroll-contain p-8 *:shrink-0",
+        "scroll-area flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-5 pt-2 pb-6 *:shrink-0 sm:gap-7 sm:px-7 sm:pt-2 sm:pb-7",
         className,
       )}
       {...props}
@@ -185,18 +194,20 @@ type SheetSectionProps = Omit<React.ComponentProps<"section">, "title"> & {
   aside?: ReactNode;
 };
 
-/** One titled part of a sheet's body: a heading row, then its facts or rows 16px under it. Spacing,
- * not rules or boxes, separates sections; SheetBody puts 32px between them. */
+/** One titled part of a sheet's body: a crisp heading row close to its content, with SheetBody
+ * keeping generous room between sections. */
 function SheetSection({ title, aside, className, children, ...props }: SheetSectionProps) {
   return (
     <section
       data-slot="sheet-section"
-      className={cn("flex min-w-0 flex-col gap-(--gap-md)", className)}
+      className={cn("flex min-w-0 flex-col gap-2.5", className)}
       {...props}
     >
-      <div className="flex min-h-6 items-center justify-between gap-(--gap-md)">
-        <h3 className="min-w-0 truncate text-lead font-medium text-foreground">{title}</h3>
-        {aside ? <span className="shrink-0 text-sm text-muted-foreground">{aside}</span> : null}
+      <div className="flex min-h-5 items-baseline justify-between gap-(--gap-md)">
+        <h3 className="min-w-0 truncate text-item font-semibold tracking-[-0.01em] text-foreground">
+          {title}
+        </h3>
+        {aside ? <span className="shrink-0 text-sm text-subtle-foreground">{aside}</span> : null}
       </div>
       {children}
     </section>
@@ -208,7 +219,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="sheet-footer"
       className={cn(
-        "sticky bottom-0 mt-auto flex shrink-0 flex-col-reverse gap-2 bg-popover px-8 py-6 group-data-[side=bottom]/sheet:pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end",
+        "sticky bottom-0 mt-auto flex shrink-0 flex-col-reverse gap-2 bg-popover px-5 py-4 shadow-[0_-1px_0_0_rgb(25_25_16/0.06)] group-data-[side=bottom]/sheet:pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-7 sm:py-5",
         className,
       )}
       {...props}

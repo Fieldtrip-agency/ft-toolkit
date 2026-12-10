@@ -55,7 +55,7 @@ function CollaborationDetailsSheet({
             </Stat>
           </Card>
           <SheetSection title="Schedule">
-            <DescriptionList align="end" frame>
+            <DescriptionList align="end" frame divided>
               <DescriptionItem label="Guide">Hero product</DescriptionItem>
               <DescriptionItem label="Start">Nov 2, 2026</DescriptionItem>
               <DescriptionItem label="Content due">
@@ -67,7 +67,7 @@ function CollaborationDetailsSheet({
             </DescriptionList>
           </SheetSection>
           <SheetSection title="Delivery">
-            <DescriptionList align="end" frame>
+            <DescriptionList align="end" frame divided>
               <DescriptionItem label="Guide opened">2w ago</DescriptionItem>
               <DescriptionItem label="Submissions">2</DescriptionItem>
               <DescriptionItem label="Last delivery">Nov 14, 2026</DescriptionItem>
@@ -109,7 +109,7 @@ function ClosedCollaborationSheet() {
             </Stat>
           </Card>
           <SheetSection title="Summary">
-            <DescriptionList align="end" frame>
+            <DescriptionList align="end" frame divided>
               <DescriptionItem label="Total paid">
                 {totalPaid ? (
                   <>

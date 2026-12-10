@@ -13,10 +13,10 @@ import {
 const classesOf = (className: string) => className.split(" ");
 
 describe("Soft menu", () => {
-  it("sets 36px rows in medium weight, the checked one semibold", () => {
+  it("sets 40px rows in medium weight, the checked one semibold", () => {
     const item = classesOf(listboxItemClassName);
 
-    expect(item).toContain("min-h-control-sm");
+    expect(item).toContain("min-h-control-md");
     expect(item).toContain("font-medium");
     expect(item).toContain("data-[state=checked]:font-semibold");
   });

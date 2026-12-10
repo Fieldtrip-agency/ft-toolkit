@@ -437,7 +437,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 // turn white on the badge's light fill. The icons need `!` because the resting muted rule matches them
 // with the same specificity and Tailwind emits it later.
 const sidebarMenuButtonClassName =
-  "peer/menu-button flex h-control-default w-full items-center gap-3.5 overflow-hidden rounded-full ps-4.75 pe-4 text-left text-item font-medium text-sidebar-foreground outline-hidden transition-[width,height,padding,color,background-color] duration-(--duration-fast) ease-out-expo hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:focus-ring-inset active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary data-[active=true]:hover:text-primary-foreground data-[active=true]:active:bg-primary data-[active=true]:focus-visible:outline-primary-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-control-default! group-data-[collapsible=icon]:ps-[calc((var(--spacing-control-default)-var(--spacing)*4.75)/2)]! group-data-[collapsible=icon]:pe-0! [&>span:last-child]:truncate [&>svg]:size-4.75 [&_*_svg]:size-4 [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground data-[active=true]:[&_svg:not([data-slot=badge]_svg)]:text-primary-foreground!";
+  "peer/menu-button flex h-control-default w-full items-center gap-2.5 overflow-hidden rounded-full ps-4.5 pe-3 text-left text-item font-medium text-sidebar-foreground outline-hidden transition-[width,height,padding,color,background-color] duration-(--duration-fast) ease-out-expo hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:focus-ring-inset active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary data-[active=true]:hover:text-primary-foreground data-[active=true]:active:bg-primary data-[active=true]:focus-visible:outline-primary-foreground data-[active=true]:[--ring:var(--color-primary-foreground)] data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-control-default! group-data-[collapsible=icon]:ps-[calc((var(--spacing-control-default)-var(--spacing)*4.75)/2)]! group-data-[collapsible=icon]:pe-0! [&>span:last-child]:truncate [&>svg]:size-4.75 [&_*_svg]:size-4 [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground data-[active=true]:[&_svg:not([data-slot=badge]_svg)]:text-primary-foreground!";
 
 // Only tooltip rows subscribe to the sidebar state: a toggle would otherwise re-render every row
 // while the collapse animation starts, which stutters on long lists.
@@ -499,7 +499,7 @@ function SidebarMenuSub({ className, ...props }: React.ComponentProps<"ul">) {
       data-slot="sidebar-menu-sub"
       data-sidebar="menu-sub"
       className={cn(
-        "flex min-w-0 flex-col gap-1 py-1",
+        "ms-5 flex min-w-0 flex-col gap-1 py-1",
         "group-data-[collapsible=icon]:hidden",
         className,
       )}
@@ -532,10 +532,10 @@ function SidebarMenuSubButton({
       data-sidebar="menu-sub-button"
       data-active={isActive}
       className={cn(
-        "peer/menu-button flex h-control-sm min-w-0 items-center gap-2 overflow-hidden rounded-full ps-10.5 pe-3 text-sm text-sidebar-foreground outline-hidden transition-[color,background-color] duration-(--duration-fast) ease-out-expo",
+        "peer/menu-button flex h-control-sm min-w-0 items-center gap-2 overflow-hidden rounded-full ps-4.5 pe-3 text-sm text-sidebar-foreground outline-hidden transition-[color,background-color] duration-(--duration-fast) ease-out-expo",
         "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:focus-ring-inset active:bg-sidebar-accent",
         "aria-disabled:pointer-events-none aria-disabled:opacity-50",
-        "data-[active=true]:bg-primary data-[active=true]:font-medium data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary data-[active=true]:hover:text-primary-foreground data-[active=true]:active:bg-primary data-[active=true]:focus-visible:outline-primary-foreground",
+        "data-[active=true]:bg-primary data-[active=true]:font-medium data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary data-[active=true]:hover:text-primary-foreground data-[active=true]:active:bg-primary data-[active=true]:[--ring:var(--color-primary-foreground)]",
         "[&_svg]:size-4 [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground data-[active=true]:[&_svg:not([data-slot=badge]_svg)]:text-primary-foreground!",
         className,
       )}

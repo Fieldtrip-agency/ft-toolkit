@@ -107,7 +107,7 @@ function Table({
           "[--table-gutter:0px] in-data-frame:[--table-gutter:--spacing(1.5)] in-data-[slot=card]:[--table-gutter:--spacing(1.5)]",
           // The first and last cells pad by the inset, so cell text lines up with the content around
           // the table: the page column, the frame's or the card's padding.
-          "[--table-inset:--spacing(4)] in-data-frame:[--table-inset:calc(var(--item-padding-x)-var(--table-gutter))] in-data-[slot=card]:[--table-inset:calc(var(--card-padding)-var(--table-gutter))]",
+          "[--table-inset:--spacing(4)] sm:[--table-inset:--spacing(5)] in-data-frame:[--table-inset:calc(var(--item-padding-x)-var(--table-gutter))] in-data-[slot=card]:[--table-inset:calc(var(--card-padding)-var(--table-gutter))]",
           "[--table-actions-width:calc(--spacing(10)+var(--table-inset)+var(--table-gutter))]",
           "[--table-row-radius:calc(var(--radius-lg)+var(--table-gutter))] [--table-ring-radius:calc(var(--radius-lg)-2px)]",
           "[--table-surface:var(--surface)]",
@@ -236,7 +236,6 @@ const rowFocusRingClassName = cn(
 // is the exception: scrolled sideways it shows as its own band, so the button centres in it.
 const actionsCellClassName = cn(
   "[&:has(>[data-slot=table-row-actions],>[data-variant=dots])]:w-(--table-actions-width) [&:has(>[data-variant=dots])]:text-end",
-  "not-data-sticky:[&>[data-variant=dots]]:-me-1.75 not-data-sticky:[&>[data-slot=table-row-actions]]:-me-1.75",
   "[&[data-sticky=end]:has(>[data-slot=table-row-actions],>[data-variant=dots])]:px-[calc((--spacing(2)+var(--table-inset))/2)]",
 );
 

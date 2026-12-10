@@ -3,13 +3,14 @@ import { Slot } from "radix-ui";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/utils";
 import { IconButton } from "./icon-button";
+import { type PageActionItem, PageActions, type PageActionsProps } from "../internal/page-actions";
 
 // Margins, not `gap`: the space before a block depends on what precedes it (a header or a toolbar
 // sits close to what it introduces, sections stand apart), which one gap value cannot express.
 // Flex items' margins never collapse, so each pair gets exactly its value. A floating child (a drawer,
 // a scrim) takes no margin, which would shift it; keep it last so it does not push the next child.
 const PAGE_RHYTHM_CLASS =
-  "[&>*+*]:mt-10 [&>[data-slot=page-header]+*]:mt-6 [&>[data-slot=page-toolbar]+*]:mt-5 [&>:is(.absolute,.fixed)]:mt-0!";
+  "[&>*+*]:mt-7 sm:[&>*+*]:mt-10 [&>[data-slot=page-header]+*]:mt-5 sm:[&>[data-slot=page-header]+*]:mt-6 [&>[data-slot=page-toolbar]+*]:mt-4 sm:[&>[data-slot=page-toolbar]+*]:mt-5 [&>:is(.absolute,.fixed)]:mt-0!";
 
 // The page grows to the shell's height, so an empty state, the last section or a table frame holding
 // one can take the room under the header. When the last block is that empty state the bottom padding
@@ -19,7 +20,7 @@ const PAGE_GROW_CLASS =
 
 // Inside the shell's scroll area the scrollbar gutter already takes part of the end padding
 // (`--scroll-gutter`), so the content sits the same distance from both edges of the panel.
-const PAGE_FLOW_CLASS = `ps-(--page-padding) pe-[calc(var(--page-padding)-var(--scroll-gutter,0px))] pt-(--page-padding) pb-12 ${PAGE_GROW_CLASS} ${PAGE_RHYTHM_CLASS}`;
+const PAGE_FLOW_CLASS = `ps-(--page-padding) pe-[calc(var(--page-padding)-var(--scroll-gutter,0px))] pt-(--page-padding) pb-8 sm:pb-12 ${PAGE_GROW_CLASS} ${PAGE_RHYTHM_CLASS}`;
 
 // The page stops growing with its content and hands the height left in the shell to its last
 // child, which scrolls inside itself: boards and split views that run to the bottom edge.
@@ -163,7 +164,7 @@ function PageHeader({ title, count, description, actions, back, pager, media, me
           {pager ? <div className="ml-auto flex">{pager}</div> : null}
         </div>
       ) : null}
-      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-(--gap-md)">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-(--gap-md) sm:gap-x-8">
         <div className="flex min-w-0 items-start gap-(--gap-md)">
           {media ? (
             <div data-slot="page-header-media" className="flex shrink-0">
@@ -325,7 +326,7 @@ function PageToolbar({ sticky = false, className, ...props }: PageToolbarProps) 
       data-slot="page-toolbar"
       data-sticky={sticky || undefined}
       className={cn(
-        "flex min-w-0 flex-wrap items-center gap-(--gap-sm)",
+        "relative flex min-w-0 flex-wrap items-center gap-(--gap-sm)",
         // A spread shadow in the page colour masks rows scrolling under it without padding, which
         // would push the toolbar off the page rhythm.
         sticky && "sticky top-2 z-10 bg-background shadow-[0_0_0_8px_var(--color-background)]",
@@ -352,4 +353,14 @@ function PageScroll({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-export { Page, PageBackLink, PageHeader, PagePager, PageScroll, PageSection, PageToolbar };
+export {
+  Page,
+  PageActions,
+  PageBackLink,
+  PageHeader,
+  PagePager,
+  PageScroll,
+  PageSection,
+  PageToolbar,
+};
+export type { PageActionItem, PageActionsProps };

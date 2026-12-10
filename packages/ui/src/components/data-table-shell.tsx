@@ -16,7 +16,7 @@ const framedClassName = cn(
 // above the header and under the last row by `--table-bleed-y`: a margin on the shell would lose to
 // the page rhythm's, and the gap to a toolbar must be the page's own.
 const unframedClassName =
-  "-mx-4 in-data-[slot=card]:-mx-(--card-padding) [--table-bleed-y:--spacing(1.5)]";
+  "-mx-4 sm:-mx-5 in-data-[slot=card]:-mx-(--card-padding) [--table-bleed-y:--spacing(1.5)]";
 
 // Inside a frame the rows stand off its edge; the table's first and last cells carry the inset.
 // Without a frame the cell text lines up with the content around the table; inside a Card the shell

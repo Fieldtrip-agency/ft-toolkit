@@ -90,7 +90,11 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
   const { carouselRef } = useCarousel();
 
   return (
-    <div ref={carouselRef} className="overflow-x-auto" data-slot="carousel-content">
+    <div
+      ref={carouselRef}
+      className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      data-slot="carousel-content"
+    >
       <div className={cn("flex h-full gap-3 backface-hidden touch-pan-y", className)} {...props} />
     </div>
   );

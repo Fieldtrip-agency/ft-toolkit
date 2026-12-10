@@ -32,7 +32,7 @@ function PopoverContent({
         className={cn(
           listboxPanelClassName,
           radixPanelMotionClassName,
-          "z-50 max-h-(--radix-popover-content-available-height) w-72 origin-(--radix-popover-content-transform-origin) overflow-y-auto p-5 outline-hidden",
+          "z-50 max-h-(--radix-popover-content-available-height) w-72 origin-(--radix-popover-content-transform-origin) overflow-y-auto p-6 outline-hidden",
           className,
         )}
         {...props}
@@ -57,7 +57,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
 
 function PopoverTitle({ className, ...props }: React.ComponentProps<"h2">) {
   return (
-    <div data-slot="popover-title" className={cn("text-sm font-medium", className)} {...props} />
+    <div data-slot="popover-title" className={cn("text-lead font-medium", className)} {...props} />
   );
 }
 

@@ -38,8 +38,9 @@ function InfoHint({ label, children, side = "top", className, onClick, ...props 
             // clear of a preceding label.
             "-my-1 -me-1 -ms-0.5 inline-grid size-6 shrink-0 place-items-center rounded-full align-middle text-subtle-foreground outline-none",
             "transition-colors duration-(--duration-fast) ease-out-expo",
+            "focus-visible:text-foreground focus-visible:focus-ring-inset",
             inkHoverClassName,
-            "focus-visible:text-foreground focus-visible:focus-ring-inset data-[state=delayed-open]:text-foreground data-[state=instant-open]:text-foreground",
+            "data-[state=delayed-open]:bg-primary data-[state=delayed-open]:text-primary-foreground data-[state=instant-open]:bg-primary data-[state=instant-open]:text-primary-foreground",
             className,
           )}
           {...props}

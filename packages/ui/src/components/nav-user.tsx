@@ -85,10 +85,10 @@ function NavUserSidebar({ name, email, avatarUrl, ...menu }: Omit<NavUserProps, 
               data-slot="nav-user"
               data-variant="sidebar"
               tooltip={name}
-              className="h-14 gap-3 px-2.5 group-data-[collapsible=icon]:ps-1! data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="h-14 gap-2.5 px-2 group-data-[collapsible=icon]:ps-1! data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <UserSummary {...profile} />
-              <ChevronsUpDown className="ml-auto size-4! text-subtle-foreground" />
+              <ChevronsUpDown className="ml-auto size-3.5! text-subtle-foreground" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent

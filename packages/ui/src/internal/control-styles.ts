@@ -85,16 +85,16 @@ export const chipClassName =
 export const chipRemoveClassName = "text-muted-foreground";
 
 export const listboxPanelClassName =
-  "rounded-lg bg-popover text-popover-foreground shadow-elevated";
+  "rounded-2xl bg-popover text-popover-foreground shadow-elevated";
 
-// Panel rounded-lg (18px) with p-1.5 (6px) leaves 12px for the items, so they are rounded-md.
-export const listboxPanelPaddingClassName = "flex flex-col p-1.5";
+// Panel rounded-2xl (26px) with p-2 (8px) leaves 18px for the items, so they are rounded-lg.
+export const listboxPanelPaddingClassName = "flex flex-col p-2";
 
-// A group is one child of the panel's flex column, so its rows would lose the 2px between them.
+// A group is one child of the panel's flex column.
 export const listboxGroupClassName = "flex flex-col";
 
 export const listboxItemClassName = [
-  "relative flex min-h-control-sm w-full cursor-default items-center gap-2.5 rounded-md px-3 py-1.5 text-sm font-medium outline-hidden select-none focus-visible:focus-ring-inset data-[state=checked]:font-semibold aria-selected:font-semibold",
+  "relative flex min-h-control-md w-full cursor-default items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium outline-hidden select-none focus-visible:focus-ring-inset data-[state=checked]:font-semibold aria-selected:font-semibold",
   "data-disabled:pointer-events-none data-disabled:opacity-50",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
 ].join(" ");

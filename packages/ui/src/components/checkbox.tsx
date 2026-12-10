@@ -19,7 +19,7 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
         controlSurfaceClassName,
         toggleHitAreaClassName,
         choiceCardControlClassName,
-        "peer group/checkbox size-4 shrink-0 rounded-sm disabled:cursor-not-allowed disabled:opacity-50",
+        "peer group/checkbox size-5 shrink-0 rounded-sm disabled:cursor-not-allowed disabled:opacity-50",
         "data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground",
         className,
       )}
@@ -29,8 +29,8 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
         data-slot="checkbox-indicator"
         className="grid place-content-center text-current duration-(--duration-fast) ease-out-expo animate-in fade-in-0 zoom-in-75"
       >
-        <CheckIcon strokeWidth={3} className="size-3 text-current group-data-[state=indeterminate]/checkbox:hidden" />
-        <MinusIcon strokeWidth={3} className="hidden size-3 text-current group-data-[state=indeterminate]/checkbox:block" />
+        <CheckIcon strokeWidth={3} className="size-3.5 text-current group-data-[state=indeterminate]/checkbox:hidden" />
+        <MinusIcon strokeWidth={3} className="hidden size-3.5 text-current group-data-[state=indeterminate]/checkbox:block" />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );

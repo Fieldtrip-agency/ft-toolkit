@@ -7,9 +7,19 @@ import { cn } from "../lib/utils";
 type DescriptionLayout = "inline" | "stacked" | "tiles";
 type DescriptionAlign = "start" | "end";
 
-type ListContext = { layout: DescriptionLayout; align: DescriptionAlign; divided: boolean };
+type ListContext = {
+  layout: DescriptionLayout;
+  align: DescriptionAlign;
+  frame: boolean;
+  divided: boolean;
+};
 
-const ListContext = createContext<ListContext>({ layout: "inline", align: "start", divided: false });
+const ListContext = createContext<ListContext>({
+  layout: "inline",
+  align: "start",
+  frame: false,
+  divided: false,
+});
 
 type DescriptionListProps = ComponentProps<"dl"> & {
   /** `inline` a properties list: muted labels in one column, each value beside its label, for a
@@ -28,18 +38,16 @@ type DescriptionListProps = ComponentProps<"dl"> & {
 
 const INLINE_COLUMNS = "grid-cols-[auto_minmax(0,1fr)] gap-x-4";
 
-// A divided list's rows share the panel edge's faint line. A row's 10px puts the first label's cap
-// height about 15px under the edge, level with the 16px sides.
+// A divided list's rows share a faint warm rule inside the rounded-2xl bento card, at a comfortable
+// 44px scan height (20px line + 12px above and below).
 const DIVIDED_ROWS = "gap-y-0 px-5 py-1.5 divide-y divide-foreground/7";
 
-// Divided rows take a menu row's height, 40px (owner, 2026-11-24): a 20px line with 10px above and
-// below. The rule above a row is part of its 40px, so a ruled row gives 1px of its top.
-const DIVIDED_ROW = "py-2.5 not-first:pt-2.25";
+const DIVIDED_ROW = "py-3 not-first:pt-2.75";
 
 const LIST_LAYOUT: Record<DescriptionLayout, string> = {
   inline: cn("grid gap-y-3", INLINE_COLUMNS),
-  stacked: "grid grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] gap-x-6 gap-y-4",
-  tiles: "flex flex-wrap gap-(--gap-sm)",
+  stacked: "grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-x-6 gap-y-4",
+  tiles: "grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2.5",
 };
 
 /** Facts about one record as label and value pairs, separated by spacing; rules only in a divided panel. */
@@ -54,7 +62,7 @@ function DescriptionList({
   const framed = frame && layout !== "tiles";
   const ruled = divided && framed && layout === "inline";
   return (
-    <ListContext.Provider value={{ layout, align, divided: ruled }}>
+    <ListContext.Provider value={{ layout, align, frame: framed, divided: ruled }}>
       <dl
         data-slot="description-list"
         data-layout={layout}
@@ -64,7 +72,13 @@ function DescriptionList({
           "min-w-0",
           LIST_LAYOUT[layout],
           framed && panelClassName,
-          framed && (ruled ? DIVIDED_ROWS : "p-5"),
+          framed && "rounded-2xl",
+          framed &&
+            (ruled
+              ? DIVIDED_ROWS
+              : layout === "stacked"
+                ? "gap-2 p-2"
+                : "px-5 py-4.5"),
           className,
         )}
         {...props}
@@ -95,36 +109,42 @@ function itemClasses(layout: DescriptionLayout, list: ListContext, wide: boolean
       row: cn(
         "col-span-full grid items-start",
         list.layout === "inline" ? "grid-cols-subgrid" : INLINE_COLUMNS,
-        list.divided ? DIVIDED_ROW : total && "pt-1",
+        list.divided
+          ? cn(DIVIDED_ROW, total && "border-t! border-foreground/15! pt-3.5!")
+          : total && "border-t border-foreground/12 pt-3",
       ),
       label: cn(
-        "max-w-60 min-w-32 text-sm leading-6.5",
-        total ? "text-foreground" : "text-muted-foreground",
+        "max-w-60 min-w-24 text-sm leading-6.5 sm:min-w-28",
+        total ? "font-semibold text-foreground" : "text-subtle-foreground",
         list.divided && "leading-5",
       ),
       value: cn(
         "flex min-h-6.5 flex-col justify-center text-pretty *:first-line:leading-6.5",
         list.align === "end" && "items-end text-right",
-        total && "text-base font-medium",
+        total && "text-base font-semibold",
         list.divided && "min-h-5 *:first-line:leading-5",
       ),
       content: "",
     };
-  if (layout === "stacked")
+  if (layout === "stacked") {
+    const bentoCell = list.frame && list.layout === "stacked";
     return {
       row: cn(
         "flex flex-col gap-1",
         (wide || list.layout !== "stacked") && "col-span-full",
         list.divided && DIVIDED_ROW,
+        // Concentric Soft Bento micro-tiles: outer tray rounded-2xl (26px) - p-2 (8px) = rounded-lg (18px).
+        bentoCell && "rounded-lg surface-card px-4 py-3.5",
       ),
-      label: "text-sm leading-5 text-muted-foreground",
-      value: "whitespace-pre-line",
+      label: "text-sm leading-5 text-subtle-foreground",
+      value: "text-item font-medium whitespace-pre-line",
       content: "",
     };
+  }
   return {
-    row: cn("flex max-w-full min-w-28 flex-[1_1_auto] flex-col gap-1 px-4 py-3", panelClassName),
-    label: "truncate text-sm leading-5 text-muted-foreground",
-    value: "text-base font-medium",
+    row: cn("flex min-w-0 flex-col gap-2 rounded-2xl p-5", panelClassName),
+    label: "truncate text-sm leading-5 text-subtle-foreground",
+    value: "text-heading font-medium text-foreground",
     content: "truncate",
   };
 }

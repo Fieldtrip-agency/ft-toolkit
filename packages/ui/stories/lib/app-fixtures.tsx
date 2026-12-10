@@ -60,13 +60,13 @@ export const POOL_NAV: StoryNavItem[] = [
 
 export const POOL_CLIENTS = COLLABORATION_FILTER_OPTIONS.clients.map((client) => client.label);
 
-/** Pool's Collaborations toolbar: search on the left, the client, campaign and closed-by filters on the right. */
+/** Pool's Collaborations toolbar: search on the left, the client, campaign and closed-by filters on the right. On a phone, search collapses to a round button and expands over the row on tap. */
 export function CollaborationsToolbar({ sticky }: { sticky?: boolean }) {
   return (
-    <PageToolbar sticky={sticky}>
-      <CollaborationsSearch className="w-full sm:w-80" />
-      <Inline gap="sm" className="sm:ml-auto">
-        <CollaborationsFilters className="max-sm:contents" />
+    <PageToolbar sticky={sticky} className="max-sm:flex-nowrap">
+      <CollaborationsSearch expandable className="sm:w-80" />
+      <Inline gap="sm" wrap={false} className="min-w-0 max-sm:flex-1 sm:ml-auto">
+        <CollaborationsFilters className="max-sm:min-w-0 max-sm:flex-1 max-sm:overflow-x-auto max-sm:[scrollbar-width:none]" />
         <IconButton label="Export as CSV">
           <Download />
         </IconButton>
@@ -75,12 +75,19 @@ export function CollaborationsToolbar({ sticky }: { sticky?: boolean }) {
   );
 }
 
-export function CollaborationsSearch({ className }: { className?: string }) {
+export function CollaborationsSearch({
+  className,
+  expandable,
+}: {
+  className?: string;
+  expandable?: boolean;
+}) {
   const [query, setQuery] = useState("");
   return (
     <SearchInput
       value={query}
       onChange={setQuery}
+      expandable={expandable}
       placeholder="Search creator, client, campaign…"
       aria-label="Search closed collaborations"
       className={className}

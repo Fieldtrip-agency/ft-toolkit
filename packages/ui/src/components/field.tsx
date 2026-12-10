@@ -81,13 +81,13 @@ const fieldVariants = cva(
         horizontal: [
           "flex-row items-center",
           "[&>[data-slot=field-label]]:flex-auto",
-          "has-[>[data-slot=field-content]]:items-start has-[>[data-slot=field-content]]:[&>[role=checkbox]]:mt-0.5 has-[>[data-slot=field-content]]:[&>[role=radio]]:mt-0.5",
+          "has-[>[data-slot=field-content]]:items-start",
           "has-[>[data-slot=field-content]]:[&>[data-slot=switch][data-size=default]]:-mt-px has-[>[data-slot=field-content]]:[&>[data-slot=switch][data-size=sm]]:mt-px",
         ],
         responsive: [
           "flex-col @md/field-group:flex-row @md/field-group:items-center [&>*]:w-full @md/field-group:[&>*]:w-auto [&>.sr-only]:w-auto",
           "@md/field-group:[&>[data-slot=field-label]]:flex-auto",
-          "@md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox]]:mt-0.5 @md/field-group:has-[>[data-slot=field-content]]:[&>[role=radio]]:mt-0.5",
+          "@md/field-group:has-[>[data-slot=field-content]]:items-start",
           "@md/field-group:has-[>[data-slot=field-content]]:[&>[data-slot=switch][data-size=default]]:-mt-px @md/field-group:has-[>[data-slot=field-content]]:[&>[data-slot=switch][data-size=sm]]:mt-px",
         ],
       },
@@ -145,9 +145,9 @@ function FieldLabel({
       className={cn(
         "group/field-label peer/field-label flex w-fit gap-2 group-data-[disabled=true]/field:opacity-50",
         "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:bg-control [&>*]:data-[slot=field]:px-4 [&>*]:data-[slot=field]:py-3",
-        "has-[>[data-slot=field]]:transition-[box-shadow] has-[>[data-slot=field]]:duration-(--duration-fast) has-[>[data-slot=field]]:ease-out-expo has-[>[data-slot=field]]:hover:control-edge",
+        "has-[>[data-slot=field]]:transition-[background-color,box-shadow] has-[>[data-slot=field]]:duration-(--duration-fast) has-[>[data-slot=field]]:ease-out-expo has-[>[data-slot=field]]:hover:control-edge",
         "has-[>[data-slot=field]]:has-focus-visible:focus-ring",
-        "has-[>[data-slot=field]]:has-data-[state=checked]:shadow-[inset_0_0_0_2px_var(--color-primary)]",
+        "has-[>[data-slot=field]]:has-data-[state=checked]:bg-card has-[>[data-slot=field]]:has-data-[state=checked]:shadow-[inset_0_0_0_1.5px_var(--color-primary)]",
         className
       )}
       {...props}

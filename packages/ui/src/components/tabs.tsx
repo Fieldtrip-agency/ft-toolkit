@@ -34,7 +34,7 @@ const triggerBaseClassName =
 
 const triggerClassName: Record<TabsVariant, string> = {
   default:
-    "rounded-full data-[state=active]:text-primary-foreground data-[state=active]:outline-primary-foreground data-[size=default]:h-control-sm data-[size=default]:px-3.5 data-[size=sm]:h-control-xs data-[size=sm]:px-3",
+    "rounded-full not-data-[state=active]:hover:bg-card/70 data-[state=active]:text-primary-foreground data-[state=active]:[--ring:var(--color-primary-foreground)] data-[size=default]:h-control-sm data-[size=default]:px-3.5 data-[size=sm]:h-control-xs data-[size=sm]:px-3",
   line: "rounded-md px-1 data-[state=active]:text-foreground data-[size=default]:h-10 data-[size=sm]:h-9",
 };
 

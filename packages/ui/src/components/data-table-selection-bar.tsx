@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "./dropdown-menu";
 import { IconButton } from "./icon-button";
-import { overlayPanelClassName, useOverlayMotion } from "../internal/overlay-motion";
+import { useOverlayMotion } from "../internal/overlay-motion";
 
 export type DataTableSelectionAction = {
   label: string;
@@ -90,11 +90,13 @@ function SelectionActions({
   size,
   menuSide,
   form,
+  inverted = false,
 }: {
   actions: DataTableSelectionAction[];
   size: ActionSize;
   menuSide: MenuSide;
   form: BarForm;
+  inverted?: boolean;
 }) {
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const [menuOffset, setMenuOffset] = useState(MENU_GAP);
@@ -102,6 +104,12 @@ function SelectionActions({
     actions.length > COMPACT_BUTTON_LIMIT ? actions.slice(0, COMPACT_BUTTON_LIMIT - 1) : actions;
   const compactMenuActions = actions.slice(compactButtons.length);
   const variantOf = (action: DataTableSelectionAction) => (action.primary ? "default" : "ghost");
+  const invertedClass = (primary?: boolean) =>
+    inverted
+      ? primary
+        ? "bg-card text-foreground hover:bg-card/90! focus-visible:outline-primary-foreground!"
+        : "text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground data-[state=open]:bg-primary-foreground/15 data-[state=open]:text-primary-foreground focus-visible:outline-primary-foreground!"
+      : undefined;
 
   return (
     <>
@@ -112,7 +120,7 @@ function SelectionActions({
           size={size}
           disabled={action.disabled}
           onClick={action.onSelect}
-          className={form.labelled}
+          className={cn(form.labelled, invertedClass(action.primary))}
         >
           {action.icon}
           {action.label}
@@ -126,7 +134,7 @@ function SelectionActions({
           size={ICON_SIZE[size]}
           disabled={action.disabled}
           onClick={action.onSelect}
-          className={form.compact}
+          className={cn(form.compact, invertedClass(action.primary))}
         >
           {action.icon}
         </IconButton>
@@ -140,7 +148,12 @@ function SelectionActions({
           }}
         >
           <DropdownMenuTrigger asChild ref={menuTriggerRef}>
-            <IconButton label="More actions" variant="ghost" size={ICON_SIZE[size]} className={form.compact}>
+            <IconButton
+              label="More actions"
+              variant="ghost"
+              size={ICON_SIZE[size]}
+              className={cn(form.compact, invertedClass(false))}
+            >
               <EllipsisIcon />
             </IconButton>
           </DropdownMenuTrigger>
@@ -166,18 +179,23 @@ function ClearSelection({
   size,
   onClear,
   form,
+  inverted = false,
 }: {
   label: string;
   size: ActionSize;
   onClear: () => void;
   form: BarForm;
+  inverted?: boolean;
 }) {
+  const toneClass = inverted
+    ? "text-primary-foreground/75 hover:bg-primary-foreground/15 hover:text-primary-foreground focus-visible:outline-primary-foreground!"
+    : "text-muted-foreground";
   return (
     <>
       <Button
         variant="ghost"
         size={size}
-        className={cn("text-muted-foreground", form.labelled)}
+        className={cn(toneClass, form.labelled)}
         onClick={onClear}
       >
         {label}
@@ -186,7 +204,7 @@ function ClearSelection({
         label={label}
         variant="ghost"
         size={ICON_SIZE[size]}
-        className={cn("text-muted-foreground", form.compact)}
+        className={cn(toneClass, form.compact)}
         onClick={onClear}
       >
         <XIcon />
@@ -214,7 +232,7 @@ function InlineSelectionBar({
       data-slot="data-table-selection-bar"
       data-variant="inline"
       className={cn(
-        "@container/selection-bar flex min-w-0 items-center gap-(--gap-md) rounded-full border border-border bg-card px-5 py-3.5",
+        "@container/selection-bar flex min-w-0 items-center gap-(--gap-md) rounded-full surface-muted px-5 py-3.5",
         className,
       )}
     >
@@ -278,15 +296,26 @@ function FloatingSelectionBar({
             data-variant="floating"
             {...panel}
             className={cn(
-              "pointer-events-auto flex h-12 items-center gap-1 rounded-full py-1.5 pr-1.5 pl-5",
-              overlayPanelClassName,
+              "pointer-events-auto flex h-14 items-center gap-2 rounded-full bg-primary py-2 pr-2.5 pl-6 text-primary-foreground shadow-floating",
             )}
           >
             <span className="pr-2 text-sm font-medium whitespace-nowrap tabular-nums">
               {countLabel}
             </span>
-            <SelectionActions actions={actions} size="sm" menuSide="top" form={BAR_FORM.floating} />
-            <ClearSelection label={clearLabel} size="sm" onClear={onClear} form={BAR_FORM.floating} />
+            <SelectionActions
+              actions={actions}
+              size="sm"
+              menuSide="top"
+              form={BAR_FORM.floating}
+              inverted
+            />
+            <ClearSelection
+              label={clearLabel}
+              size="sm"
+              onClear={onClear}
+              form={BAR_FORM.floating}
+              inverted
+            />
           </motion.div>
         </div>
       ) : null}

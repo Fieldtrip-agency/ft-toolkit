@@ -1,6 +1,6 @@
 "use client";
 
-import { ImageIcon, type LucideIcon } from "lucide-react";
+import { ImageIcon, ImageOff, type LucideIcon } from "lucide-react";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { cn } from "../lib/utils";
 import { Spinner } from "./spinner";
@@ -62,13 +62,14 @@ function MediaFrame({
   ...props
 }: MediaFrameProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const showsImage = Boolean(src) && failedSrc !== src && !loading;
+  const isBroken = Boolean(src) && failedSrc === src && !loading;
+  const showsImage = Boolean(src) && !isBroken && !loading;
 
   return (
     <div
       data-slot="media-frame"
       data-aspect={aspect}
-      data-state={loading ? "loading" : showsImage ? "loaded" : "empty"}
+      data-state={loading ? "loading" : showsImage ? "loaded" : isBroken ? "broken" : "empty"}
       data-scrim={scrim}
       aria-busy={loading || undefined}
       className={cn(
@@ -95,11 +96,23 @@ function MediaFrame({
         />
       ) : loading ? (
         <Spinner label={`Loading ${alt}`} className="@3xs/media-frame:size-5" />
+      ) : isBroken ? (
+        <span
+          role="img"
+          aria-label={alt}
+          className="flex size-9 items-center justify-center rounded-full bg-destructive-light text-destructive-foreground @3xs/media-frame:size-12"
+        >
+          <ImageOff aria-hidden className="size-4 @3xs/media-frame:size-5" />
+        </span>
       ) : (
         // The name sits on the fallback, not the frame: role="img" on the frame would hide
         // interactive overlays passed as children from assistive tech.
-        <span role="img" aria-label={alt} className="flex">
-          <Icon aria-hidden className="size-4 @3xs/media-frame:size-6" />
+        <span
+          role="img"
+          aria-label={alt}
+          className="flex size-9 items-center justify-center rounded-full bg-chip text-muted-foreground @3xs/media-frame:size-12"
+        >
+          <Icon aria-hidden className="size-4 @3xs/media-frame:size-5" />
         </span>
       )}
       {scrim ? (

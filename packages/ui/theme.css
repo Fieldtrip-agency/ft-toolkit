@@ -223,11 +223,11 @@
   --text-stat-sm--line-height: 1;
   --text-stat-sm--letter-spacing: -0.035em;
   --text-stat-sm--font-weight: 500;
-  --text-title-sm: clamp(1.75rem, 1.6033rem + 0.6522vw, 2.125rem);
+  --text-title-sm: clamp(1.5rem, 1.2554rem + 1.087vw, 2.125rem);
   --text-title-sm--line-height: 1;
   --text-title-sm--letter-spacing: -0.035em;
   --text-title-sm--font-weight: 400;
-  --text-title: clamp(2.25rem, 1.8098rem + 1.9565vw, 3.375rem);
+  --text-title: clamp(1.75rem, 1.1141rem + 2.8261vw, 3.375rem);
   --text-title--line-height: 0.95;
   --text-title--letter-spacing: -0.045em;
   --text-title--font-weight: 400;
@@ -408,14 +408,11 @@
   --radius-xl: calc(var(--radius) + 2px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 10px);
-  /* Shadows in ink. hairline and raised lift a control; subtle a hovered card; elevated a menu or
-   * popover, with no hairline ring; floating a sheet, the selection bar or a toast; overlay a dialog. */
-  --shadow-elevated:
-    0px 2px 4px 0px rgb(25 25 16 / 0.04),
-    0px 12px 28px -6px rgb(25 25 16 / 0.14),
-    0px 28px 56px -20px rgb(25 25 16 / 0.18);
-  --shadow-floating: 0px 18px 44px -14px rgb(25 25 16 / 0.32), 0px 0px 0px 1px rgb(25 25 16 / 0.06);
-  --shadow-overlay: 0px 40px 80px -24px rgb(25 25 16 / 0.45);
+  /* Whisper-light ink shadows: the kit stays flat, round and crisp — floating surfaces separate with
+   * a subtle perimeter and soft lift rather than heavy drop shadows. */
+  --shadow-elevated: 0px 0px 0px 1px rgb(25 25 16 / 0.08), 0px 4px 12px -4px rgb(25 25 16 / 0.08);
+  --shadow-floating: 0px 0px 0px 1px rgb(25 25 16 / 0.06), 0px 10px 24px -10px rgb(25 25 16 / 0.14);
+  --shadow-overlay: 0px 0px 0px 1px rgb(25 25 16 / 0.06), 0px 12px 28px -12px rgb(25 25 16 / 0.18);
 }
 
 /*
@@ -490,6 +487,17 @@
   --sidebar-ring: #191910;
 }
 
+/* Mobile density (< sm): standard 16px page gutters and tighter card/section rhythm so 390px
+ * phones never lose 25%+ of their width to desktop margins; tablet/desktop keep the defaults above. */
+@media (max-width: 639px) {
+  :root {
+    --page-padding: 1rem;
+    --card-padding: 1.25rem;
+    --item-padding-x: 1rem;
+    --gap-xl: 1.5rem;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -540,5 +548,7 @@
     [role^="menuitem"]
   ):not(:disabled, [aria-disabled="true"], [data-disabled]) {
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 }

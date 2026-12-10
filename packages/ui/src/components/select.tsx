@@ -128,7 +128,7 @@ function selectTriggerClassName({
   tone?: SelectTriggerTone;
 } = {}) {
   return cn(
-    "flex w-fit items-center gap-1.5 rounded-full text-sm whitespace-nowrap outline-none transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) ease-out-expo data-placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+    "flex w-fit shrink-0 items-center gap-1.5 rounded-full text-sm whitespace-nowrap outline-none transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) ease-out-expo data-placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
     "*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-subtle-foreground",
     "[&>svg:last-child]:transition-transform [&>svg:last-child]:duration-(--duration-base) [&>svg:last-child]:ease-out-expo data-[state=open]:[&>svg:last-child]:rotate-180",
     selectTriggerVariantClassName[variant],

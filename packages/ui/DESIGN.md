@@ -149,13 +149,13 @@ typography:
     letterSpacing: "-0.035em"
   title-sm:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(1.75rem, 1.6033rem + 0.6522vw, 2.125rem)"
+    fontSize: "clamp(1.5rem, 1.2554rem + 1.087vw, 2.125rem)"
     fontWeight: 400
     lineHeight: "1"
     letterSpacing: "-0.035em"
   title:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(2.25rem, 1.8098rem + 1.9565vw, 3.375rem)"
+    fontSize: "clamp(1.75rem, 1.1141rem + 2.8261vw, 3.375rem)"
     fontWeight: 400
     lineHeight: "0.95"
     letterSpacing: "-0.045em"

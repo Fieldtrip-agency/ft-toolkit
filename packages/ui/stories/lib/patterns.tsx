@@ -1,7 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { MoreHorizontal, Pencil, Play } from "lucide-react";
+import { Ban, Pencil, Play, Plus, Share2 } from "lucide-react";
 import { Badge } from "../../src/components/badge";
-import { Button } from "../../src/components/button";
 import { Card, CardGroup, CardTitle } from "../../src/components/card";
 import {
   CollapsibleBody,
@@ -12,10 +11,9 @@ import { DataTable } from "../../src/components/data-table";
 import { DataTableShell } from "../../src/components/data-table-shell";
 import { DescriptionItem, DescriptionList } from "../../src/components/description-list";
 import { DetailLayout } from "../../src/components/detail-layout";
-import { IconButton } from "../../src/components/icon-button";
 import { Grid, Inline, Stack } from "../../src/components/layout";
 import { MediaFrame } from "../../src/components/media-frame";
-import { Page, PageHeader, PageSection } from "../../src/components/page";
+import { Page, PageActions, PageHeader, PageSection } from "../../src/components/page";
 import { PersonAvatar, PersonIdentity } from "../../src/components/person-identity";
 import { Skeleton } from "../../src/components/skeleton";
 import { Stat, StatLabel, StatMeta, StatValue } from "../../src/components/stat";
@@ -301,15 +299,20 @@ export function CreatorProfilePage({ creator = CREATOR_PROFILE }: { creator?: Cr
         description={creator.email}
         meta={<RatingBadge rating={creator.overallRating} />}
         actions={
-          <>
-            <Button variant="secondary">
-              <Pencil />
-              Edit profile
-            </Button>
-            <IconButton label="More actions">
-              <MoreHorizontal />
-            </IconButton>
-          </>
+          <PageActions
+            items={[
+              { label: "Share", icon: <Share2 />, onSelect: () => {} },
+              { label: "Add to campaign", icon: <Plus />, onSelect: () => {} },
+              { label: "Edit profile", icon: <Pencil />, primary: true, onSelect: () => {} },
+              {
+                label: "Blacklist",
+                icon: <Ban />,
+                destructive: true,
+                overflow: "always",
+                onSelect: () => {},
+              },
+            ]}
+          />
         }
       />
       <div className="grid items-start gap-6 lg:grid-cols-[28rem_minmax(0,1fr)]">
