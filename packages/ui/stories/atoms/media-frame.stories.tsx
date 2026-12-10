@@ -81,7 +81,7 @@ export const VideoPoster: Story = {
   ),
 };
 
-/** A bottom scrim keeps white text readable on any photo; `interactive` zooms the photo while the card is hovered or its link has keyboard focus (not under reduced motion). */
+/** A bottom scrim keeps white text readable on any photo; `interactive` dims the photo a step while the card is hovered or its link has keyboard focus. */
 export const ScrimAndZoom: Story = {
   render: () => (
     <div className="flex flex-wrap gap-3">

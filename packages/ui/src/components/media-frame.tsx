@@ -42,7 +42,7 @@ type MediaFrameProps = Omit<ComponentProps<"div">, "children"> & {
   priority?: boolean;
   /** A dark gradient from that edge, so white text in a `MediaFrameOverlay` reads on any photo. */
   scrim?: keyof typeof SCRIM_CLASS_NAME;
-  /** The photo zooms in slightly while the frame is hovered or the link around it has keyboard focus; still under reduced motion. */
+  /** The photo dims a step while the frame is hovered or the link around it has keyboard focus. It never zooms: hover moves nothing. */
   interactive?: boolean;
 };
 
@@ -91,7 +91,7 @@ function MediaFrame({
           className={cn(
             "absolute inset-0 size-full object-cover",
             interactive &&
-              "transition-transform duration-(--duration-slow) ease-out-expo motion-safe:group-hover/media-frame:scale-105 motion-safe:in-focus-visible:scale-105",
+              "transition-[filter] duration-(--duration-fast) group-hover/media-frame:brightness-90 in-focus-visible:brightness-90",
           )}
         />
       ) : loading ? (
