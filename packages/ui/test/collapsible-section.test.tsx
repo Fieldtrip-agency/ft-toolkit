@@ -97,6 +97,53 @@ describe("CollapsibleSection", () => {
     );
   });
 
+  it("puts the media before the title and the description under it, outside the toggle", () => {
+    const markup = renderToStaticMarkup(
+      <CollapsibleSection>
+        <CollapsibleHeader media={<img alt="" src="frame.jpg" />} description="English (US)">
+          OURA_Holiday_UGC_v3.mp4
+        </CollapsibleHeader>
+      </CollapsibleSection>,
+    );
+    const button = markup.match(/<button[^>]*>(.*?)<\/button>/)?.[1] ?? "";
+
+    expect(markup.indexOf('data-slot="collapsible-media"')).toBeLessThan(
+      markup.indexOf("OURA_Holiday_UGC_v3.mp4"),
+    );
+    expect(markup.indexOf("English (US)")).toBeGreaterThan(
+      markup.indexOf("OURA_Holiday_UGC_v3.mp4"),
+    );
+    expect(button).not.toContain("English (US)");
+    expect(button).not.toContain("frame.jpg");
+  });
+
+  it("steps a small section's title down to wrapping body text; a card heading keeps one line", () => {
+    const small = section({ size: "sm" }).match(
+      /<button[^>]*class="([^"]*)"[^>]*><span class="([^"]*)"/,
+    );
+    const medium = section().match(/<button[^>]*class="([^"]*)"[^>]*><span class="([^"]*)"/);
+
+    expect(small?.[1]).toContain("text-base font-medium");
+    expect(small?.[2]).not.toContain("whitespace-nowrap");
+    expect(medium?.[1]).toContain("text-heading");
+    expect(medium?.[2]).toContain("whitespace-nowrap");
+  });
+
+  it("ends a wide header on the chevron, after the actions", () => {
+    const markup = renderToStaticMarkup(
+      <CollapsibleSection>
+        <CollapsibleHeader actions={<button type="button">Download</button>}>
+          Payment
+        </CollapsibleHeader>
+      </CollapsibleSection>,
+    );
+
+    expect(markup).toMatch(
+      /class="flex @sm\/collapsible-header:order-3"><span data-slot="collapsible-chevron"/,
+    );
+    expect(markup).toMatch(/@sm\/collapsible-header:order-2"><button type="button">Download/);
+  });
+
   it("names the toggle by its title alone and stretches it over the header", () => {
     const markup = section();
     const button = markup.match(/<button[^>]*>(.*?)<\/button>/);

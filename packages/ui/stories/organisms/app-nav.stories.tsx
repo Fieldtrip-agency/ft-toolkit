@@ -1,32 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import {
-  Bell,
-  CreditCard,
-  MoreHorizontal,
-  Package,
-  Pencil,
-  Plug,
-  Plus,
-  Settings,
-  Trash2,
-  UserRound,
-  Users,
-} from "lucide-react";
+import { Bell, CreditCard, Package, Plug, Plus, Settings, UserRound, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { AppNav } from "../../src/components/app-nav";
-import { Badge } from "../../src/components/badge";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "../../src/components/dropdown-menu";
 import { IconButton } from "../../src/components/icon-button";
 import { Sidebar, SidebarContent, SidebarProvider } from "../../src/components/sidebar";
-import { Spinner } from "../../src/components/spinner";
-import { StatusDot } from "../../src/components/status-dot";
 import { POOL_CLIENTS, POOL_NAV, useActiveTitle } from "../lib/app-fixtures";
+import { MY_SESSIONS, TEAM_SESSIONS } from "../lib/proof-agent-fixtures";
+import { SessionGroup } from "../lib/proof-shell";
 
 function SidebarFrame({ children }: { children: ReactNode }) {
   return (
@@ -68,87 +48,6 @@ function SettingsNav({ initialTitle }: { initialTitle: string }) {
     <SidebarFrame>
       <AppNav label="Settings" items={items} renderLink={renderLink} />
     </SidebarFrame>
-  );
-}
-
-type SessionStatus = "processing" | "complete" | "error" | "idle";
-
-const MY_SESSIONS: { title: string; client: string; status: SessionStatus }[] = [
-  { title: "Holiday UGC round 2", client: "OURA", status: "processing" },
-  { title: "Gen3 statics for Meta", client: "OURA", status: "complete" },
-  { title: "Spring launch captions", client: "ATHB", status: "idle" },
-  { title: "Founders cut review", client: "LQDT", status: "error" },
-];
-
-const TEAM_SESSIONS: { title: string; client: string; status: SessionStatus }[] = [
-  { title: "Glow serum whitelisting", client: "GLSR", status: "idle" },
-  { title: "Q1 TikTok scripts", client: "NTMX", status: "idle" },
-];
-
-function SessionStatusIndicator({ status }: { status: SessionStatus }) {
-  if (status === "processing") return <Spinner label="Batch processing" />;
-  if (status === "complete")
-    return <StatusDot tone="success" label={<span className="sr-only">Batch complete</span>} />;
-  if (status === "error")
-    return <StatusDot tone="destructive" label={<span className="sr-only">Batch errored</span>} />;
-  return null;
-}
-
-function SessionActions({ title }: { title: string }) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <IconButton variant="dots" label={`Actions for ${title}`}>
-          <MoreHorizontal />
-        </IconButton>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem>
-          <Pencil />
-          Rename
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive">
-          <Trash2 />
-          Delete
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-function SessionGroup({
-  label,
-  sessions,
-  defaultOpen,
-  markActive,
-  renderLink,
-}: {
-  label: string;
-  sessions: typeof MY_SESSIONS;
-  defaultOpen?: boolean;
-} & Pick<ReturnType<typeof useActiveTitle>, "markActive" | "renderLink">) {
-  return (
-    <AppNav
-      label={label}
-      collapsible
-      defaultOpen={defaultOpen}
-      items={markActive(
-        sessions.map((session) => ({
-          title: session.title,
-          trailing: (
-            <>
-              <SessionStatusIndicator status={session.status} />
-              <Badge variant="secondary" size="sm">
-                {session.client}
-              </Badge>
-            </>
-          ),
-          actions: <SessionActions title={session.title} />,
-        })),
-      )}
-      renderLink={renderLink}
-    />
   );
 }
 

@@ -172,6 +172,31 @@
   font-family: var(--font-serif);
 }
 
+/* Text at work: a soft band of ink sweeps across muted text while something runs (a step of an agent,
+ * a long check). It darkens rather than lightens, so the text never drops below the muted level's AA
+ * contrast mid-sweep. Under reduced motion it rests as muted text. */
+@utility text-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--muted-foreground) 35%,
+    var(--foreground) 50%,
+    var(--muted-foreground) 65%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: var(--animate-shimmer);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background-image: none;
+    color: var(--muted-foreground);
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
 /*
  * Control heights. Every single-line control, and anything that sits in a row with one, takes its
  * height from these, so a row lines up by construction. default (44px) is buttons, icon buttons,
@@ -247,6 +272,26 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.78, 0, 0.22, 1);
   --animate-dot-pulse: dot-pulse 1.6s var(--ease-out-expo) infinite;
+  --animate-shimmer: shimmer 2.2s linear infinite;
+  --animate-progress-sweep: progress-sweep 1.8s var(--ease-in-out-quart) infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0% 0;
+    }
+  }
+
+  @keyframes progress-sweep {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
 
   @keyframes dot-pulse {
     0% {

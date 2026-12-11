@@ -6,10 +6,12 @@ import { cn } from "../lib/utils";
 
 type DescriptionLayout = "inline" | "stacked" | "tiles";
 type DescriptionAlign = "start" | "end";
+type DescriptionSize = "md" | "sm";
 
 type ListContext = {
   layout: DescriptionLayout;
   align: DescriptionAlign;
+  size: DescriptionSize;
   frame: boolean;
   divided: boolean;
 };
@@ -17,6 +19,7 @@ type ListContext = {
 const ListContext = createContext<ListContext>({
   layout: "inline",
   align: "start",
+  size: "md",
   frame: false,
   divided: false,
 });
@@ -29,6 +32,9 @@ type DescriptionListProps = ComponentProps<"dl"> & {
   layout?: DescriptionLayout;
   /** `end` pushes inline values to the right edge, a receipt of amounts that line up on their last digit. */
   align?: DescriptionAlign;
+  /** `sm` sets an inline list at the text around it: 14px values in regular weight on 20px lines,
+   * for facts inside something small, such as a trace step's details or a popover. */
+  size?: DescriptionSize;
   /** Sets the list on a tile, one per section of a sheet or a card. Tiles are their own surfaces and
    * ignore it. */
   frame?: boolean;
@@ -38,6 +44,7 @@ type DescriptionListProps = ComponentProps<"dl"> & {
 };
 
 const INLINE_COLUMNS = "grid-cols-[auto_minmax(0,1fr)] gap-x-4";
+const INLINE_SM = "grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1";
 
 // A divided list's rows share a faint warm rule at a comfortable 44px scan height: the 26px Badge
 // line + 9px above and below, so a status pill neither grows its row nor sits off its label.
@@ -55,6 +62,7 @@ const LIST_LAYOUT: Record<DescriptionLayout, string> = {
 function DescriptionList({
   layout = "inline",
   align = "start",
+  size = "md",
   frame = false,
   divided = false,
   className,
@@ -64,7 +72,7 @@ function DescriptionList({
   const ruled = divided && layout === "inline";
   const reflows = layout === "inline" && align === "start";
   return (
-    <ListContext.Provider value={{ layout, align, frame: framed, divided: ruled }}>
+    <ListContext.Provider value={{ layout, align, size, frame: framed, divided: ruled }}>
       <dl
         data-slot="description-list"
         data-layout={layout}
@@ -73,7 +81,7 @@ function DescriptionList({
         className={cn(
           "min-w-0",
           reflows && "@container/description-list",
-          LIST_LAYOUT[layout],
+          layout === "inline" && size === "sm" ? INLINE_SM : LIST_LAYOUT[layout],
           ruled && DIVIDED_ROWS,
           framed && panelClassName,
           framed && "rounded-2xl",
@@ -108,6 +116,16 @@ function itemClasses(layout: DescriptionLayout, list: ListContext, wide: boolean
   // desktop sheet's panel is 21rem and keeps its lanes. An end-aligned list is a receipt of short
   // values and keeps them at any width.
   const reflows = list.layout === "inline" && list.align === "start";
+  if (layout === "inline" && list.size === "sm")
+    return {
+      row: cn(
+        "col-span-full grid grid-cols-subgrid items-start",
+        reflows && "@max-[20rem]/description-list:flex @max-[20rem]/description-list:flex-col",
+      ),
+      label: "max-w-60 text-sm leading-5 text-subtle-foreground",
+      value: "font-normal text-pretty",
+      content: "",
+    };
   if (layout === "inline")
     return {
       row: cn(

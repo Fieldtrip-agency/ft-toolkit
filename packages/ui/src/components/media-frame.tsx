@@ -30,8 +30,8 @@ type MediaFrameProps = Omit<ComponentProps<"div">, "children"> & {
   /** Describes the media; announced for the fallback too. */
   alt: string;
   aspect?: keyof typeof ASPECT_CLASS_NAME;
-  /** `lg` (12px) for thumbnails and grid tiles, `xl` (16px) for a hero photo. */
-  radius?: "lg" | "xl";
+  /** `md` (12px) for small row thumbnails, `lg` (18px) for grid tiles, `xl` (20px) for a hero photo. */
+  radius?: "md" | "lg" | "xl";
   /** The fallback's icon: the media's kind (a video, a document) when there is nothing to show. */
   icon?: LucideIcon;
   /** Media still being made or uploaded: a spinner in place of the fallback icon. */
@@ -73,9 +73,9 @@ function MediaFrame({
       data-scrim={scrim}
       aria-busy={loading || undefined}
       className={cn(
-        "group/media-frame @container/media-frame relative isolate flex shrink-0 items-center justify-center overflow-hidden bg-muted text-subtle-foreground",
+        "group/media-frame @container/media-frame relative isolate flex shrink-0 items-center justify-center overflow-hidden bg-pill text-subtle-foreground",
         ASPECT_CLASS_NAME[aspect],
-        radius === "xl" ? "rounded-xl" : "rounded-lg",
+        radius === "xl" ? "rounded-xl" : radius === "md" ? "rounded-md" : "rounded-lg",
         className,
       )}
       {...props}

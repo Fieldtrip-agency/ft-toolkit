@@ -1,10 +1,9 @@
 "use client";
 
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Slot } from "radix-ui";
 import { createContext, useContext, useId, useState } from "react";
-import { DURATION_SECONDS, EASING_FUNCTION } from "../lib/easing";
+import { HeightReveal } from "../internal/height-reveal";
 import { tileSurfaceClassName } from "../lib/surface";
 import { cn } from "../lib/utils";
 
@@ -13,6 +12,7 @@ type CollapsibleContextValue = {
   toggle: () => void;
   contentId: string;
   chevron: "start" | "end";
+  size: keyof typeof PAD;
 };
 
 const CollapsibleContext = createContext<CollapsibleContextValue | null>(null);
@@ -39,12 +39,27 @@ const SURFACE = {
   card: "rounded-2xl [--collapsible-pad:var(--card-padding)] [--collapsible-body-pad:--spacing(2)]",
 } as const;
 
+// An `sm` section is a row inside a card (a finding, a submission), so its title steps down from
+// the card's heading to the body text, keeping the card's own title above it.
+const TITLE = {
+  sm: "text-base font-medium",
+  md: "text-heading",
+} as const;
+
+// A row's title is what the row is about (a finding), so it wraps rather than hide its end; a
+// card's heading names the card and stays on one line.
+const TITLE_LINE = {
+  sm: "block text-pretty",
+  md: "block overflow-x-clip text-ellipsis whitespace-nowrap",
+} as const;
+
 interface CollapsibleSectionProps {
   children: React.ReactNode;
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   chevron?: "start" | "end";
+  /** `sm` is a row inside a card or a narrow column: tighter padding, a smaller disc and a 16px title. */
   size?: keyof typeof PAD;
   /** `card` takes a Card's radius and title padding and holds white tiles (Cards) 8px from its edge, for a section on the panel beside cards; `size` then has no effect. */
   variant?: keyof typeof SURFACE;
@@ -70,7 +85,7 @@ export function CollapsibleSection({
   };
 
   return (
-    <CollapsibleContext.Provider value={{ open, toggle, contentId, chevron }}>
+    <CollapsibleContext.Provider value={{ open, toggle, contentId, chevron, size }}>
       <div
         data-slot="collapsible-section"
         data-variant={variant}
@@ -138,7 +153,12 @@ function CollapsibleChevron() {
 
 interface CollapsibleHeaderProps {
   children: React.ReactNode;
-  /** Quiet text beside the title, such as a date or a count. */
+  /** A thumbnail or a tone disc before the title, such as a run's video frame or a finding's mark. */
+  media?: React.ReactNode;
+  /** A quiet line under the title, such as a file's language and when it ran. */
+  description?: React.ReactNode;
+  /** Beside the title, or under it in a narrow header: quiet text such as a date or a count, or a
+   * status such as a verdict Badge. */
   meta?: React.ReactNode;
   /** Controls outside the toggle, such as a download button. */
   actions?: React.ReactNode;
@@ -147,49 +167,69 @@ interface CollapsibleHeaderProps {
 
 // The trigger's ::after covers the header, so a click anywhere toggles while the actions, raised
 // above it, keep their own clicks. Below a 24rem container, meta and actions drop under the
-// title; from there up the title row dissolves (`contents`) and every part shares one line.
-export function CollapsibleHeader({ children, meta, actions, className }: CollapsibleHeaderProps) {
-  const { chevron } = useCollapsible();
+// title; from there up the title row dissolves (`contents`) and every part shares one line. A
+// start chevron and the media stand outside both rows, so the second one starts under the title.
+export function CollapsibleHeader({
+  children,
+  media,
+  description,
+  meta,
+  actions,
+  className,
+}: CollapsibleHeaderProps) {
+  const { chevron, size } = useCollapsible();
   const hasSecondRow = Boolean(meta || actions);
 
   return (
     <div data-slot="collapsible-header" className="@container/collapsible-header">
       <div
         className={cn(
-          "group/collapsible-header relative isolate flex flex-wrap items-center gap-x-3 gap-y-1.5 p-(--collapsible-pad)",
+          "group/collapsible-header relative isolate flex items-start gap-3 p-(--collapsible-pad) @sm/collapsible-header:items-center",
           className,
         )}
       >
-        <div className="flex min-w-0 basis-full items-center gap-3 @sm/collapsible-header:contents">
-          {chevron === "start" && <CollapsibleChevron />}
-          <CollapsibleTrigger className="min-w-0 flex-1 text-left text-heading outline-none after:absolute after:inset-0 after:rounded-lg group-data-[variant=card]/collapsible-section:after:rounded-2xl focus-visible:after:focus-ring-inset">
-            <span className="block overflow-x-clip text-ellipsis whitespace-nowrap">{children}</span>
-          </CollapsibleTrigger>
-          {chevron === "end" && (
-            <span className="flex @sm/collapsible-header:order-2">
-              <CollapsibleChevron />
-            </span>
-          )}
-        </div>
-        {hasSecondRow && (
-          <div
-            className={cn(
-              "flex min-w-0 basis-full items-center gap-3 @sm/collapsible-header:contents",
-              chevron === "start" && "pl-[calc(var(--collapsible-disc)+--spacing(3))]",
-            )}
-          >
-            {meta && (
-              <span className="min-w-0 truncate text-sm text-muted-foreground @sm/collapsible-header:order-1 @sm/collapsible-header:shrink-0">
-                {meta}
+        {chevron === "start" && <CollapsibleChevron />}
+        {media && (
+          <span data-slot="collapsible-media" className="flex shrink-0">
+            {media}
+          </span>
+        )}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
+          <div className="flex min-w-0 basis-full items-center gap-3 @sm/collapsible-header:contents">
+            <div className="flex min-w-0 flex-1 flex-col gap-(--gap-xs)">
+              <CollapsibleTrigger
+                className={cn(
+                  "min-w-0 text-left outline-none after:absolute after:inset-0 after:rounded-lg group-data-[variant=card]/collapsible-section:after:rounded-2xl focus-visible:after:focus-ring-inset",
+                  TITLE[size],
+                )}
+              >
+                <span className={TITLE_LINE[size]}>{children}</span>
+              </CollapsibleTrigger>
+              {description && (
+                <span className="min-w-0 truncate text-sm text-muted-foreground">{description}</span>
+              )}
+            </div>
+            {chevron === "end" && (
+              <span className="flex @sm/collapsible-header:order-3">
+                <CollapsibleChevron />
               </span>
             )}
-            {actions && (
-              <div className="relative z-10 ml-auto flex shrink-0 items-center gap-1 @sm/collapsible-header:order-3">
-                {actions}
-              </div>
-            )}
           </div>
-        )}
+          {hasSecondRow && (
+            <div className="flex min-w-0 basis-full items-center gap-3 @sm/collapsible-header:contents">
+              {meta && (
+                <span className="min-w-0 truncate text-sm text-muted-foreground @sm/collapsible-header:order-1 @sm/collapsible-header:shrink-0">
+                  {meta}
+                </span>
+              )}
+              {actions && (
+                <div className="relative z-10 ml-auto flex shrink-0 items-center gap-1 @sm/collapsible-header:order-2">
+                  {actions}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -203,27 +243,10 @@ interface CollapsibleContentProps {
 /** The animated, unpadded area; CollapsibleBody adds the section's padding. */
 export function CollapsibleContent({ children, className }: CollapsibleContentProps) {
   const { open, contentId } = useCollapsible();
-  const reduceMotion = useReducedMotion();
-
   return (
-    <AnimatePresence initial={false}>
-      {open && (
-        <motion.div
-          id={contentId}
-          data-slot="collapsible-content"
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: "auto", opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{
-            duration: reduceMotion ? 0 : DURATION_SECONDS.slow,
-            ease: EASING_FUNCTION.exponential,
-          }}
-          className={cn("overflow-hidden", className)}
-        >
-          {children}
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <HeightReveal open={open} id={contentId} data-slot="collapsible-content" className={className}>
+      {children}
+    </HeightReveal>
   );
 }
 
