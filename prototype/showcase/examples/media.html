@@ -1,0 +1,86 @@
+<template data-group="media" data-title="Media" data-span="5">
+  <figure class="tile" style="--columns:6;--sequence:0">
+    <div class="preview" data-item="media-frame" data-width="384" data-zoom="1.47"
+         role="img" aria-label="Coast to canyon, a 90-second video poster with a play symbol over a seaside cairn.">
+      <div class="matte surface-muted" data-slot="card-group" aria-hidden="true" inert>
+        <div data-slot="media-frame" data-aspect="video" data-state="loaded" data-scrim="bottom" class="group/media-frame @container/media-frame relative isolate flex shrink-0 items-center justify-center overflow-hidden bg-pill text-subtle-foreground aspect-video rounded-xl w-full">
+        <div class="absolute inset-0 size-full object-cover fig-art picture-rocks"></div><span aria-hidden="true" class="pointer-events-none absolute inset-0 bg-linear-to-t from-black/80 via-black/45 via-30% to-transparent to-60%"></span><span class="reel-play">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg></span>
+        <div data-slot="media-frame-overlay" data-placement="bottom" class="absolute flex min-w-0 gap-(--gap-sm) p-(--gap-md) text-left in-data-scrim:text-white inset-x-0 bottom-0 flex-col justify-end">
+        <div class="reel-title">Coast to canyon<span>1:30</span></div></div></div>
+      </div>
+    </div>
+    <figcaption>Media frame</figcaption>
+  </figure>
+  <figure class="tile" style="--columns:6;--sequence:1">
+    <div class="preview" data-item="timeline" data-width="400" data-zoom="1.3"
+         role="img" aria-label="Three scenes along a 90-second timeline. Markers align with the coast, mountain pass and canyon.">
+      <div class="matte surface-muted" data-slot="card-group" aria-hidden="true" inert>
+        <div class="film-review surface-card">
+        <div class="reel-shots">
+        <div data-slot="media-frame" data-aspect="video" data-state="loaded" class="group/media-frame @container/media-frame relative isolate flex shrink-0 items-center justify-center overflow-hidden bg-pill text-subtle-foreground aspect-video rounded-md w-full">
+        <div class="absolute inset-0 size-full object-cover fig-art picture-rocks"></div></div>
+        <div data-slot="media-frame" data-aspect="video" data-state="loaded" class="group/media-frame @container/media-frame relative isolate flex shrink-0 items-center justify-center overflow-hidden bg-pill text-subtle-foreground aspect-video rounded-md w-full">
+        <div class="absolute inset-0 size-full object-cover fig-art picture-pass"></div></div>
+        <div data-slot="media-frame" data-aspect="video" data-state="loaded" class="group/media-frame @container/media-frame relative isolate flex shrink-0 items-center justify-center overflow-hidden bg-pill text-subtle-foreground aspect-video rounded-md w-full">
+        <div class="absolute inset-0 size-full object-cover fig-art picture-bloom"></div></div></div>
+        <div data-slot="timeline-markers" class="w-full min-w-0 flex-1 text-base tabular-nums">
+        <div class="relative flow-root w-full">
+        <button type="button" aria-label="0:15 Coast" aria-pressed="false" style="left:16.666666666666664%" class="group/marker absolute top-0 flex h-6 w-7 -translate-x-1/2 items-center justify-center rounded-sm outline-none focus-visible:focus-ring" data-state="closed" data-slot="tooltip-trigger"><span aria-hidden="true" class="size-2.5 rounded-full transition-[scale,background-color] duration-(--duration-fast) ease-out-expo group-hover/marker:scale-125 group-hover/marker:bg-primary bg-info"></span></button>
+        <button type="button" aria-label="0:45 Mountain pass" aria-pressed="true" style="left:50%" class="group/marker absolute top-0 flex h-6 w-7 -translate-x-1/2 items-center justify-center rounded-sm outline-none focus-visible:focus-ring" data-state="closed" data-slot="tooltip-trigger"><span aria-hidden="true" class="size-2.5 rounded-full transition-[scale,background-color] duration-(--duration-fast) ease-out-expo scale-125 bg-primary"></span></button>
+        <button type="button" aria-label="1:15 Canyon" aria-pressed="false" style="left:83.33333333333334%" class="group/marker absolute top-0 flex h-6 w-7 -translate-x-1/2 items-center justify-center rounded-sm outline-none focus-visible:focus-ring" data-state="closed" data-slot="tooltip-trigger"><span aria-hidden="true" class="size-2.5 rounded-full transition-[scale,background-color] duration-(--duration-fast) ease-out-expo group-hover/marker:scale-125 group-hover/marker:bg-primary bg-warning"></span></button>
+        <div class="relative flex h-8 items-center mt-6">
+        <div aria-hidden="true" class="h-3 w-full overflow-hidden rounded-full bg-track">
+        <div class="h-full rounded-full bg-primary" style="width:50%"></div></div><input type="range" aria-label="Playback position" aria-valuetext="0:45 of 1:30" min="0" max="90" step="any" class="peer absolute inset-0 h-full w-full cursor-pointer opacity-0" value="45"/><span data-slot="timeline-thumb" aria-hidden="true" class="pointer-events-none absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary ring-2 ring-surface peer-focus-visible:focus-ring" style="left:50%"></span></div></div>
+        <div class="flex justify-between"><span>0:45</span><span class="text-muted-foreground">1:30</span></div></div></div>
+      </div>
+    </div>
+    <figcaption>Timeline</figcaption>
+  </figure>
+  <figure class="tile tall" style="--columns:5;--sequence:0">
+    <div class="preview" data-item="file-upload" data-width="408" data-zoom="1.36"
+         role="img" aria-label="A video drop zone with Coast.mp4 uploaded and Canyon.mov uploading.">
+      <div class="matte surface-muted" data-slot="card-group" aria-hidden="true" inert>
+        <div class="film-queue">
+        <div data-slot="dropzone" class="group/dropzone flex w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 bg-control text-center rounded-2xl px-6 transition-[box-shadow,background-color] duration-(--duration-fast) ease-hover hover:control-edge has-[input:focus-visible]:focus-ring data-dragging:bg-primary data-invalid:field-invalid data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:shadow-none py-5"><span aria-hidden="true" class="flex shrink-0 items-center justify-center rounded-full mb-2 size-12 bg-primary text-primary-foreground [&amp;_svg]:size-5 transition-[color,background-color] duration-(--duration-base) ease-out-expo group-data-dragging/dropzone:bg-card group-data-dragging/dropzone:text-foreground">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload" aria-hidden="true"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg></span><span class="text-foreground group-data-dragging/dropzone:text-primary-foreground text-heading">Drop videos here</span><span class="text-sm text-balance wrap-anywhere text-muted-foreground group-data-dragging/dropzone:text-primary-foreground/75">MP4 or MOV up to 150 MB</span></div>
+        <div data-slot="dropzone-file" data-status="uploaded" class="flex min-w-0 items-center gap-3 rounded-xl px-5 py-3.5 surface-muted in-data-[slot=card]:surface-card in-data-[slot=card-group]:surface-card in-data-[slot=collapsible-section]:surface-card"><span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-md [&amp;_svg]:size-4 [--tone:var(--color-fieldtrip-green)] [--tone-light:var(--color-fieldtrip-green-light)] [--tone-pill:var(--color-fieldtrip-green-light)] [--tone-pill-hover:color-mix(in_oklab,var(--color-fieldtrip-green-light)_78%,var(--color-fieldtrip-green))] [--tone-dot:var(--color-fieldtrip-green)] [--tone-on:var(--color-fieldtrip-on-green)] bg-(--tone-light) text-success-foreground">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+        <div class="@container/file min-w-0 flex-1">
+        <div class="grid min-w-0 items-center gap-x-(--gap-md) gap-y-0.5 @min-[19rem]/file:grid-cols-[minmax(0,1fr)_auto]"><span data-slot="file-name" class="flex min-w-0 rounded-sm text-base outline-none focus-visible:focus-ring font-medium" data-state="closed"><span data-truncated-text="" class="min-w-0 truncate">Coast</span><span class="shrink-0">.mp4</span></span><p class="col-start-1 text-item text-subtle-foreground tabular-nums">38 MB</p><span data-slot="upload-status" class="text-item font-medium tabular-nums wrap-anywhere @min-[19rem]/file:col-start-2 @min-[19rem]/file:row-span-2 @min-[19rem]/file:row-start-1 text-foreground">Uploaded</span></div></div></div>
+        <div data-slot="dropzone-file" data-status="uploading" class="flex min-w-0 items-center gap-3 rounded-xl px-5 py-3.5 surface-muted in-data-[slot=card]:surface-card in-data-[slot=card-group]:surface-card in-data-[slot=collapsible-section]:surface-card">
+        <div aria-valuemax="100" aria-valuemin="0" aria-valuenow="68" aria-valuetext="68%" role="progressbar" data-state="loading" data-value="68" data-max="100" aria-label="Uploading Canyon.mov" class="relative flex size-10 shrink-0 items-center justify-center text-foreground">
+        <svg aria-hidden="true" viewBox="0 0 40 40" class="absolute inset-0 size-full -rotate-90"><circle cx="20" cy="20" r="18.5" fill="none" stroke-width="3" class="stroke-track"></circle><circle cx="20" cy="20" r="18.5" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="116.23892818282235" stroke-dashoffset="37.196457018503146" class="stroke-primary transition-[stroke-dashoffset] duration-(--duration-slow) ease-out-expo"></circle></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-video size-4" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"></path><rect x="2" y="6" width="14" height="12" rx="2"></rect></svg></div>
+        <div class="@container/file min-w-0 flex-1">
+        <div class="grid min-w-0 items-center gap-x-(--gap-md) gap-y-0.5 @min-[19rem]/file:grid-cols-[minmax(0,1fr)_auto]"><span data-slot="file-name" class="flex min-w-0 rounded-sm text-base outline-none focus-visible:focus-ring font-medium" data-state="closed"><span data-truncated-text="" class="min-w-0 truncate">Canyon</span><span class="shrink-0">.mov</span></span><p class="col-start-1 text-item text-subtle-foreground tabular-nums">72 MB</p><span data-slot="upload-status" class="text-item font-medium tabular-nums wrap-anywhere @min-[19rem]/file:col-start-2 @min-[19rem]/file:row-span-2 @min-[19rem]/file:row-start-1">68%</span></div></div></div></div>
+      </div>
+    </div>
+    <figcaption>File upload</figcaption>
+  </figure>
+  <figure class="tile tall" style="--columns:7;--sequence:1">
+    <div class="preview" data-item="carousel" data-width="500" data-zoom="1.15"
+         role="img" aria-label="A series of illustrated landscape frames is accompanied by directional arrows.">
+      <div class="matte surface-muted" data-slot="card-group" aria-hidden="true" inert>
+        <div class="relative w-full max-w-2xl" data-slot="carousel">
+        <div class="@container overflow-x-auto [scrollbar-width:none] [&amp;::-webkit-scrollbar]:hidden" data-slot="carousel-content">
+        <div class="flex h-full gap-(--carousel-gap) backface-hidden touch-pan-y [--carousel-gap:--spacing(3)] [--carousel-per-view:1] @sm:[--carousel-per-view:2]" style="transform: translate3d(0px, 0px, 0px);">
+        <div data-slot="carousel-item" class="min-w-0 shrink-0 grow-0 basis-[calc((100%_-_(var(--carousel-per-view,1)_-_1)_*_var(--carousel-gap))_/_var(--carousel-per-view,1))] [&amp;_video]:touch-pan-y">
+        <div data-slot="media-frame" data-aspect="square" data-state="loaded" class="group/media-frame @container/media-frame relative isolate flex shrink-0 items-center justify-center overflow-hidden bg-pill text-subtle-foreground aspect-square rounded-lg">
+        <div class="absolute inset-0 size-full object-cover picture-bloom fig-art"></div></div></div>
+        <div data-slot="carousel-item" class="min-w-0 shrink-0 grow-0 basis-[calc((100%_-_(var(--carousel-per-view,1)_-_1)_*_var(--carousel-gap))_/_var(--carousel-per-view,1))] [&amp;_video]:touch-pan-y">
+        <div data-slot="media-frame" data-aspect="square" data-state="loaded" class="group/media-frame @container/media-frame relative isolate flex shrink-0 items-center justify-center overflow-hidden bg-pill text-subtle-foreground aspect-square rounded-lg">
+        <div class="absolute inset-0 size-full object-cover picture-pass fig-art"></div></div></div>
+        <div data-slot="carousel-item" class="min-w-0 shrink-0 grow-0 basis-[calc((100%_-_(var(--carousel-per-view,1)_-_1)_*_var(--carousel-gap))_/_var(--carousel-per-view,1))] [&amp;_video]:touch-pan-y">
+        <div data-slot="media-frame" data-aspect="square" data-state="loaded" class="group/media-frame @container/media-frame relative isolate flex shrink-0 items-center justify-center overflow-hidden bg-pill text-subtle-foreground aspect-square rounded-lg">
+        <div class="absolute inset-0 size-full object-cover picture-run fig-art"></div></div></div></div></div>
+        <div class="mt-3 flex justify-end gap-2">
+        <button data-slot="carousel-previous" data-variant="secondary" data-size="icon" disabled="" class="inline-flex shrink-0 items-center justify-center rounded-full text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale] duration-(--duration-fast) ease-hover outline-none select-none active:not-aria-[haspopup]:scale-95 focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 aria-busy:disabled:opacity-100 aria-invalid:border-destructive [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 bg-control text-secondary-foreground [--count-fill:var(--primary)] [--count-ink:var(--primary-foreground)] size-control-default [&amp;_svg:not([class*='size-'])]:size-5 hover:bg-primary hover:text-primary-foreground hover:[&amp;_svg]:text-primary-foreground data-[state=open]:bg-primary data-[state=open]:text-primary-foreground data-[state=open]:[&amp;_svg]:text-primary-foreground data-popup-open:bg-primary data-popup-open:text-primary-foreground data-popup-open:[&amp;_svg]:text-primary-foreground has-[&gt;img]:hover:bg-control has-[&gt;img]:hover:control-edge has-[&gt;img]:hover:text-current" type="button" data-state="closed">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+        <button data-slot="carousel-next" data-variant="default" data-size="icon" class="inline-flex shrink-0 items-center justify-center rounded-full text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale] duration-(--duration-fast) ease-hover outline-none select-none active:not-aria-[haspopup]:scale-95 focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 aria-busy:disabled:opacity-100 aria-invalid:border-destructive [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 bg-primary text-primary-foreground [--count-fill:var(--primary-foreground)] [--count-ink:var(--primary)] hover:bg-primary/90! size-control-default [&amp;_svg:not([class*='size-'])]:size-5 hover:bg-primary hover:text-primary-foreground hover:[&amp;_svg]:text-primary-foreground data-[state=open]:bg-primary data-[state=open]:text-primary-foreground data-[state=open]:[&amp;_svg]:text-primary-foreground data-popup-open:bg-primary data-popup-open:text-primary-foreground data-popup-open:[&amp;_svg]:text-primary-foreground has-[&gt;img]:hover:bg-control has-[&gt;img]:hover:control-edge has-[&gt;img]:hover:text-current" type="button" data-state="closed">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div></div>
+      </div>
+    </div>
+    <figcaption>Carousel</figcaption>
+  </figure>
+</template>

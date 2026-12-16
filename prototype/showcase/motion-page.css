@@ -1,0 +1,372 @@
+.studies {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap-tile);
+}
+.pace-board {
+  --lap: calc(7 * var(--duration-slow));
+  background: var(--ink);
+  border-radius: var(--tile-radius);
+  color: var(--dot);
+  padding: clamp(20px, 2.18vw, 36px);
+  display: grid;
+  align-items: center;
+  gap: clamp(22px, 2.4vw, 40px);
+}
+.signature {
+  display: grid;
+  gap: clamp(8px, 0.85vw, 16px);
+}
+.signature-name {
+  font: 400 min(4.6vw, 76px) / 1 var(--display);
+  letter-spacing: -0.042em;
+  margin-left: -0.032em;
+}
+.use {
+  font: 450 clamp(16px, 1.24vw, 20px) / 1.18 var(--sans);
+  letter-spacing: -0.026em;
+  color: white;
+}
+.chart {
+  position: relative;
+  aspect-ratio: 1.87;
+}
+.plot {
+  position: absolute;
+  inset: 8px;
+  background:
+    linear-gradient(to right, #ffffff24 1px, transparent 1px),
+    linear-gradient(to bottom, #ffffff24 1px, transparent 1px);
+  background-size: 10% 20%;
+  box-shadow: inset -1px -1px #ffffff24;
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.runway {
+  position: relative;
+  background: #ffffff45;
+  height: 2px;
+  margin: 0 clamp(10px, 0.83vw, 15px) clamp(10px, 1vw, 22px);
+}
+.curve-clock,
+.curve-distance,
+.runway > div {
+  position: absolute;
+  inset: 0;
+}
+.curve-clock {
+  transform: translateX(36%);
+}
+.curve-distance {
+  transform: translateY(calc(-1 * var(--position)));
+}
+.curve-distance i,
+.runway i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: clamp(12px, 1.15vw, 23px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--dot);
+  translate: -50% 50%;
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.runway i {
+  width: clamp(17px, 1.65vw, 30px);
+}
+.runway > div {
+  transform: translateX(var(--position));
+}
+@keyframes across {
+  0%,
+  6% {
+    transform: translateX(0);
+  }
+  82%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes upwards {
+  0%,
+  6% {
+    transform: translateY(0);
+  }
+  82%,
+  100% {
+    transform: translateY(-100%);
+  }
+}
+@keyframes marker {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  6%,
+  92% {
+    opacity: 1;
+  }
+}
+@keyframes load-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  22% {
+    transform: translateX(-68%);
+  }
+  46% {
+    transform: translateX(-39%);
+  }
+  70%,
+  82% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .curve-clock {
+    animation: across var(--lap) linear infinite;
+  }
+  .curve-distance {
+    animation: upwards var(--lap) var(--pace) infinite;
+  }
+  .runway > div {
+    animation: across var(--lap) var(--pace) infinite;
+  }
+  .curve-distance i,
+  .runway i {
+    animation: marker var(--lap) var(--curve) infinite;
+  }
+  .playing .fold path {
+    transition: d var(--duration-slow) var(--ease-drift) 300ms;
+  }
+  [data-phase="closed"] .fold path {
+    d: path(
+      "M50.000 13.500C62.750 13.500 73.335 13.938 79.698 20.302C86.062 26.665 86.500 37.250 86.500 50.000C86.500 62.750 86.062 73.335 79.698 79.698C73.335 86.062 62.750 86.500 50.000 86.500C37.250 86.500 26.665 86.062 20.302 79.698C13.938 73.335 13.500 62.750 13.500 50.000C13.500 37.250 13.938 26.665 20.302 20.302C26.665 13.938 37.250 13.500 50.000 13.500Z"
+    );
+  }
+  .playing .motion-progress [data-slot="progress-indicator"] {
+    animation: load-bar calc(3 * var(--beat)) var(--ease-glide) infinite;
+  }
+  .pace-board:not(.visible) *,
+  .motion-example:not(.visible) .stage * {
+    animation-play-state: paused;
+  }
+}
+.motion-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap-tile);
+  margin-top: var(--gap-tile);
+}
+.motion-example {
+  position: relative;
+  grid-column: auto / span 4;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--tile-radius);
+  height: clamp(198px, 19.5vw, 324px);
+  container-type: size;
+}
+.motion-example .stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.motion-example.fold,
+.motion-spinner,
+.motion-grid .bloom {
+  grid-column: span 3;
+}
+.fold {
+  background: var(--color-fieldtrip-pink);
+  color: var(--color-fieldtrip-maroon);
+}
+.fold svg {
+  display: block;
+  width: 50cqmin;
+  height: 50cqmin;
+  overflow: visible;
+}
+.motion-switch {
+  background: var(--sky);
+}
+.motion-sheet {
+  grid-column: span 5;
+  background-position: center;
+  background-size: cover;
+}
+.motion-sheet [data-slot="sheet-content"] {
+  position: absolute;
+  --shell-inset: calc(12.5cqw + 20px);
+  inset: 8% 12.5%;
+  width: auto;
+  height: auto;
+  max-width: none;
+  animation-fill-mode: both;
+  padding: 6.3cqmin;
+  gap: 5cqmin;
+  border-radius: 8cqmin;
+}
+.postcard-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 500 clamp(23px, 10.5cqmin, 48px) / 1 var(--sans);
+  letter-spacing: -0.045em;
+}
+.postcard-top span {
+  width: 13cqmin;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--chalk);
+}
+.postcard-top svg {
+  width: 58%;
+  height: auto;
+}
+.postcard-image {
+  background-size: cover;
+  background-position: 50% 29%;
+  border-radius: 4cqmin;
+  flex: 1;
+}
+.motion-spinner,
+.motion-progress,
+.motion-pulse {
+  height: clamp(168px, 15.5vw, 256px);
+}
+.motion-spinner {
+  background: var(--color-fieldtrip-pink-light);
+}
+.motion-spinner svg {
+  color: var(--color-fieldtrip-maroon);
+  width: 37cqmin;
+  height: auto;
+}
+.motion-progress {
+  grid-column: span 5;
+  background: var(--color-fieldtrip-yellow-light);
+}
+.motion-progress [data-slot="progress"] {
+  width: 72%;
+  background: white;
+  height: clamp(12px, 7cqh, 28px);
+}
+.motion-pulse {
+  background: var(--color-fieldtrip-green-deep);
+}
+.motion-pulse [data-slot="status-dot"] {
+  color: var(--color-fieldtrip-on-green-deep, white);
+}
+.motion-pulse [data-slot="status-dot"] .bg-tone {
+  background-color: var(--tone-light);
+}
+.motion-pulse [data-slot="status-dot"] {
+  font-size: clamp(22px, 14cqmin, 46px);
+  line-height: 1.25;
+}
+.fan {
+  background: var(--color-fieldtrip-blue-light);
+}
+.fan i {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 26cqmin;
+  aspect-ratio: 2 / 3;
+  border-radius: 3.25cqmin;
+  transform-origin: center bottom;
+  transform: translate(-50%, -50%) translateX(calc(var(--n) * 4.875cqmin))
+    rotate(calc(var(--n) * 16deg));
+}
+.motion-grid .bloom {
+  grid-row: auto;
+}
+.motion-grid .bloom span {
+  width: 65cqmin;
+}
+.motion-grid .wave {
+  grid-column: span 5;
+}
+.motion-grid .wave span {
+  height: 60cqh;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .playing .fan i {
+    transition: transform var(--duration-slow) var(--ease-snap) 500ms;
+  }
+  [data-phase="closed"] .fan i {
+    transform: translate(-50%, -50%) translateX(calc(var(--n) * 2.925cqmin))
+      rotate(calc(var(--n) * 2deg));
+  }
+}
+@media (max-width: 720px) {
+  .studies {
+    grid-template-columns: 1fr;
+  }
+  .pace-board {
+    grid-template-columns: minmax(0, 1fr) 44%;
+    gap: 18px 16px;
+    padding: clamp(20px, 5.7vw, 38px);
+  }
+  .signature {
+    gap: 9px;
+  }
+  .signature-name {
+    font-size: clamp(34px, 8.85vw, 60px);
+  }
+  .use {
+    font-size: clamp(14px, 3vw, 18px);
+    max-width: 100%;
+  }
+  .chart {
+    aspect-ratio: 1.53;
+  }
+  .runway {
+    grid-column: 1 / -1;
+    margin: 4px 9px 8px;
+  }
+  .motion-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .motion-grid .motion-example {
+    grid-column: span 1;
+    height: clamp(136px, 42vw, 244px);
+  }
+  .motion-grid .motion-sheet,
+  .motion-grid .motion-progress,
+  .motion-grid .wave {
+    grid-column: 1 / -1;
+    height: clamp(135px, 39vw, 242px);
+  }
+  .motion-grid .motion-sheet {
+    height: clamp(212px, 64vw, 356px);
+  }
+  .motion-grid .motion-progress {
+    grid-row: 4;
+  }
+  .motion-grid .wave span {
+    height: 55cqh;
+  }
+}
+@media (forced-colors: active) {
+  .curve-distance i,
+  .runway i {
+    background: CanvasText;
+  }
+  .plot path {
+    stroke: CanvasText;
+  }
+}

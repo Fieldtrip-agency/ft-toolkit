@@ -1,11 +1,8 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/fieldtrip-logo-light.svg">
-  <img alt="Fieldtrip" src=".github/assets/fieldtrip-logo.svg">
-</picture>
+![Fieldtrip design system](.github/assets/ui-cover.png)
 
 Shared packages for every Fieldtrip app: config, server building blocks, UI and agent standards.
 
-![Fieldtrip design system](.github/assets/ui-cover.png)
+[Preview the design system locally](prototype/showcase/README.md)
 
 ## Packages
 

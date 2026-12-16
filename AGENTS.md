@@ -1,3 +1,5 @@
+The prototype in `prototype/showcase/` presents Fieldtrip’s visual foundations, motion and component groups.
+
 <!-- BEGIN:turborepo-agent-rules -->
 
 # This is NOT the Turborepo you know
