@@ -84,6 +84,7 @@ document.addEventListener("keydown", (e) => {
 });
 matchMedia("(min-width:781px)").addEventListener("change", () => menuOpen(false));
 const motionGrid = one(".motion-grid");
+motionGrid.style.setProperty("--beat", `${CYCLE_MS}ms`);
 const showOnce = new IntersectionObserver((entries) => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
