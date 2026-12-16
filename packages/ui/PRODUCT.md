@@ -49,7 +49,7 @@ The kit is enforced, not suggested. It ships as source, the `ft` CLI (`ft check`
 
 - Real data shapes from Pool, Impact & Recognition and Proof in `packages/ui/stories/lib` (`*-fixtures.ts`), used by the component and pattern stories.
 - Former Storybook copies of the apps' pages (removed 2026-11-26): last version in commit `c50169a`, screenshots kept outside the repo.
-- README cover: `.github/assets/ui-cover.png`, from the `Showcase/Component Grid → Cover` story.
+- The README and design system showcase share `.github/assets/ui-cover.png`.
 - No user research, usage metrics or testimonials exist. Do not invent stats, records or columns in stories; use the apps' real data shapes.
 
 ## Product Principles

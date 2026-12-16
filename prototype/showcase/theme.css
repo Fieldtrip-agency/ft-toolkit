@@ -1,0 +1,676 @@
+/* The kit is light only. Tailwind's own dark variant follows the OS setting, which would switch on stray
+ * dark: utilities in apps; tied to a .dark class that no app sets, they stay inert. */
+@custom-variant dark (&:is(.dark *));
+
+/* A column hidden by Table's hideBelow still counts toward :last-child. The final visible
+   cell owns the row corners, edge padding and keyboard focus ring. */
+@custom-variant table-last {
+  @media (width < 40rem) {
+    &:nth-last-child(1 of :not([data-hide-below])) {
+      @slot;
+    }
+  }
+  @media (40rem <= width < 48rem) {
+    &:nth-last-child(1 of :not([data-hide-below="md"])) {
+      @slot;
+    }
+  }
+  @media (width >= 48rem) {
+    &:last-child {
+      @slot;
+    }
+  }
+}
+
+/*
+ * The one focus indicator: a solid 2px ink ring with a 2px gap, at least 3:1 on every surface
+ * (theme.test.ts holds that). Use `focus-visible:focus-ring`; `focus-ring-inset` draws inside for rows
+ * and menu items whose container clips overflow. On an ink fill (the active nav item) the ring turns
+ * white with `outline-primary-foreground`. A filled field is the exception that proves it: it turns
+ * white and takes an inset ink edge instead (`focus-field`), so a ring never doubles its edge.
+ */
+@utility focus-ring {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@utility focus-ring-inset {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+@utility focus-field {
+  outline: none;
+  background-color: var(--color-card);
+  box-shadow: inset 0 0 0 1.5px var(--ring);
+}
+
+/* An invalid field's edge, at rest only: focus swaps it for the ink edge, or focus on the field a user is
+ * sent back to would show only as the fill turning white (1.10:1). The error text keeps the state. */
+@utility field-invalid {
+  box-shadow: inset 0 0 0 1.5px var(--color-destructive);
+}
+
+/*
+ * Surface contexts: a surface sets the fills its neutral children read, as plain CSS variables, so
+ * server components need no React context. A cream tile (`surface-muted`) turns controls and row
+ * hovers white and matches cutouts (`--surface`) to the cream; badges and tracks stay grey-3 on every
+ * surface, and a removable pill (`--pill`) sits one step off its surface: cream on white, grey-3 on
+ * cream, so it is never white on grey. A white tile inside it (`surface-card`) switches
+ * everything back. A hovered table row changes only `--surface`.
+ */
+@utility surface-muted {
+  background-color: var(--color-muted);
+  --surface: var(--color-muted);
+  --control: var(--color-card);
+  --chip: var(--color-chip);
+  --pill: var(--color-chip);
+  --count-fill: var(--primary);
+  --count-ink: var(--primary-foreground);
+  --hover: var(--color-card);
+}
+
+/* --color-control, --color-chip and --color-hover are computed on :root, so they hold the values on
+ * white whatever group or tinted card the tile sits in. */
+@utility surface-card {
+  background-color: var(--color-card);
+  --surface: var(--color-card);
+  --control: var(--color-control);
+  --chip: var(--color-chip);
+  --pill: var(--color-muted);
+  --count-fill: var(--primary);
+  --count-ink: var(--primary-foreground);
+  --hover: var(--color-hover);
+}
+
+/* A tinted card or an alert: the family's light, every text in ink (muted fails AA on eight of the
+ * lights), white controls and chips (each light holds 1.18 or more against white). */
+@utility surface-tone {
+  background-color: var(--tone-light);
+  color: var(--color-foreground);
+  --surface: var(--tone-light);
+  --count-fill: var(--primary);
+  --count-ink: var(--primary-foreground);
+  --control: var(--color-card);
+  --chip: var(--color-card);
+  --pill: var(--color-card);
+  --hover: var(--color-card);
+  --muted-foreground: var(--foreground);
+  --subtle-foreground: var(--foreground);
+}
+
+/* The one emphasis card: the family's base with its on-colour for every text; ink when no family is set. */
+@utility surface-solid {
+  background-color: var(--tone, var(--color-foreground));
+  color: var(--tone-on, var(--color-primary-foreground));
+  --surface: var(--tone, var(--color-foreground));
+  --count-fill: var(--tone-on, var(--primary-foreground));
+  --count-ink: var(--surface);
+  --control: var(--color-card);
+  --chip: var(--color-card);
+  --pill: var(--color-card);
+  --hover: var(--color-card);
+  --muted-foreground: var(--tone-on, var(--primary-foreground));
+  --subtle-foreground: var(--tone-on, var(--primary-foreground));
+}
+
+@utility status-icon {
+  & > .lucide {
+    stroke-width: 2.5;
+  }
+
+  &:not([data-solid]) > .lucide {
+    color: color-mix(in oklab, currentColor 80%, var(--color-foreground));
+  }
+
+  /* Lucide's check spans y=6 to y=17, half a unit above the 24-unit viewBox centre. */
+  & > .lucide-check {
+    translate: 0 calc(100% / 48);
+  }
+}
+
+@utility action-edge {
+  box-shadow: inset 0 0 0 1.5px var(--color-foreground);
+}
+
+/* A filled control's hover: an edge in grey-2, never a darker fill. Focus (`focus-field`) and the
+ * invalid edge sort after it and win. */
+@utility control-edge {
+  box-shadow: inset 0 0 0 1px var(--color-input);
+}
+
+/* An inner scroll area with a slim inset thumb that clears rounded corners. body's inherited
+ * scrollbar-color would switch Chromium's ::-webkit-scrollbar styling off, so this resets it.
+ * --scroll-gutter tells content how much of its end padding the gutter already takes (Page reads it). */
+@utility scroll-area {
+  --scroll-gutter: 12px;
+  scrollbar-gutter: stable;
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+  &::-webkit-scrollbar {
+    width: 12px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+    margin-block: 24px;
+  }
+  &::-webkit-scrollbar-thumb {
+    border: 4px solid transparent;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-foreground) 18%, transparent) padding-box;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklab, var(--color-foreground) 32%, transparent);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    --scroll-gutter: 0px;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-foreground) 20%, transparent) transparent;
+  }
+}
+
+/* Set the brand face through a variable so utility order cannot override the component's choice. */
+@utility face-diplomat {
+  --display-face: var(--font-serif);
+  --tw-tracking: -0.015em;
+}
+
+@utility text-heading {
+  font-family: var(--display-face, var(--font-display));
+}
+
+@utility text-stat-sm {
+  font-family: var(--display-face, var(--font-display));
+}
+
+@utility text-title-sm {
+  font-family: var(--display-face, var(--font-display));
+}
+
+@utility text-title {
+  font-family: var(--display-face, var(--font-display));
+}
+
+@utility text-stat {
+  font-family: var(--display-face, var(--font-display));
+}
+
+@utility text-display {
+  font-family: var(--display-face, var(--font-display));
+}
+
+@utility text-wordmark {
+  font-family: var(--font-serif);
+}
+
+/* Text at work: a soft band of ink sweeps across muted text while something runs (a step of an agent,
+ * a long check). It darkens rather than lightens, so the text never drops below the muted level's AA
+ * contrast mid-sweep. Under reduced motion it rests as muted text. */
+@utility text-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--muted-foreground) 35%,
+    var(--foreground) 50%,
+    var(--muted-foreground) 65%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: var(--animate-shimmer);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background-image: none;
+    color: var(--muted-foreground);
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+/*
+ * Control heights. Every single-line control, and anything that sits in a row with one, takes its
+ * height from these, so a row lines up by construction. default (44px) is buttons, icon buttons,
+ * fields and sidebar items; md (40px) menu rows and the pills, avatars and arrows in a card footer;
+ * sm (36px) a compact row, pagination and the topbar; xs (32px) a control inside a table cell;
+ * lg (48px) a hero action.
+ */
+@theme {
+  --spacing: 0.25rem;
+  --spacing-control-xs: 2rem;
+  --spacing-control-sm: 2.25rem;
+  --spacing-control-md: 2.5rem;
+  --spacing-control-default: 2.75rem;
+  --spacing-control-lg: 3rem;
+}
+
+/*
+ * Type roles. Every text picks a role, never a size: each role carries its size, line height,
+ * tracking and weight, and the display roles their face, so a change of scale happens once, here.
+ * Nothing is smaller than 14px. Interface roles (Geist, fixed): sm body and labels, table cells,
+ * item list titles, base reading text, menu options and field values, lead the paragraph under a hero; xs is a
+ * deprecated alias of sm, kept because removing it would bring back Tailwind's 12px.
+ * Display roles (Geist by default): heading a card, sheet or collapsible title or a value,
+ * stat-sm a secondary figure, title-sm a section or dialog title, title the page title, stat a card
+ * figure, display the one hero statement; wordmark (Diplomat) is the app's name in the shell.
+ * Fluid roles run from a 360px to a 1280px window and top out at no more than 2.5x their floor, so
+ * text still reaches 200% under browser zoom (WCAG 1.4.4).
+ */
+@theme {
+  --font-display: var(--font-sans);
+  --font-serif: var(--font-diplomat, "Diplomat"), ui-serif, Georgia, serif;
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-table: 1rem;
+  --text-table--line-height: 1.5rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-item: 0.9375rem;
+  --text-item--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.75rem;
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 1.1;
+  --text-heading--letter-spacing: -0.025em;
+  --text-heading--font-weight: 400;
+  --text-stat-sm: 1.75rem;
+  --text-stat-sm--line-height: 1;
+  --text-stat-sm--letter-spacing: -0.035em;
+  --text-stat-sm--font-weight: 500;
+  --text-title-sm: clamp(1.5rem, 1.2554rem + 1.087vw, 2.125rem);
+  --text-title-sm--line-height: 1;
+  --text-title-sm--letter-spacing: -0.035em;
+  --text-title-sm--font-weight: 400;
+  --text-title: clamp(1.75rem, 1.1141rem + 2.8261vw, 3.375rem);
+  --text-title--line-height: 0.95;
+  --text-title--letter-spacing: -0.045em;
+  --text-title--font-weight: 400;
+  --text-stat: clamp(2rem, 1.8043rem + 0.8696vw, 2.5rem);
+  --text-stat--line-height: 1;
+  --text-stat--letter-spacing: -0.035em;
+  --text-stat--font-weight: 500;
+  --text-display: clamp(2.75rem, 2.2609rem + 2.1739vw, 4rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.045em;
+  --text-display--font-weight: 400;
+  --text-wordmark: 2.375rem;
+  --text-wordmark--line-height: 1;
+  --text-wordmark--letter-spacing: -0.01em;
+  --text-wordmark--font-weight: 400;
+  --ease-fieldtrip: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: var(--ease-fieldtrip);
+  --ease-glide: cubic-bezier(0.2, 0.72, 0.3, 1);
+  --ease-drift: cubic-bezier(0.28, 0, 0.3, 1);
+  --default-transition-timing-function: var(--ease-fieldtrip);
+  /* Existing apps use these utility names. All resolve to the same curve. */
+  --ease-hover: var(--ease-fieldtrip);
+  --ease-out-expo: var(--ease-fieldtrip);
+  --ease-in-out-quart: var(--ease-fieldtrip);
+  --animate-dot-pulse: dot-pulse 1.6s var(--ease-drift) infinite;
+  --animate-shimmer: shimmer 2.2s var(--ease-drift) infinite;
+  --animate-progress-sweep: progress-sweep 1.8s var(--ease-drift) infinite;
+  --animate-spinner: spinner-sweep 1.5s var(--ease-drift) infinite;
+  --animate-pulse: pulse 2s var(--ease-drift) infinite;
+
+  @keyframes spinner-sweep {
+    0% {
+      stroke-dasharray: 12 88;
+      stroke-dashoffset: 0;
+    }
+    50% {
+      stroke-dasharray: 70 30;
+      stroke-dashoffset: -71;
+    }
+    100% {
+      stroke-dasharray: 12 88;
+      stroke-dashoffset: -200;
+    }
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0% 0;
+    }
+  }
+
+  @keyframes progress-sweep {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
+
+  @keyframes dot-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+}
+
+/* The Fieldtrip brand palette ("Fieldtrip - Brand" Figma): 21 families, each a base and a light tint,
+ * with the on-colour that reads on the base (orange and olive hold it for large text only), and the
+ * grey ladder. Apps reach a family through a `color` prop. static: Tailwind cannot see those uses, so
+ * unused families would be dropped. */
+@theme static {
+  --color-fieldtrip-orange: #ea4112;
+  --color-fieldtrip-orange-light: #f6b3a0;
+  --color-fieldtrip-on-orange: #191910;
+  --color-fieldtrip-amber: #f48a03;
+  --color-fieldtrip-amber-light: #fad09a;
+  --color-fieldtrip-on-amber: #191910;
+  --color-fieldtrip-peach: #ffc592;
+  --color-fieldtrip-peach-light: #ffe8d3;
+  --color-fieldtrip-on-peach: #191910;
+  --color-fieldtrip-rust: #c1521f;
+  --color-fieldtrip-rust-light: #e6baa5;
+  --color-fieldtrip-on-rust: #ffffff;
+  --color-fieldtrip-tan: #ad7b53;
+  --color-fieldtrip-tan-light: #decaba;
+  --color-fieldtrip-on-tan: #191910;
+  --color-fieldtrip-brown: #43290f;
+  --color-fieldtrip-brown-light: #b4a99f;
+  --color-fieldtrip-on-brown: #ffffff;
+  --color-fieldtrip-maroon: #680c28;
+  --color-fieldtrip-maroon-light: #c39ea9;
+  --color-fieldtrip-on-maroon: #ffffff;
+  --color-fieldtrip-pink: #ff97ab;
+  --color-fieldtrip-pink-light: #ffd5dd;
+  --color-fieldtrip-on-pink: #191910;
+  --color-fieldtrip-magenta: #ed63d3;
+  --color-fieldtrip-magenta-light: #f8c1ee;
+  --color-fieldtrip-on-magenta: #191910;
+  --color-fieldtrip-mauve: #b398ad;
+  --color-fieldtrip-mauve-light: #e1d6de;
+  --color-fieldtrip-on-mauve: #191910;
+  --color-fieldtrip-yellow: #f9d317;
+  --color-fieldtrip-yellow-light: #fdeda2;
+  --color-fieldtrip-on-yellow: #191910;
+  --color-fieldtrip-olive: #8e8003;
+  --color-fieldtrip-olive-light: #d2cc9a;
+  --color-fieldtrip-on-olive: #191910;
+  --color-fieldtrip-olive-deep: #534b03;
+  --color-fieldtrip-olive-deep-light: #bab79a;
+  --color-fieldtrip-on-olive-deep: #ffffff;
+  --color-fieldtrip-green: #46b832;
+  --color-fieldtrip-green-light: #b5e3ad;
+  --color-fieldtrip-on-green: #191910;
+  --color-fieldtrip-green-mid: #157428;
+  --color-fieldtrip-green-mid-light: #a1c8a9;
+  --color-fieldtrip-on-green-mid: #ffffff;
+  --color-fieldtrip-green-deep: #194a36;
+  --color-fieldtrip-green-deep-light: #a3b7ae;
+  --color-fieldtrip-on-green-deep: #ffffff;
+  --color-fieldtrip-sage: #95b9ad;
+  --color-fieldtrip-sage-light: #d5e3de;
+  --color-fieldtrip-on-sage: #191910;
+  --color-fieldtrip-cyan: #46bdf0;
+  --color-fieldtrip-cyan-light: #b5e5f9;
+  --color-fieldtrip-on-cyan: #191910;
+  --color-fieldtrip-blue: #bccfef;
+  --color-fieldtrip-blue-light: #e4ecf9;
+  --color-fieldtrip-on-blue: #191910;
+  --color-fieldtrip-indigo: #2b3592;
+  --color-fieldtrip-indigo-light: #aaaed4;
+  --color-fieldtrip-on-indigo: #ffffff;
+  --color-fieldtrip-taupe: #cfc1b6;
+  --color-fieldtrip-taupe-light: #ece6e2;
+  --color-fieldtrip-on-taupe: #191910;
+  --color-fieldtrip-ink: #191910;
+  --color-fieldtrip-grey-1: #85857f;
+  --color-fieldtrip-grey-2: #aaaaa4;
+  --color-fieldtrip-grey-3: #e4e4df;
+  --color-fieldtrip-grey-4: #f3f3ef;
+  --color-fieldtrip-grey-5: #f7f7f3;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-neutral: var(--neutral);
+  --color-brand: var(--brand);
+  --color-destructive-light: var(--destructive-light);
+  /*
+   * A toned surface (status badge, the badge Select, Alert, a tinted Card) reads its family from the
+   * element: `--tone` the base, `--tone-light` the tint, `--tone-pill` the pill, `--tone-on` the text
+   * on the base. Exact brand values, so no hue drifts. tone-styles.ts sets them per family and status.
+   */
+  --color-tone: var(--tone);
+  --color-tone-light: var(--tone-light);
+  --color-tone-pill: var(--tone-pill);
+  --color-tone-pill-hover: var(--tone-pill-hover);
+  --color-tone-dot: var(--tone-dot);
+  --color-tone-on: var(--tone-on);
+  /* Orange cannot carry white 14px text (3.99:1); the count badge darkens it to .58 (4.74:1). */
+  --color-brand-strong: oklab(from var(--brand) min(l, 0.58) a b);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-cream: var(--cream);
+  --color-chip: var(--chip);
+  --color-pill: var(--pill);
+  --color-control: var(--control);
+  --color-surface: var(--surface);
+  --color-hover: var(--hover);
+  --color-track: var(--track);
+  /*
+   * Radius roles, one --radius (18px) apart by fixed steps: sm 6 a checkbox or key, md 12 a menu row, an
+   * entity tile or a tooltip, lg 18 a menu, popover or a white tile in a group, xl 20 a card, a photo
+   * card, a sheet, a textarea, a frame or the shell panel, 2xl 26 a collapsible, 3xl 28 a dialog or a
+   * group of tiles. A group pads by 10px, the 3xl - lg step, so its tiles' corners stay concentric.
+   * Every single-line control and field is rounded-full. An app tunes --radius between 0.875rem and
+   * 1.375rem; below 0.75rem sm reaches 0.
+   */
+  --radius-sm: calc(var(--radius) - 12px);
+  --radius-md: calc(var(--radius) - 6px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 10px);
+  /* Whisper-light ink shadows: the kit stays flat, round and crisp — floating surfaces separate with
+   * a subtle perimeter and soft lift rather than heavy drop shadows. */
+  --shadow-elevated:
+    0 0 1.5px rgb(25 25 16 / 0.16),
+    0 1px 2px -1px rgb(25 25 16 / 0.1),
+    0 3px 6px -3px rgb(25 25 16 / 0.09),
+    0 8px 18px -7px rgb(25 25 16 / 0.1);
+  --shadow-floating:
+    0 0 1.5px rgb(25 25 16 / 0.14),
+    0 2px 4px -2px rgb(25 25 16 / 0.1),
+    0 6px 12px -5px rgb(25 25 16 / 0.1),
+    0 16px 32px -12px rgb(25 25 16 / 0.14);
+  --shadow-overlay:
+    0 0 1.5px rgb(25 25 16 / 0.12),
+    0 2px 5px -2px rgb(25 25 16 / 0.08),
+    0 6px 14px -5px rgb(25 25 16 / 0.09),
+    0 14px 30px -10px rgb(25 25 16 / 0.11),
+    0 30px 60px -22px rgb(25 25 16 / 0.16);
+}
+
+/*
+ * The shell is a cream nav (sidebar) around a white page (background); popovers and dialogs are white,
+ * a card on the page is a cream tile. control, chip, hover, surface and track are the fills neutral
+ * children read; a surface utility switches them. Every neutral fill and line is a step of the brand
+ * grey ladder (grey-2 #aaaaa4, grey-3 #e4e4df, grey-4 #f3f3ef, white); text keeps two ink levels off
+ * the ladder, because grey-1 fails AA as text. Every text level passes WCAG AA (4.5:1) on every
+ * neutral surface; on a coloured fill text is ink or the family's on-colour. The statuses are brand
+ * families (success green, warning yellow, info cyan); destructive is the kit's red, the brand has
+ * none. brand (Fieldtrip orange) is decoration, never a status.
+ */
+:root {
+  --background: oklch(1 0 0);
+  --foreground: #191910;
+  --card: oklch(1 0 0);
+  --card-foreground: #191910;
+  --popover: oklch(1 0 0);
+  --popover-foreground: #191910;
+  --primary: #191910;
+  --primary-foreground: oklch(1 0 0);
+  --secondary: #f3f3ef;
+  --secondary-foreground: #191910;
+  --muted: #f3f3ef;
+  --muted-foreground: oklch(0.45 0.0124 106.8);
+  --subtle-foreground: oklch(0.5 0.0124 106.8);
+  --accent: var(--muted);
+  --accent-foreground: #191910;
+  --chip: #e4e4df;
+  --pill: var(--muted);
+  --count-fill: var(--primary);
+  --count-ink: var(--primary-foreground);
+  --control: var(--muted);
+  --hover: var(--muted);
+  --surface: var(--background);
+  --track: #e4e4df;
+  --destructive: oklch(0.55 0.19 27);
+  --destructive-foreground: oklch(0.47 0.17 27);
+  --destructive-light: #fadbd7;
+  /* Fieldtrip's status hues for every app, so a "Pending" or "Approved" reads the same everywhere. */
+  --success: #46b832;
+  --success-foreground: color-mix(in oklab, #46b832 55%, var(--foreground));
+  --warning: #f9d317;
+  --warning-foreground: color-mix(in oklab, #f9d317 40%, var(--foreground));
+  --info: #46bdf0;
+  --info-foreground: color-mix(in oklab, #46bdf0 50%, var(--foreground));
+  --neutral: #aaaaa4;
+  --brand: #ea4112;
+  --border: #e4e4df;
+  --input: #aaaaa4;
+  --ring: #191910;
+  --radius: 1.125rem;
+  /* Spacing roles. Layout components read these; an app changes its density by overriding them. */
+  --gap-xs: --spacing(1.5);
+  --gap-sm: --spacing(2);
+  --gap-md: --spacing(4);
+  --gap-lg: --spacing(5);
+  --gap-xl: --spacing(8);
+  --card-padding: --spacing(6);
+  --item-padding-x: --spacing(5);
+  --item-padding-y: --spacing(4);
+  --page-padding: --spacing(8);
+  --shell-inset: --spacing(2.5);
+  /* Motion durations, read as duration-(--duration-fast|base|slow): Tailwind has no duration namespace in @theme. */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 400ms;
+  --cream: var(--muted);
+  --sidebar: #f3f3ef;
+  --sidebar-foreground: var(--subtle-foreground);
+  --sidebar-accent: #e4e4df;
+  --sidebar-accent-foreground: #191910;
+  --sidebar-border: #e4e4df;
+  --sidebar-ring: #191910;
+}
+
+/* Mobile density (< sm): standard 16px page gutters and tighter card/section rhythm so 390px
+ * phones never lose 25%+ of their width to desktop margins; tablet/desktop keep the defaults above. */
+@media (max-width: 639px) {
+  :root {
+    --page-padding: --spacing(4);
+    --card-padding: --spacing(5);
+    --item-padding-x: --spacing(4);
+    --gap-xl: --spacing(6);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    caret-color: var(--primary);
+    scrollbar-color: var(--input) transparent;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--color-fieldtrip-blue) 70%, transparent);
+    color: var(--foreground);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      /* biome-ignore-start lint/complexity/noImportantStyles: reduced motion must override every component's own duration, whatever its specificity */
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      /* biome-ignore-end lint/complexity/noImportantStyles: reduced motion must override every component's own duration, whatever its specificity */
+    }
+  }
+
+  button,
+  a {
+    @apply rounded;
+  }
+
+  :is(
+    button,
+    a[href],
+    summary,
+    select,
+    label[for],
+    input:is([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"]),
+    [role="button"],
+    [role="link"],
+    [role="tab"],
+    [role="option"],
+    [role="checkbox"],
+    [role="radio"],
+    [role="switch"],
+    [role^="menuitem"]
+  ):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+:root {
+  --font-geist-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-geist-mono: ui-monospace, monospace;
+}
+body {
+  @apply font-sans antialiased;
+}

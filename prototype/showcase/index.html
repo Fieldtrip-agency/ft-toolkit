@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'sha256-{{HASH}}'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+<title>Fieldtrip Design System</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="A shared UI kit for Fieldtrip’s apps.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fieldtrip Design System">
+<meta property="og:description" content="A shared UI kit for Fieldtrip’s apps.">
+<meta property="og:image" content="{{COVER}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+{{STYLES}}
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+{{SYMBOLS}}
+<header class="mast">
+ <div class="measure headrow">
+  <a href="#home" class="brand" aria-label="Fieldtrip home">{{LOGO}}</a>
+  <button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M3 8h18M3 16h18"/></svg></button>
+  <nav id="nav" aria-label="Design system"><a href="#colour">Colour</a><a href="#typography">Typography</a><a href="#imagery">Imagery</a><a href="#motion">Motion</a><a href="#components">Components</a></nav>
+ </div>
+</header>
+<main id="main" tabindex="-1">
+ <div id="home">
+  <section class="measure hero" aria-labelledby="hero-title">
+   <div class="hero-copy">
+    <h1 id="hero-title" tabindex="-1">Design<br>system</h1>
+    <div class="hero-info">
+     <p>A shared UI kit for Fieldtrip’s apps.</p>
+     <a class="release" href="https://github.com/Fieldtrip-agency/ft-toolkit/releases/tag/ui-v{{RELEASE}}" target="_blank" rel="noopener noreferrer" aria-label="v{{RELEASE}} release notes on GitHub (opens in a new tab)"><span class="release-dot" aria-hidden="true"><span class="animate-dot-pulse motion-reduce:hidden"></span></span>v{{RELEASE}}</a>
+    </div>
+   </div>
+   <div class="cover picture-bloom" role="img" aria-label="Yellow wildflowers along a winding road through a steep canyon."></div>
+  </section>
+  <section id="colour" aria-labelledby="colour-h">
+   <div class="ribbon" aria-hidden="true"><i data-name="Maroon" style="--order:0;--base:#680c28;--light:#c39ea9;--on:#ffffff"></i>
+    <i data-name="Rust" style="--order:0;--base:#c1521f;--light:#e6baa5;--on:#ffffff"></i>
+    <i data-name="Orange" style="--order:0;--base:#ea4112;--light:#f6b3a0;--on:#191910"></i>
+    <i data-name="Amber" style="--order:1;--base:#f48a03;--light:#fad09a;--on:#191910"></i>
+    <i data-name="Peach" style="--order:1;--base:#ffc592;--light:#ffe8d3;--on:#191910"></i>
+    <i data-name="Yellow" style="--order:1;--base:#f9d317;--light:#fdeda2;--on:#191910"></i>
+    <i data-name="Olive" style="--order:2;--base:#8e8003;--light:#d2cc9a;--on:#191910"></i>
+    <i data-name="Deep olive" style="--order:2;--base:#534b03;--light:#bab79a;--on:#ffffff"></i>
+    <i data-name="Deep green" style="--order:2;--base:#194a36;--light:#a3b7ae;--on:#ffffff"></i>
+    <i data-name="Mid green" style="--order:3;--base:#157428;--light:#a1c8a9;--on:#ffffff"></i>
+    <i data-name="Green" style="--order:3;--base:#46b832;--light:#b5e3ad;--on:#191910"></i>
+    <i data-name="Sage" style="--order:3;--base:#95b9ad;--light:#d5e3de;--on:#191910"></i>
+    <i data-name="Cyan" style="--order:4;--base:#46bdf0;--light:#b5e5f9;--on:#191910"></i>
+    <i data-name="Blue" style="--order:4;--base:#bccfef;--light:#e4ecf9;--on:#191910"></i>
+    <i data-name="Indigo" style="--order:4;--base:#2b3592;--light:#aaaed4;--on:#ffffff"></i>
+    <i data-name="Mauve" style="--order:5;--base:#b398ad;--light:#e1d6de;--on:#191910"></i>
+    <i data-name="Magenta" style="--order:5;--base:#ed63d3;--light:#f8c1ee;--on:#191910"></i>
+    <i data-name="Pink" style="--order:5;--base:#ff97ab;--light:#ffd5dd;--on:#191910"></i>
+    <i data-name="Taupe" style="--order:6;--base:#cfc1b6;--light:#ece6e2;--on:#191910"></i>
+    <i data-name="Tan" style="--order:6;--base:#ad7b53;--light:#decaba;--on:#191910"></i>
+    <i data-name="Brown" style="--order:6;--base:#43290f;--light:#b4a99f;--on:#ffffff"></i></div>
+   <div class="measure colour-body">
+    <div class="editorial">
+     <h2 id="colour-h" tabindex="-1">Colour</h2>
+
+     <div class="palette-caption">
+      <span><i id="base-dot" aria-hidden="true"></i><span id="colour-name">Yellow</span></span>
+      <span><i id="tint-dot" aria-hidden="true"></i>Light tint</span>
+     </div>
+    </div>
+    <div class="paintings" role="img" aria-label="Fieldtrip marker drawings on each colour and its light tint">
+     <div id="poster"><svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><use href="#ink-group"/></svg>
+     <svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><use href="#ink-solo1"/></svg>
+     <svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><use href="#ink-solo3"/></svg>
+     <svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><use href="#ink-crowd"/></svg>
+     <svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><use href="#ink-solo2"/></svg>
+     <svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><use href="#ink-solo5"/></svg>
+     <svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><use href="#ink-jump"/></svg></div>
+     <div id="tint-poster"><svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><use href="#ink-sun"/></svg>
+     <svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><use href="#ink-flower"/></svg>
+     <svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><use href="#ink-compass"/></svg>
+     <svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><use href="#ink-star"/></svg>
+     <svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><use href="#ink-sun"/></svg>
+     <svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><use href="#ink-compass"/></svg>
+     <svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><use href="#ink-flower"/></svg></div>
+    </div>
+   </div>
+  </section>
+  <section id="typography" aria-labelledby="type-h">
+   <div class="type-paper">
+    <div class="measure type-layout">
+     <h2 id="type-h" tabindex="-1">Typography</h2>
+     <div class="specimen">
+     <div class="face-row diplomat">
+      <h3 class="face-name" aria-label="Diplomat ST">Diplomat</h3>
+      <div class="glyphs" aria-hidden="true"><span>Aa Gg Qq &amp;</span><span>0123456789</span></div>
+     </div>
+     <div class="face-row geist" style="--sequence:1">
+      <h3 class="face-name">Geist</h3>
+      <div class="glyphs" aria-hidden="true"><span>Aa Gg Qq &amp;</span><span>0123456789</span></div>
+     </div>
+    </div>
+    </div>
+   </div>
+  </section>
+  <section id="imagery" aria-labelledby="imagery-h" class="measure">
+  <div class="intro">
+   <h2 id="imagery-h" tabindex="-1">Imagery</h2>
+  </div>
+  <div class="gallery">
+   <figure>
+    <div class="photo picture-run" role="img" aria-label="Runners pass through the trees, with one red jacket in sharp focus."></div>
+   </figure>
+   <figure>
+    <div class="photo picture-pass" role="img" aria-label="A winding road climbs past a mountain under a pink sky."></div>
+   </figure>
+   <figure>
+    <div class="photo drawing" role="img" aria-label="Two hand-drawn figures leap together against a pink background."><svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><use href="#ink-pair"/></svg></div>
+   </figure>
+  </div>
+ </section>
+  <section id="motion" aria-labelledby="motion-h" class="measure">
+   <h2 class="components-heading" id="motion-h" tabindex="-1">Motion</h2>
+   {{MOTION}}
+  </section>
+  <section id="components" class="measure" aria-labelledby="components-h">
+   <h2 class="components-heading" id="components-h" tabindex="-1">Components</h2>
+   <div class="tiles collection" id="highlights"></div>
+  </section>
+ </div>
+ <div id="catalogue" class="measure" hidden></div>
+</main>
+<footer class="measure copyright">© 2026 Fieldtrip. All rights reserved.</footer>
+<template id="category">
+ <div class="directory-head">
+  <h1 tabindex="-1">Components</h1>
+  <a class="return" href="#components" aria-label="Back to components">Back</a>
+ </div>
+ <div class="tiles group-list"></div>
+</template>
+<template id="highlight">
+ <article class="tile"><h3><a href="#components"><span>Components</span></a></h3></article>
+</template>
+{{EXAMPLES}}
+{{BEHAVIOUR}}
+</body>
+</html>
