@@ -1,8 +1,8 @@
-![Fieldtrip design system](.github/assets/ui-cover.png)
+[![Fieldtrip design system](.github/assets/ui-cover.png)](https://ft-toolkit-design.vercel.app/)
 
 Shared packages for every Fieldtrip app: config, server building blocks, UI and agent standards.
 
-[Preview the design system locally](prototype/showcase/README.md)
+[Explore the design system](https://ft-toolkit-design.vercel.app/) (Fieldtrip team) · [Preview locally](prototype/showcase/README.md)
 
 ## Packages
 
